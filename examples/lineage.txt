@@ -1,0 +1,21 @@
+MEMESIS / DEMO — synthetic scores (not model results)
+G0001 | g00001-m01 <= root | 5.861 | I said five minutes. The universe heard a fiscal quarter.
+G0002 | g00002-m01 <= g00001-m01 | 5.575 | Corporate wants a quarterly report on this: I said five minutes. The universe heard a fiscal quarter.
+G0003 | g00002-m01 <= g00001-m01 | 7.238 | Corporate wants a quarterly report on this: I said five minutes. The universe heard a fiscal quarter.
+G0004 | g00004-m04 <= root | 7.239 | The printer can smell fear.
+G0005 | g00005-m01 <= g00004-m04 | 7.171 | Corporate wants a quarterly report on this: The printer can smell fear.
+G0006 | g00006-m04 <= root | 7.008 | I opened the fridge like it had patch notes.
+G0007 | g00007-m03 <= g00006-m04, g00006-m01 | 7.274 | In court, the evidence was simply: I opened the fridge like it had patch notes.
+G0008 | g00008-m03 <= g00007-m03, g00007-m04 | 6.786 | In court, the evidence was simply: In court, the evidence was simply: I opened the fridge like it had patch notes.
+G0009 | g00009-m01 <= g00008-m03 | 6.768 | Nature documentary narrator: In court, the evidence was simply: In court, the evidence was simply: I opened the fridge like it had patch notes.
+G0010 | g00010-m04 <= root | 7.794 | I came here to debug one line. I now own a conspiracy board.
+G0011 | g00011-m01 <= g00010-m04 | 6.175 | Corporate wants a quarterly report on this: I came here to debug one line. I now own a conspiracy board.
+G0012 | g00011-m01 <= g00010-m04 | 7.840 | Corporate wants a quarterly report on this: I came here to debug one line. I now own a conspiracy board.
+G0013 | g00013-m04 <= root | 7.577 | My shopping cart is a museum of things I almost bought.
+G0014 | g00014-m02 <= g00013-m04 | 7.250 | In court, the evidence was simply: My shopping cart is a museum of things I almost bought.
+G0015 | g00014-m02 <= g00013-m04 | 6.200 | In court, the evidence was simply: My shopping cart is a museum of things I almost bought.
+G0016 | g00016-m04 <= root | 6.962 | The elevator is doing cardio for me.
+G0017 | g00017-m01 <= g00016-m04 | 7.475 | Nature documentary narrator: The elevator is doing cardio for me.
+G0018 | g00018-m02 <= g00017-m01 | 7.635 | The sequel: Nature documentary narrator: The elevator is doing cardio for me.
+G0019 | g00019-m01 <= g00018-m02 | 6.614 | The sequel: The sequel: Nature documentary narrator: The elevator is doing cardio for me.
+G0020 | g00020-m03 <= g00019-m01, g00019-m02 | 6.612 | Corporate wants a quarterly report on this: The sequel: The sequel: Nature documentary narrator: The elevator is doing cardio for me.
