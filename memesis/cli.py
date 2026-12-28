@@ -11,6 +11,7 @@ from .state import load, save, new_state, match_config
 from .metrics import metrics
 from .audit import audit
 from .csv_export import export_csv
+from .graph import export_graph
 from .report import summary, lineage, export, source_label
 
 def parser() -> argparse.ArgumentParser:
@@ -23,10 +24,10 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--population", type=int, default=5)
     run.add_argument("--generations", type=int, default=10)
     run.add_argument("--delay", type=float, default=0)
-    for name in ("status", "lineage", "export", "stats", "audit", "csv"):
+    for name in ("status", "lineage", "export", "stats", "audit", "csv", "graph"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--state", type=Path, required=True)
-        if name in ("export", "csv"):
+        if name in ("export", "csv", "graph"):
             cmd.add_argument("--out", type=Path, required=True)
     return p
 
@@ -63,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 if args.state.resolve() == args.out.resolve():
                     raise ValueError("Export path must differ from state")
-                (export_csv if args.command == "csv" else export)(state, args.out)
+                {"csv": export_csv, "graph": export_graph, "export": export}[args.command](state, args.out)
                 print(f"Exported {args.out}")
         return 0
     except KeyboardInterrupt:
