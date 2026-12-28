@@ -2,11 +2,16 @@
 import json
 import os
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
 from .backend import validate_candidates
 from .prompts import GENERATOR, JUDGE, payload
 from .types import Evaluation
+
+class NoRedirect(HTTPRedirectHandler):
+    """Do not forward authorization tokens to redirect destinations."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 class ModelBackend:
     name = "model"
@@ -34,7 +39,7 @@ class ModelBackend:
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
         try:
-            with urlopen(Request(self.endpoint, data=json.dumps(body).encode(), headers=headers),
+            with build_opener(NoRedirect()).open(Request(self.endpoint, data=json.dumps(body).encode(), headers=headers),
                          timeout=self.timeout) as res:
                 outer = json.loads(res.read(2_000_000))
             content = outer["choices"][0]["message"]["content"].strip()
