@@ -1,0 +1,71 @@
+"""Minimal chat-completions compatible HTTP adapter (standard library only)."""
+import json
+import os
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from .backend import validate_candidates
+from .prompts import GENERATOR, JUDGE, payload
+from .types import Evaluation
+
+class ModelBackend:
+    name = "model"
+
+    def __init__(self, endpoint: str, model: str, api_key: str = "", timeout: float = 90):
+        parts = urlparse(endpoint)
+        if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.password:
+            raise ValueError("Endpoint must be an HTTP(S) URL without embedded credentials")
+        if parts.scheme == "http" and parts.hostname not in ("localhost", "127.0.0.1", "::1"):
+            raise ValueError("Non-local endpoints must use HTTPS")
+        if not model.strip():
+            raise ValueError("Model name is required")
+        self.endpoint, self.model, self.api_key, self.timeout = endpoint, model, api_key, timeout
+
+    @classmethod
+    def from_env(cls):
+        return cls(os.getenv("MEMESIS_ENDPOINT", "http://localhost:11434/v1/chat/completions"),
+                   os.getenv("MEMESIS_MODEL", ""), os.getenv("MEMESIS_API_KEY", ""))
+
+    def _call(self, system: str, data: dict, temperature: float) -> dict:
+        body = {"model": self.model, "temperature": temperature, "max_tokens": 2200,
+                "messages": [{"role": "system", "content": system},
+                             {"role": "user", "content": payload(data)}]}
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = "Bearer " + self.api_key
+        try:
+            with urlopen(Request(self.endpoint, data=json.dumps(body).encode(), headers=headers),
+                         timeout=self.timeout) as res:
+                outer = json.loads(res.read(2_000_000))
+            content = outer["choices"][0]["message"]["content"].strip()
+            if content.startswith("```json") and content.endswith("```"):
+                content = content[7:-3].strip()
+            decoded = json.loads(content)
+            if not isinstance(decoded, dict):
+                raise ValueError("Model response must be a JSON object")
+            return decoded
+        except HTTPError as exc:
+            raise RuntimeError(f"Model endpoint returned HTTP {exc.code}") from None
+        except (URLError, TimeoutError):
+            raise RuntimeError("Model endpoint unavailable or timed out") from None
+        except (KeyError, IndexError, TypeError, AttributeError, json.JSONDecodeError) as exc:
+            raise ValueError("Model returned an invalid chat-completions response") from exc
+
+    def generate(self, slots: list[dict], seed: int) -> list[dict]:
+        raw = self._call(GENERATOR, {"slots": slots, "variation_hint": seed}, 0.9)
+        return validate_candidates(raw.get("candidates"), len(slots))
+
+    def judge(self, candidates: list[dict], seed: int) -> dict[str, Evaluation]:
+        raw = self._call(JUDGE, {"candidates": candidates}, 0.1)
+        entries = raw.get("evaluations")
+        if not isinstance(entries, list):
+            raise ValueError("Judge must return evaluations")
+        expected = {c["id"] for c in candidates}
+        result = {}
+        for entry in entries:
+            if not isinstance(entry, dict) or entry.get("id") not in expected or entry["id"] in result:
+                raise ValueError("Judge returned missing, duplicate, or unknown candidate IDs")
+            result[entry["id"]] = Evaluation.parse(entry)
+        if set(result) != expected:
+            raise ValueError("Judge omitted candidate evaluations")
+        return result
