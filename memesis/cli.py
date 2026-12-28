@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import time
 from .demo import DemoBackend
-from .model import ModelBackend
+from .split import configured_backend
 from .evolution import evolve
 from .state import load, save, new_state, match_config
 from .metrics import metrics
@@ -26,6 +26,8 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--population", type=int, default=5)
     run.add_argument("--generations", type=int, default=10)
     run.add_argument("--delay", type=float, default=0)
+    run.add_argument("--max-model-calls", type=int, default=20, help="Maximum model requests per invocation")
+    run.add_argument("--quiet", action="store_true", help="Print only final summary")
     for name in ("status", "lineage", "export", "stats", "audit", "csv", "graph", "render", "terminal"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--state", type=Path, required=True)
@@ -39,7 +41,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "run":
             if not 1 <= args.generations <= 10000 or not 0 <= args.delay <= 86400:
                 raise ValueError("Generation count or delay outside permitted bounds")
-            backend = DemoBackend() if args.backend == "demo" else ModelBackend.from_env()
+            if args.backend == "model" and args.generations * 2 > args.max_model_calls:
+                raise ValueError("Requested generations exceed --max-model-calls (two calls per generation)")
+            backend = DemoBackend() if args.backend == "demo" else configured_backend()
             expected = new_state(backend.name, backend.model, args.seed, args.population)
             state = load(args.state) if args.state.exists() else expected
             match_config(state, expected)
@@ -47,7 +51,8 @@ def main(argv: list[str] | None = None) -> int:
             for i in range(args.generations):
                 state = evolve(state, backend)
                 save(args.state, state)
-                print(summary(state), flush=True)
+                if not args.quiet or i+1 == args.generations:
+                    print(summary(state), flush=True)
                 if i+1 < args.generations and args.delay:
                     time.sleep(args.delay)
         else:
