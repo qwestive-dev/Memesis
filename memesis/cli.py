@@ -1,0 +1,63 @@
+"""Command-line interface; no HTTP server or web frontend."""
+import argparse
+from pathlib import Path
+import sys
+import time
+from .demo import DemoBackend
+from .model import ModelBackend
+from .evolution import evolve
+from .state import load, save, new_state, match_config
+from .report import summary, lineage, export, source_label
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="memesis", description="The hunt for AI to find the perfect meme.")
+    sub = p.add_subparsers(dest="command", required=True)
+    run = sub.add_parser("run", help="Run autonomous generations")
+    run.add_argument("--backend", choices=("demo", "model"), default="demo")
+    run.add_argument("--state", type=Path, default=Path("runs/demo.json"))
+    run.add_argument("--seed", type=int, default=42)
+    run.add_argument("--population", type=int, default=5)
+    run.add_argument("--generations", type=int, default=10)
+    run.add_argument("--delay", type=float, default=0)
+    for name in ("status", "lineage", "export"):
+        cmd = sub.add_parser(name)
+        cmd.add_argument("--state", type=Path, required=True)
+        if name == "export":
+            cmd.add_argument("--out", type=Path, required=True)
+    return p
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        if args.command == "run":
+            if not 1 <= args.generations <= 10000 or not 0 <= args.delay <= 86400:
+                raise ValueError("Generation count or delay outside permitted bounds")
+            backend = DemoBackend() if args.backend == "demo" else ModelBackend.from_env()
+            expected = new_state(backend.name, backend.model, args.seed, args.population)
+            state = load(args.state) if args.state.exists() else expected
+            match_config(state, expected)
+            print(source_label(state))
+            for i in range(args.generations):
+                state = evolve(state, backend)
+                save(args.state, state)
+                print(summary(state), flush=True)
+                if i+1 < args.generations and args.delay:
+                    time.sleep(args.delay)
+        else:
+            state = load(args.state)
+            if args.command == "status":
+                print(summary(state))
+            elif args.command == "lineage":
+                print(lineage(state))
+            else:
+                if args.state.resolve() == args.out.resolve():
+                    raise ValueError("Export path must differ from state")
+                export(state, args.out)
+                print(f"Exported {args.out}")
+        return 0
+    except KeyboardInterrupt:
+        print("Stopped; completed generations remain saved.", file=sys.stderr)
+        return 130
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"memesis: {exc}", file=sys.stderr)
+        return 1
