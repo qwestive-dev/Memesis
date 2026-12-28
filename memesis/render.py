@@ -16,7 +16,6 @@ def render_svg(state: dict, path: Path) -> None:
     g, meme = latest(state)
     score = g["evaluations"][meme["id"]]["total"]
     lines = wrap(meme["caption"], 31, break_long_words=True)
-    lines = lines[:10]
     specimen = MOTIFS[sum(meme["id"].encode()) % len(MOTIFS)]
     line_height = 49
     caption_y = 485
