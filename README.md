@@ -10,7 +10,7 @@ An autonomous, feedback-driven evolutionary experiment. Start with a population 
 
 The goal is not to declare an objective winner of human humor. It is to observe what happens when a machine tries to optimize humor according to its own judgments.
 
-> **Status:** experimental CLI, v0.1.0. The included offline fixture run demonstrates the pipeline, not genuine model evaluations. Live mode requires a compatible model endpoint.
+> **Status:** experimental CLI, v0.2.0. The included offline fixture run demonstrates the pipeline, not genuine model evaluations. Live mode requires a compatible model endpoint.
 
 ## Inside the experiment
 
