@@ -12,6 +12,8 @@ from .metrics import metrics
 from .audit import audit
 from .csv_export import export_csv
 from .graph import export_graph
+from .render import render_svg
+from .terminal import dashboard
 from .report import summary, lineage, export, source_label
 
 def parser() -> argparse.ArgumentParser:
@@ -24,10 +26,10 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--population", type=int, default=5)
     run.add_argument("--generations", type=int, default=10)
     run.add_argument("--delay", type=float, default=0)
-    for name in ("status", "lineage", "export", "stats", "audit", "csv", "graph"):
+    for name in ("status", "lineage", "export", "stats", "audit", "csv", "graph", "render", "terminal"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--state", type=Path, required=True)
-        if name in ("export", "csv", "graph"):
+        if name in ("export", "csv", "graph", "render"):
             cmd.add_argument("--out", type=Path, required=True)
     return p
 
@@ -52,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
             state = load(args.state)
             if args.command == "status":
                 print(summary(state))
+            elif args.command == "terminal":
+                print(dashboard(state))
             elif args.command == "audit":
                 issues = audit(state)
                 print("\n".join(issues) if issues else "Audit passed: saved history is internally consistent.")
@@ -64,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 if args.state.resolve() == args.out.resolve():
                     raise ValueError("Export path must differ from state")
-                {"csv": export_csv, "graph": export_graph, "export": export}[args.command](state, args.out)
+                {"csv": export_csv, "graph": export_graph, "render": render_svg, "export": export}[args.command](state, args.out)
                 print(f"Exported {args.out}")
         return 0
     except KeyboardInterrupt:
