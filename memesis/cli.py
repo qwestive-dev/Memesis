@@ -1,5 +1,6 @@
 """Command-line interface; no HTTP server or web frontend."""
 import argparse
+import json
 from pathlib import Path
 import sys
 import time
@@ -7,6 +8,7 @@ from .demo import DemoBackend
 from .model import ModelBackend
 from .evolution import evolve
 from .state import load, save, new_state, match_config
+from .metrics import metrics
 from .report import summary, lineage, export, source_label
 
 def parser() -> argparse.ArgumentParser:
@@ -19,7 +21,7 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--population", type=int, default=5)
     run.add_argument("--generations", type=int, default=10)
     run.add_argument("--delay", type=float, default=0)
-    for name in ("status", "lineage", "export"):
+    for name in ("status", "lineage", "export", "stats"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--state", type=Path, required=True)
         if name == "export":
@@ -47,6 +49,9 @@ def main(argv: list[str] | None = None) -> int:
             state = load(args.state)
             if args.command == "status":
                 print(summary(state))
+            elif args.command == "stats":
+                print(source_label(state))
+                print(json.dumps(metrics(state), indent=2))
             elif args.command == "lineage":
                 print(lineage(state))
             else:
