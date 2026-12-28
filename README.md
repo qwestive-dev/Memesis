@@ -18,6 +18,8 @@ Python 3.10+; no third-party runtime dependencies.
 python -m memesis run --backend demo --generations 20 --seed 42 --state runs/demo.json
 python -m memesis status --state runs/demo.json
 python -m memesis lineage --state runs/demo.json
+python -m memesis stats --state runs/demo.json
+python -m memesis audit --state runs/demo.json
 python -m memesis export --state runs/demo.json --out runs/champion.md
 ```
 
@@ -76,11 +78,17 @@ Scores are subjective model estimates in live mode and synthetic fixture values 
 - `tests/` — engine, validation, persistence and blind-judging tests.
 - `.github/` — CI and contribution templates.
 
+## Explore the demo
+
+[Champion](examples/champion.md) · [Lineage](examples/lineage.txt) · [Ancestry graph](examples/ancestry.md) · [Metrics](examples/stats.txt) · [CSV](examples/evaluations.csv) · [Raw checkpoint](examples/demo-20.json)
+
+The sample files are reproducible offline fixtures, not model results.
+
 ## Experiment provenance
 
 The state file records the backend, model identifier (if any), seed, population size, scores, ancestry, and every generation. Demo and live runs use separate state files and cannot be silently mixed. No model weights are retrained.
 
-Resume by running the same command again. `--generations 10` means ten **additional** generations. The default cap is 10 per invocation; configure the count and the optional delay explicitly. A model run performs two requests per completed generation, barring errors; the process stops on a malformed response rather than inventing missing scores.
+Resume by running the same command again. `--generations 10` means ten **additional** generations. The default count is 10 per invocation; configure the count and the optional delay explicitly. A model run performs two requests per completed generation, barring errors; the process stops on a malformed response rather than inventing missing scores.
 
 See [the protocol](docs/PROTOCOL.md), [architecture](docs/ARCHITECTURE.md), and [limitations](docs/LIMITATIONS.md).
 
