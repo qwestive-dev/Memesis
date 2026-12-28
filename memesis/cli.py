@@ -14,6 +14,7 @@ from .csv_export import export_csv
 from .graph import export_graph
 from .render import render_svg
 from .terminal import dashboard
+from .sweep import sweep
 from .report import summary, lineage, export, source_label
 
 def parser() -> argparse.ArgumentParser:
@@ -28,6 +29,11 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--delay", type=float, default=0)
     run.add_argument("--max-model-calls", type=int, default=20, help="Maximum model requests per invocation")
     run.add_argument("--quiet", action="store_true", help="Print only final summary")
+    batch = sub.add_parser("sweep", help="Run multiple offline simulation seeds")
+    batch.add_argument("--seeds", type=int, nargs="+", required=True)
+    batch.add_argument("--generations", type=int, default=20)
+    batch.add_argument("--population", type=int, default=5)
+    batch.add_argument("--out", type=Path, required=True)
     for name in ("status", "lineage", "export", "stats", "audit", "csv", "graph", "render", "terminal"):
         cmd = sub.add_parser(name)
         cmd.add_argument("--state", type=Path, required=True)
@@ -38,7 +44,9 @@ def parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
-        if args.command == "run":
+        if args.command == "sweep":
+            print(json.dumps(sweep(args.seeds,args.generations,args.population,args.out),indent=2))
+        elif args.command == "run":
             if not 1 <= args.generations <= 10000 or not 0 <= args.delay <= 86400:
                 raise ValueError("Generation count or delay outside permitted bounds")
             if args.backend == "model" and args.generations * 2 > args.max_model_calls:
