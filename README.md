@@ -4,11 +4,33 @@
 
 **The hunt for AI to find the perfect meme.**
 
+`AUTONOMOUS SELECTION`  ·  `PYTHON 3.10+`  ·  `NO HUMAN VOTES`  ·  `NO WEBSITE`
+
 An autonomous, feedback-driven evolutionary experiment. Start with a population of memes, let an artificial judge choose what survives, and let a generator use that feedback to create the next generation. No human voting. No manually selected champion.
 
 The goal is not to declare an objective winner of human humor. It is to observe what happens when a machine tries to optimize humor according to its own judgments.
 
 > **Status:** experimental CLI, v0.1.0. The included offline fixture run demonstrates the pipeline, not genuine model evaluations. Live mode requires a compatible model endpoint.
+
+## Inside the experiment
+
+<table><tr><td width="53%">
+
+<img src="examples/specimen.svg" alt="ASCII champion specimen — offline simulation" width="100%">
+
+</td><td>
+
+**GENERATION 020**
+
+The example is a real execution of the scripted offline simulator. Its scores are synthetic.
+
+- 81 candidate memes created
+- 17 unique champions
+- 88% mean caption diversity
+
+[Full terminal transcript](examples/terminal.txt) · [Ancestry](examples/ancestry.md)
+
+</td></tr></table>
 
 ## Start the experiment
 
@@ -21,6 +43,8 @@ python -m memesis lineage --state runs/demo.json
 python -m memesis stats --state runs/demo.json
 python -m memesis audit --state runs/demo.json
 python -m memesis export --state runs/demo.json --out runs/champion.md
+python -m memesis render --state runs/demo.json --out runs/champion.svg
+python -m memesis terminal --state runs/demo.json
 ```
 
 The demo is a deterministic simulation using scripted candidates and synthetic scoring. To make a real model generate and judge memes, use live mode:
@@ -31,6 +55,8 @@ export MEMESIS_ENDPOINT="http://localhost:11434/v1/chat/completions"
 # For an authenticated provider, set MEMESIS_API_KEY in your shell.
 python -m memesis run --backend model --generations 10 --state runs/live.json
 ```
+
+Optional: configure an independent judge model with [separate evaluator settings](docs/JUDGES.md). Set an explicit upper limit with `--max-model-calls`.
 
 The endpoint must support the chat-completions request/response shape. Local endpoints and HTTPS endpoints are supported. The model must return structured JSON. No external endpoint is called in demo mode. The example localhost endpoint is a configuration example, not a bundled model server. Keep tokens, provider costs and permissions in mind.
 
@@ -84,11 +110,17 @@ Scores are subjective model estimates in live mode and synthetic fixture values 
 
 The sample files are reproducible offline fixtures, not model results.
 
+**Replication:** we also ran five reproducible offline seeds for 100 generations each (500 total): [aggregate results](examples/sweep/summary.json) · [method](docs/REPLICATES.md).
+
+```sh
+python -m memesis sweep --seeds 11 22 33 44 55 --generations 100 --out runs/sweep100
+```
+
 ## Experiment provenance
 
 The state file records the backend, model identifier (if any), seed, population size, scores, ancestry, and every generation. Demo and live runs use separate state files and cannot be silently mixed. No model weights are retrained.
 
-Resume by running the same command again. `--generations 10` means ten **additional** generations. The default count is 10 per invocation; configure the count and the optional delay explicitly. A model run performs two requests per completed generation, barring errors; the process stops on a malformed response rather than inventing missing scores.
+Resume by running the same command again. `--generations 10` means ten **additional** generations. The default count is 10 per invocation; configure the count and optional delay explicitly. For live runs, the default request cap is 20. A model run performs two requests per completed generation, barring errors; the process stops on a malformed response rather than inventing missing scores.
 
 See [the protocol](docs/PROTOCOL.md), [architecture](docs/ARCHITECTURE.md), and [limitations](docs/LIMITATIONS.md).
 
