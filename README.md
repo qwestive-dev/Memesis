@@ -1,8 +1,10 @@
-<p align="center"><img src="assets/memesis.svg" alt="MEMESIS — The hunt for AI to find the perfect meme." width="100%"></p>
+<p align="center"><img src="assets/mimbo/banner.svg" alt="MIMBO — A robot trying to be funny. By Memesis." width="100%"></p>
 
 # Memesis
 
 **The hunt for AI to find the perfect meme.**
+
+Meet **Mimbo**, a little ASCII robot with a heritable genome. Its face, pose and sense of humor change through autonomous mutation, crossover and selection. Mimbo is the central character of Memesis.
 
 `AUTONOMOUS SELECTION`  ·  `PYTHON 3.10+`  ·  `NO HUMAN VOTES`  ·  `NO WEBSITE`
 
@@ -10,7 +12,23 @@ An autonomous, feedback-driven evolutionary experiment. Start with a population 
 
 The goal is not to declare an objective winner of human humor. It is to observe what happens when a machine tries to optimize humor according to its own judgments.
 
-> **Status:** experimental CLI, v0.2.0. The included offline fixture run demonstrates the pipeline, not genuine model evaluations. Live mode requires a compatible model endpoint.
+> **Status:** experimental CLI, v0.3.0. Mimbo performs a real local genetic search on measurable caption properties. The included earlier fixture runs have synthetic scores. Model-backed judging requires a compatible endpoint and has not yet been validated against an external provider.
+
+## Mimbo's evolution
+
+<p align="center"><img src="examples/mimbo/g001.svg" width="30%" alt="Mimbo generation 1"> <img src="examples/mimbo/g025.svg" width="30%" alt="Mimbo generation 25"> <img src="examples/mimbo/g100.svg" width="30%" alt="Mimbo generation 100"></p>
+
+[**Explore the 100-generation Mimbo archive**](examples/mimbo/README.md) — actual heuristic search, not fake AI humor scores.
+
+```sh
+python -m memesis mimbo --generations 100 --seed 99 --population 8 --state runs/mimbo.json
+python -m memesis mimbo-audit --state runs/mimbo.json
+python -m memesis mimbo-render --state runs/mimbo.json --out runs/mimbo.svg
+```
+
+Mimbo's five genes: eyes, mouth, pose, setup, punchline. The selection engine computes novelty, brevity, contrast, balance and identity. Model mode can instead ask an independent LLM to judge rendered ASCII and captions.
+
+[Character identity and engineering details](docs/MIMBO.md) · [ASCII source](assets/mimbo/mimbo.txt) · [Avatar](assets/mimbo/mimbo.svg)
 
 ## Inside the experiment
 
