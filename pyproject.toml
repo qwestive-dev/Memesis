@@ -14,4 +14,4 @@ dependencies = []
 memesis = "memesis.cli:main"
 
 [tool.setuptools]
-packages = ["memesis"]
+packages = ["memesis", "memesis.mimbo"]
