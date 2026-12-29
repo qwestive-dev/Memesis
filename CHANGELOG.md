@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 — maintenance pass
+- Cleaner repository front page and reproducible terminal artwork.
+- Smaller, typed Mimbo engine functions; clearer model and CLI boundaries.
+- Stricter ancestry checks and a regression test that pins the entire published 100-round run.
+- Wheel build and deterministic artwork checks.
+
 ## 0.3.1 — evidence and direct LLM pilot
 - Added direct, subjective language-model evaluations from four assistant-orchestrated rounds.
 - Verified rating arithmetic and ancestry in tests and CI.
