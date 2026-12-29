@@ -65,3 +65,28 @@ def run_matches(state: dict, count: int, judge, seed: int, limit: int, path) -> 
     result["complete"] = True
     save(path, result)
     return result
+
+
+def verify_round_robin(batch: dict, result: dict) -> dict:
+    """Recompute a recorded comparison; does not rejudge the memes."""
+    ratings = {key: 1000.0 for key in batch["candidates"]}
+    expected = {frozenset(pair) for pair in combinations(ratings, 2)}
+    seen = set()
+    if len(batch["pairs"]) != len(result["matches"]):
+        raise ValueError("Match count differs from batch")
+    for pair, record in zip(batch["pairs"], result["matches"]):
+        a, b = pair
+        if (record["A"], record["B"]) != (a, b):
+            raise ValueError("Match order differs from batch")
+        key = frozenset(pair)
+        if key not in expected or key in seen:
+            raise ValueError("Duplicate or unknown pairing")
+        seen.add(key)
+        choice = record["winner"]
+        if choice not in ("A", "B", "draw") or not isinstance(record["reason"], str) or not record["reason"].strip():
+            raise ValueError("Invalid decision")
+        ratings[a], ratings[b] = elo_update(ratings[a], ratings[b], {"A":1,"B":0,"draw":.5}[choice])
+    computed = {key: round(rating, 4) for key, rating in ratings.items()}
+    if seen != expected or computed != result["ratings"]:
+        raise ValueError("Round-robin ratings or coverage mismatch")
+    return computed

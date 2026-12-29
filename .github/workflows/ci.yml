@@ -26,4 +26,15 @@ jobs:
       - run: git diff --exit-code -- examples/mimbo/champions.csv examples/mimbo/statistics.json
       - run: python scripts/render_readme_assets.py
       - run: git diff --exit-code -- assets/mimbo/banner.svg assets/mimbo/archive.svg
+      - run: python -m scripts.render_identity
+      - run: git diff --exit-code -- assets/mimbo
+      - run: python -m compileall -q memesis scripts tests
       - run: python -m pip wheel --no-deps --wheel-dir dist .
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m scripts.verify_experiments

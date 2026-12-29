@@ -32,3 +32,14 @@ class MatchTests(unittest.TestCase):
             for call in judge._call.call_args_list:
                 self.assertEqual(set(call.args[1]), {"A", "B"})
                 self.assertEqual(set(call.args[1]["A"]), {"ascii", "setup", "punchline"})
+
+    def test_published_pairwise_ratings(self):
+        import json
+        from memesis.mimbo.matches import verify_round_robin
+        root = Path(__file__).resolve().parents[1] / "examples/experiments/pairwise"
+        batch = json.loads((root / "batch.json").read_text())
+        result = json.loads((root / "judgments.json").read_text())
+        self.assertEqual(verify_round_robin(batch, result), result["ratings"])
+        result["matches"][0]["winner"] = "unknown"
+        with self.assertRaises(ValueError):
+            verify_round_robin(batch, result)
