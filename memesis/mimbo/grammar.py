@@ -1,4 +1,4 @@
-"""Original procedural humor components for the offline genetic search."""
+"""Small vocabulary for the offline search. The LLM path does not use it."""
 import random
 from .genome import Genome, EYES, MOUTHS, POSES
 
@@ -46,10 +46,17 @@ PUNCHLINES = (
     "It backed up its backup plan. Still no plan.",
     "Humor.exe has encountered a human.",
 )
-def fresh(rng: random.Random)->Genome:
-    return Genome(rng.choice(EYES),rng.choice(MOUTHS),rng.choice(POSES),
-                  rng.choice(SETUPS),rng.choice(PUNCHLINES))
+def fresh(rng: random.Random) -> Genome:
+    return Genome(
+        rng.choice(EYES),
+        rng.choice(MOUTHS),
+        rng.choice(POSES),
+        rng.choice(SETUPS),
+        rng.choice(PUNCHLINES),
+    )
 
-def mutate(parent: Genome,rng:random.Random)->Genome:
-    return parent.mutate(rng,rng.choice([x for x in SETUPS if x!=parent.setup]),
-                         rng.choice([x for x in PUNCHLINES if x!=parent.punchline]))
+
+def mutate(parent: Genome, rng: random.Random) -> Genome:
+    setup = rng.choice([text for text in SETUPS if text != parent.setup])
+    punchline = rng.choice([text for text in PUNCHLINES if text != parent.punchline])
+    return parent.mutate(rng, setup, punchline)
