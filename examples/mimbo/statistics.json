@@ -1,0 +1,13 @@
+{
+  "backend": "heuristic",
+  "model": null,
+  "generations": 100,
+  "candidates_created": 701,
+  "distinct_phenotypes": 202,
+  "distinct_captions": 272,
+  "unique_champions": 99,
+  "champion_changes": 98,
+  "current_streak": 1,
+  "mean_champion_fitness": 80.7473,
+  "latest_champion_fitness": 78.1556
+}

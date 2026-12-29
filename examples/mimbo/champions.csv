@@ -1,0 +1,101 @@
+generation,champion,birth,origin,parents,fitness,backend,eyes,mouth,pose,setup,punchline
+1,mimbo-00001-05,1,fresh,,97.0127,heuristic,O O,_v_,hands-up,Mimbo attempted a five-minute task.,It backed up its backup plan. Still no plan.
+2,mimbo-00002-02,2,mutation,mimbo-00001-05,92.5667,heuristic,O O,_v_,thinking,Mimbo optimized for happiness.,The printer printed a resignation letter.
+3,mimbo-00003-07,3,fresh,,89.3412,heuristic,x x,_-_,running,Mimbo attempted small talk.,"It has no idea, but the progress bar looks confident."
+4,mimbo-00004-07,4,fresh,,89.5727,heuristic,- -,_~_,neutral,Mimbo sent a friendly email.,It added relaxation to its list of urgent tasks.
+5,mimbo-00005-04,5,mutation,mimbo-00004-07,89.0582,heuristic,- -,_u_,neutral,Mimbo joined a group chat.,The algorithm recommends going outside (unavailable).
+6,mimbo-00006-05,6,mutation,mimbo-00005-04,85.3091,heuristic,- -,_u_,running,Mimbo joined a group chat.,Task complete. Meaning of life still pending.
+7,mimbo-00007-07,7,fresh,,92.2448,heuristic,- -,_u_,thinking,Mimbo tried digital minimalism.,The update fixed everything except the problem.
+8,mimbo-00008-04,8,mutation,mimbo-00007-07,92.9321,heuristic,- -,_u_,neutral,Mimbo checked the fridge again.,There are now 47 tabs and one existential crisis.
+9,mimbo-00009-05,9,mutation,mimbo-00008-04,87.3752,heuristic,o o,_u_,neutral,Mimbo read a privacy policy.,It put its disappointment in a shared folder.
+10,mimbo-00010-05,10,mutation,mimbo-00009-05,86.3679,heuristic,> <,_~_,neutral,Mimbo read a privacy policy.,The error message asked for emotional support.
+11,mimbo-00011-07,11,fresh,,77.844,heuristic,O O,_~_,hands-up,Mimbo learned about weekends.,It backed up its backup plan. Still no plan.
+12,mimbo-00012-07,12,fresh,,91.9211,heuristic,. .,_o_,hands-up,Mimbo discovered office culture.,It scheduled an emergency meeting with the cursor.
+13,mimbo-00013-06,13,crossover,mimbo-00012-07 mimbo-00012-01,79.2591,heuristic,O O,_=_,hands-up,Mimbo asked humans what fun means.,It backed up its backup plan. Still no plan.
+14,mimbo-00014-07,14,fresh,,84.9015,heuristic,> <,_u_,neutral,Mimbo sent a friendly email.,The meeting could have been a toaster.
+15,mimbo-00015-04,15,mutation,mimbo-00014-07,90.9806,heuristic,> <,_v_,neutral,Mimbo downloaded a productivity app.,Humor.exe has encountered a human.
+16,mimbo-00016-06,16,crossover,mimbo-00015-04 mimbo-00015-03,84.0958,heuristic,> <,_o_,neutral,Mimbo downloaded a productivity app.,Its calendar has entered witness protection.
+17,mimbo-00017-05,17,mutation,mimbo-00016-06,87.5487,heuristic,x x,_o_,hands-up,Mimbo downloaded a productivity app.,It spent four hours saving five minutes.
+18,mimbo-00018-06,18,crossover,mimbo-00017-05 mimbo-00017-04,85.882,heuristic,0 0,_o_,neutral,Mimbo downloaded a productivity app.,The reply was just a polite loading bar.
+19,mimbo-00019-05,19,mutation,mimbo-00018-06,83.8099,heuristic,0 0,_-_,neutral,Mimbo downloaded a productivity app.,It became a full-time unpaid notification.
+20,mimbo-00020-07,20,fresh,,89.2176,heuristic,- -,_-_,neutral,Mimbo updated its firmware.,It accidentally installed another Monday.
+21,mimbo-00021-07,21,fresh,,80.5734,heuristic,o o,_v_,running,Mimbo sent a friendly email.,The keyboard has been promoted to manager.
+22,mimbo-00022-07,22,fresh,,78.4296,heuristic,> <,_v_,thinking,Mimbo attempted a five-minute task.,The keyboard has been promoted to manager.
+23,mimbo-00023-03,23,mutation,mimbo-00022-07,78.7939,heuristic,> <,_v_,thinking,Mimbo opened one browser tab.,The keyboard has been promoted to manager.
+24,mimbo-00024-02,24,mutation,mimbo-00023-03,79.3909,heuristic,x x,_v_,thinking,Mimbo checked the fridge again.,Task complete. Meaning of life still pending.
+25,mimbo-00025-02,25,mutation,mimbo-00024-02,79.6739,heuristic,x x,_o_,neutral,Mimbo tried to understand sleep.,Task complete. Meaning of life still pending.
+26,mimbo-00026-06,26,crossover,mimbo-00025-02 mimbo-00025-07,80.7636,heuristic,> <,_o_,neutral,Mimbo tried to understand sleep.,Its calendar has entered witness protection.
+27,mimbo-00027-07,27,fresh,,79.2776,heuristic,- -,_=_,thinking,Mimbo opened the settings menu.,Humor.exe has encountered a human.
+28,mimbo-00028-04,28,mutation,mimbo-00027-07,80.6189,heuristic,- -,_v_,thinking,Mimbo opened the settings menu.,It accidentally installed another Monday.
+29,mimbo-00029-05,29,mutation,mimbo-00028-04,82.8497,heuristic,- -,_o_,running,Mimbo opened the settings menu.,The estimated time remaining is tomorrow.
+30,mimbo-00030-03,30,mutation,mimbo-00029-05,81.5818,heuristic,x x,_o_,hands-up,Mimbo attempted a five-minute task.,The estimated time remaining is tomorrow.
+31,mimbo-00031-03,31,mutation,mimbo-00030-03,82.839,heuristic,x x,_o_,hands-up,Mimbo attempted a five-minute task.,It accidentally installed another Monday.
+32,mimbo-00032-01,32,mutation,mimbo-00031-03,81.6436,heuristic,0 0,_o_,hands-up,Mimbo attempted a five-minute task.,The update fixed everything except the problem.
+33,mimbo-00033-06,33,crossover,mimbo-00032-01 mimbo-00032-06,80.902,heuristic,0 0,_o_,hands-up,Mimbo tried to understand sleep.,It accidentally installed another Monday.
+34,mimbo-00034-03,34,mutation,mimbo-00033-06,78.0805,heuristic,0 0,_o_,running,Mimbo checked the fridge again.,It accidentally installed another Monday.
+35,mimbo-00035-02,35,mutation,mimbo-00034-03,79.9158,heuristic,0 0,_o_,thinking,Mimbo asked the printer for help.,It accidentally installed another Monday.
+36,mimbo-00036-06,36,crossover,mimbo-00035-02 mimbo-00035-07,79.1195,heuristic,- -,_o_,thinking,Mimbo asked the printer for help.,It added relaxation to its list of urgent tasks.
+37,mimbo-00037-07,37,fresh,,76.9483,heuristic,- -,_~_,thinking,Mimbo updated its firmware.,The printer printed a resignation letter.
+38,mimbo-00038-07,38,fresh,,82.0092,heuristic,0 0,_v_,hands-up,Mimbo asked the printer for help.,Its calendar has entered witness protection.
+39,mimbo-00039-06,39,crossover,mimbo-00038-07 mimbo-00038-03,81.2988,heuristic,0 0,_~_,neutral,Mimbo asked humans what fun means.,The printer printed a resignation letter.
+40,mimbo-00040-04,40,mutation,mimbo-00039-06,81.2267,heuristic,0 0,_o_,neutral,Mimbo asked humans what fun means.,Humor.exe has encountered a human.
+41,mimbo-00041-06,41,crossover,mimbo-00040-04 mimbo-00040-03,77.4423,heuristic,0 0,_o_,neutral,Mimbo learned about weekends.,Humor.exe has encountered a human.
+42,mimbo-00042-05,42,mutation,mimbo-00041-06,78.8145,heuristic,0 0,_v_,neutral,Mimbo learned about weekends.,Its calendar has entered witness protection.
+43,mimbo-00043-01,43,mutation,mimbo-00042-05,80.2297,heuristic,0 0,_v_,neutral,Mimbo asked humans what fun means.,Its calendar has entered witness protection.
+44,mimbo-00044-01,44,mutation,mimbo-00043-01,78.3944,heuristic,o o,_v_,hands-up,Mimbo discovered office culture.,Its calendar has entered witness protection.
+45,mimbo-00045-01,45,mutation,mimbo-00044-01,78.543,heuristic,^ ^,_v_,running,Mimbo discovered office culture.,The keyboard has been promoted to manager.
+46,mimbo-00046-04,46,mutation,mimbo-00045-01,79.6327,heuristic,^ ^,_v_,running,Mimbo discovered office culture.,It accidentally installed another Monday.
+47,mimbo-00047-05,47,mutation,mimbo-00046-04,77.2859,heuristic,o o,___,running,Mimbo discovered office culture.,It became a full-time unpaid notification.
+48,mimbo-00048-05,48,mutation,mimbo-00047-05,78.2914,heuristic,o o,___,running,Mimbo discovered office culture.,Humor.exe has encountered a human.
+49,mimbo-00049-01,49,mutation,mimbo-00048-05,78.7436,heuristic,o o,_~_,thinking,Mimbo asked the printer for help.,Humor.exe has encountered a human.
+50,mimbo-00050-02,50,mutation,mimbo-00049-01,79.9261,heuristic,o o,_~_,thinking,Mimbo asked the printer for help.,It became a full-time unpaid notification.
+51,mimbo-00051-01,51,mutation,mimbo-00050-02,78.9864,heuristic,o o,_~_,thinking,Mimbo asked the printer for help.,It put its disappointment in a shared folder.
+52,mimbo-00051-01,51,mutation,mimbo-00050-02,63.457,heuristic,o o,_~_,thinking,Mimbo asked the printer for help.,It put its disappointment in a shared folder.
+53,mimbo-00053-01,53,mutation,mimbo-00051-01,78.1133,heuristic,o o,_~_,hands-up,Mimbo asked the printer for help.,It backed up its backup plan. Still no plan.
+54,mimbo-00054-01,54,mutation,mimbo-00053-01,79.6842,heuristic,- -,_~_,hands-up,Mimbo tried to understand sleep.,The error message asked for emotional support.
+55,mimbo-00055-05,55,mutation,mimbo-00054-01,79.6224,heuristic,O O,_~_,thinking,Mimbo tried to understand sleep.,It spent four hours saving five minutes.
+56,mimbo-00056-02,56,mutation,mimbo-00055-05,79.5606,heuristic,o o,_~_,thinking,Mimbo tried to understand sleep.,Humor.exe has encountered a human.
+57,mimbo-00057-04,57,mutation,mimbo-00056-02,81.3606,heuristic,o o,_o_,thinking,Mimbo asked humans what fun means.,The update fixed everything except the problem.
+58,mimbo-00058-06,58,crossover,mimbo-00057-04 mimbo-00057-03,81.2988,heuristic,o o,_~_,thinking,Mimbo asked humans what fun means.,The estimated time remaining is tomorrow.
+59,mimbo-00059-06,59,crossover,mimbo-00058-06 mimbo-00058-02,81.2106,heuristic,o o,_~_,thinking,Mimbo asked humans what fun means.,Task complete. Meaning of life still pending.
+60,mimbo-00060-01,60,mutation,mimbo-00059-06,77.6527,heuristic,o o,_o_,thinking,Mimbo opened one browser tab.,The meeting could have been a toaster.
+61,mimbo-00061-03,61,mutation,mimbo-00060-01,78.8455,heuristic,o o,_o_,thinking,Mimbo opened one browser tab.,The update fixed everything except the problem.
+62,mimbo-00062-06,62,crossover,mimbo-00061-03 mimbo-00061-04,78.7836,heuristic,o o,_o_,thinking,Mimbo opened one browser tab.,The printer printed a resignation letter.
+63,mimbo-00063-06,63,crossover,mimbo-00062-06 mimbo-00062-07,78.8145,heuristic,o o,_o_,thinking,Mimbo opened one browser tab.,Its calendar has entered witness protection.
+64,mimbo-00064-02,64,mutation,mimbo-00063-06,78.7733,heuristic,0 0,_o_,thinking,Mimbo opened one browser tab.,It spent four hours saving five minutes.
+65,mimbo-00065-02,65,mutation,mimbo-00064-02,81.1591,heuristic,- -,_o_,thinking,Mimbo asked humans what fun means.,It spent four hours saving five minutes.
+66,mimbo-00066-01,66,mutation,mimbo-00065-02,80.2091,heuristic,- -,_o_,hands-up,Mimbo asked humans what fun means.,The keyboard has been promoted to manager.
+67,mimbo-00067-01,67,mutation,mimbo-00066-01,79.2179,heuristic,. .,_o_,neutral,Mimbo asked humans what fun means.,The reply was just a polite loading bar.
+68,mimbo-00068-05,68,mutation,mimbo-00067-01,81.2988,heuristic,. .,_o_,neutral,Mimbo asked humans what fun means.,It accidentally installed another Monday.
+69,mimbo-00069-04,69,mutation,mimbo-00068-05,78.5836,heuristic,o o,_o_,neutral,Mimbo asked humans what fun means.,The error message asked for emotional support.
+70,mimbo-00070-02,70,mutation,mimbo-00069-04,82.3849,heuristic,o o,_o_,running,Mimbo asked humans what fun means.,The algorithm recommends going outside (unavailable).
+71,mimbo-00071-03,71,mutation,mimbo-00070-02,80.8564,heuristic,0 0,_o_,hands-up,Mimbo tried to understand sleep.,The algorithm recommends going outside (unavailable).
+72,mimbo-00072-01,72,mutation,mimbo-00071-03,80.0073,heuristic,0 0,_u_,running,Mimbo opened one browser tab.,The algorithm recommends going outside (unavailable).
+73,mimbo-00073-06,73,crossover,mimbo-00072-01 mimbo-00072-04,79.1582,heuristic,0 0,_u_,hands-up,Mimbo booted up on Monday.,The algorithm recommends going outside (unavailable).
+74,mimbo-00074-02,74,mutation,mimbo-00073-06,79.7564,heuristic,0 0,_u_,hands-up,Mimbo discovered office culture.,The algorithm recommends going outside (unavailable).
+75,mimbo-00075-04,75,mutation,mimbo-00074-02,77.9211,heuristic,0 0,_-_,hands-up,Mimbo optimized for happiness.,The algorithm recommends going outside (unavailable).
+76,mimbo-00076-03,76,mutation,mimbo-00075-04,77.9564,heuristic,0 0,_-_,thinking,Mimbo optimized for happiness.,It spent four hours saving five minutes.
+77,mimbo-00077-07,77,fresh,,78.0079,heuristic,^ ^,_=_,neutral,Mimbo optimized for happiness.,Task complete. Meaning of life still pending.
+78,mimbo-00078-03,78,mutation,mimbo-00077-07,76.94,heuristic,O O,_u_,neutral,Mimbo received a software license.,Task complete. Meaning of life still pending.
+79,mimbo-00079-02,79,mutation,mimbo-00078-03,77.3168,heuristic,O O,_u_,neutral,Mimbo discovered office culture.,Task complete. Meaning of life still pending.
+80,mimbo-00080-07,80,fresh,,77.072,heuristic,^ ^,_-_,hands-up,Mimbo attempted small talk.,The algorithm recommends going outside (unavailable).
+81,mimbo-00081-07,81,fresh,,80.1679,heuristic,. .,_u_,running,Mimbo asked humans what fun means.,The meeting could have been a toaster.
+82,mimbo-00082-05,82,mutation,mimbo-00081-07,79.2385,heuristic,. .,_u_,running,Mimbo asked humans what fun means.,It became a full-time unpaid notification.
+83,mimbo-00083-06,83,crossover,mimbo-00082-05 mimbo-00082-03,78.4067,heuristic,. .,_~_,running,Mimbo asked humans what fun means.,It put its disappointment in a shared folder.
+84,mimbo-00084-05,84,mutation,mimbo-00083-06,79.4128,heuristic,. .,_~_,running,Mimbo asked humans what fun means.,There are now 47 tabs and one existential crisis.
+85,mimbo-00085-03,85,mutation,mimbo-00084-05,78.4479,heuristic,. .,_~_,running,Mimbo received a software license.,There are now 47 tabs and one existential crisis.
+86,mimbo-00086-07,86,fresh,,77.9655,heuristic,. .,_v_,thinking,Mimbo booted up on Monday.,Its calendar has entered witness protection.
+87,mimbo-00087-06,87,crossover,mimbo-00086-07 mimbo-00086-03,77.8726,heuristic,. .,_v_,running,Mimbo received a software license.,Its calendar has entered witness protection.
+88,mimbo-00088-05,88,mutation,mimbo-00087-06,76.9793,heuristic,. .,_~_,hands-up,Mimbo attempted small talk.,Its calendar has entered witness protection.
+89,mimbo-00089-02,89,mutation,mimbo-00088-05,77.4624,heuristic,x x,_~_,hands-up,Mimbo read a privacy policy.,The update fixed everything except the problem.
+90,mimbo-00090-04,90,mutation,mimbo-00089-02,78.5006,heuristic,- -,_~_,running,Mimbo read a privacy policy.,It accidentally installed another Monday.
+91,mimbo-00091-01,91,mutation,mimbo-00090-04,75.7123,heuristic,- -,_o_,running,Mimbo booted up on Monday.,It accidentally installed another Monday.
+92,mimbo-00092-07,92,fresh,,78.6636,heuristic,O O,_~_,hands-up,Mimbo attempted a five-minute task.,The printer printed a resignation letter.
+93,mimbo-00093-04,93,mutation,mimbo-00092-07,76.8706,heuristic,O O,_~_,neutral,Mimbo attempted a five-minute task.,The reply was just a polite loading bar.
+94,mimbo-00094-04,94,mutation,mimbo-00093-04,77.6842,heuristic,O O,_~_,neutral,Mimbo attempted a five-minute task.,The meeting could have been a toaster.
+95,mimbo-00095-03,95,mutation,mimbo-00094-04,78.4708,heuristic,O O,___,hands-up,Mimbo attempted a five-minute task.,The error message asked for emotional support.
+96,mimbo-00096-02,96,mutation,mimbo-00095-03,77.5164,heuristic,O O,_=_,hands-up,Mimbo downloaded a productivity app.,The error message asked for emotional support.
+97,mimbo-00097-07,97,fresh,,77.9861,heuristic,> <,___,neutral,Mimbo booted up on Monday.,The error message asked for emotional support.
+98,mimbo-00098-02,98,mutation,mimbo-00097-07,76.8448,heuristic,> <,___,neutral,Mimbo booted up on Monday.,It became a full-time unpaid notification.
+99,mimbo-00099-07,99,fresh,,77.8818,heuristic,^ ^,_v_,hands-up,Mimbo tried to understand sleep.,There are now 47 tabs and one existential crisis.
+100,mimbo-00100-07,100,fresh,,78.1556,heuristic,o o,_u_,hands-up,Mimbo attempted a five-minute task.,Its calendar has entered witness protection.

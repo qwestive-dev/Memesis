@@ -11,3 +11,9 @@ These assets are generated from the real local heuristic run with seed 99, popul
 | ![](g050.svg) | ![](g100.svg) |
 
 [Champion history](history.json) · [Terminal transcript](terminal.txt)
+
+## Tabular exports
+
+[Champion timeline (CSV)](champions.csv) · [Run statistics (JSON)](statistics.json)
+
+Both are rebuilt from the same seed and verified against the recorded archive with `python -m scripts.export_archive`.
