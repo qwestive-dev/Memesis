@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+<rect width="100%" height="100%" fill="#101210"/>
+<g font-family="monospace" font-weight="bold" text-anchor="middle" font-size="45" fill="#caff70" xml:space="preserve">
+<text x="235" y="108">  [___]  </text>
+<text x="235" y="155">  |o o|  </text>
+<text x="235" y="202"> /|_=_|\ </text>
+<text x="235" y="249">  / \  </text>
+</g>
+<path d="M460 67V293" stroke="#465044"/>
+<text x="510" y="153" font-family="monospace" font-size="86" font-weight="bold" fill="#caff70" letter-spacing="5">MIMBO</text>
+<text x="514" y="204" font-family="monospace" font-size="24" fill="#f2f6ed">A ROBOT TRYING TO BE FUNNY.</text>
+<path d="M514 233H1120" stroke="#465044"/>
+<text x="514" y="270" font-family="monospace" font-size="18" fill="#a6b1a0">MEMESIS / GENERATE. MUTATE. SELECT. REPEAT.</text>
+</svg>
