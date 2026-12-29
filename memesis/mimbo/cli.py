@@ -20,6 +20,7 @@ from .policy import Policy, STRATEGIES, GENE_POOLS
 from .report import compact_dashboard, history_csv, population_report, report, svg
 from .statistics import summarize
 from .diversity import diversity_profile
+from .gallery import gallery_svg
 
 
 def add_commands(sub) -> None:
@@ -62,6 +63,7 @@ def add_commands(sub) -> None:
         ("mimbo-show", "Inspect a generation’s champion"),
         ("mimbo-audit", "Check the family tree and stored scores"),
         ("mimbo-render", "Export a champion as SVG"),
+        ("mimbo-gallery", "Export a chronological champion contact sheet"),
         ("mimbo-history", "Export the champion timeline as CSV"),
         ("mimbo-stats", "Summarize the recorded experiment"),
         ("mimbo-diversity", "Measure gene diversity and trait frequencies"),
@@ -75,8 +77,10 @@ def add_commands(sub) -> None:
         command.add_argument("--state", type=Path, required=True)
         if name in ("mimbo-show", "mimbo-render", "mimbo-population", "mimbo-dashboard"):
             command.add_argument("--generation", type=int, help="Generation number (default: latest)")
-        if name in ("mimbo-render", "mimbo-history", "mimbo-duel", "mimbo-lineage"):
+        if name in ("mimbo-render", "mimbo-history", "mimbo-duel", "mimbo-lineage", "mimbo-gallery"):
             command.add_argument("--out", type=Path, required=True)
+        if name == "mimbo-gallery":
+            command.add_argument("--count", type=int, default=6)
         if name == "mimbo-lineage":
             command.add_argument("--candidate", help="Candidate ID (default: latest champion)")
         if name == "mimbo-duel":
@@ -172,11 +176,13 @@ def handle(args: Namespace) -> int:
         errors = audit(state)
         print("\n".join(errors) if errors else "Mimbo audit passed.")
         return 1 if errors else 0
-    elif args.command in ("mimbo-render", "mimbo-history"):
+    elif args.command in ("mimbo-render", "mimbo-history", "mimbo-gallery"):
         if args.out.resolve() == args.state.resolve():
             raise ValueError("Export path must differ from checkpoint")
         if args.command == "mimbo-render":
             svg(state, args.out, args.generation)
+        elif args.command == "mimbo-gallery":
+            gallery_svg(state, args.out, args.count)
         else:
             history_csv(state, args.out)
         print(f"Exported {args.out}")
