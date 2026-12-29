@@ -1,0 +1,15 @@
+MIMBO / MEMESIS
+HEURISTIC SEARCH / NOT AN AI HUMOR SCORE
+GEN 00100  |  FITNESS 78.16/100
+
+  [___]  
+  |o o|  
+ \|_u_|/ 
+  / \  
+
+Mimbo attempted a five-minute task.
+Its calendar has entered witness protection.
+
+novelty: 0.428571, brevity: 0.92, contrast: 1.0, balance: 0.918182, identity: 1.0
+PARENTS: none
+

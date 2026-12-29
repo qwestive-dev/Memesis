@@ -1,0 +1,1585 @@
+{
+  "backend": "heuristic",
+  "fitness_explanation": "Calculated text novelty, brevity, contrast, balance and character identity. Not AI or human humor ratings.",
+  "seed": 99,
+  "population": 8,
+  "generations": 100,
+  "candidates_created": 701,
+  "distinct_phenotypes": 202,
+  "champion_changes": 98,
+  "history": [
+    {
+      "generation": 1,
+      "champion": "mimbo-00001-05",
+      "parents": [],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_v_",
+        "pose": "hands-up",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "It backed up its backup plan. Still no plan."
+      },
+      "ascii": "  [___]  \n  |O O|  \n \\|_v_|/ \n  / \\  ",
+      "fitness": 97.0127
+    },
+    {
+      "generation": 2,
+      "champion": "mimbo-00002-02",
+      "parents": [
+        "mimbo-00001-05"
+      ],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_v_",
+        "pose": "thinking",
+        "setup": "Mimbo optimized for happiness.",
+        "punchline": "The printer printed a resignation letter."
+      },
+      "ascii": "  [___]  \n  |O O|  \n /|_v_|? \n  / \\  ",
+      "fitness": 92.5667
+    },
+    {
+      "generation": 3,
+      "champion": "mimbo-00003-07",
+      "parents": [],
+      "genes": {
+        "eyes": "x x",
+        "mouth": "_-_",
+        "pose": "running",
+        "setup": "Mimbo attempted small talk.",
+        "punchline": "It has no idea, but the progress bar looks confident."
+      },
+      "ascii": "  [___]  \n  |x x|  \n  |_-_|\\ \n /  >  ",
+      "fitness": 89.3412
+    },
+    {
+      "generation": 4,
+      "champion": "mimbo-00004-07",
+      "parents": [],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_~_",
+        "pose": "neutral",
+        "setup": "Mimbo sent a friendly email.",
+        "punchline": "It added relaxation to its list of urgent tasks."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_~_|\\ \n  / \\  ",
+      "fitness": 89.5727
+    },
+    {
+      "generation": 5,
+      "champion": "mimbo-00005-04",
+      "parents": [
+        "mimbo-00004-07"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_u_",
+        "pose": "neutral",
+        "setup": "Mimbo joined a group chat.",
+        "punchline": "The algorithm recommends going outside (unavailable)."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_u_|\\ \n  / \\  ",
+      "fitness": 89.0582
+    },
+    {
+      "generation": 6,
+      "champion": "mimbo-00006-05",
+      "parents": [
+        "mimbo-00005-04"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_u_",
+        "pose": "running",
+        "setup": "Mimbo joined a group chat.",
+        "punchline": "Task complete. Meaning of life still pending."
+      },
+      "ascii": "  [___]  \n  |- -|  \n  |_u_|\\ \n /  >  ",
+      "fitness": 85.3091
+    },
+    {
+      "generation": 7,
+      "champion": "mimbo-00007-07",
+      "parents": [],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_u_",
+        "pose": "thinking",
+        "setup": "Mimbo tried digital minimalism.",
+        "punchline": "The update fixed everything except the problem."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_u_|? \n  / \\  ",
+      "fitness": 92.2448
+    },
+    {
+      "generation": 8,
+      "champion": "mimbo-00008-04",
+      "parents": [
+        "mimbo-00007-07"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_u_",
+        "pose": "neutral",
+        "setup": "Mimbo checked the fridge again.",
+        "punchline": "There are now 47 tabs and one existential crisis."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_u_|\\ \n  / \\  ",
+      "fitness": 92.9321
+    },
+    {
+      "generation": 9,
+      "champion": "mimbo-00009-05",
+      "parents": [
+        "mimbo-00008-04"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_u_",
+        "pose": "neutral",
+        "setup": "Mimbo read a privacy policy.",
+        "punchline": "It put its disappointment in a shared folder."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_u_|\\ \n  / \\  ",
+      "fitness": 87.3752
+    },
+    {
+      "generation": 10,
+      "champion": "mimbo-00010-05",
+      "parents": [
+        "mimbo-00009-05"
+      ],
+      "genes": {
+        "eyes": "> <",
+        "mouth": "_~_",
+        "pose": "neutral",
+        "setup": "Mimbo read a privacy policy.",
+        "punchline": "The error message asked for emotional support."
+      },
+      "ascii": "  [___]  \n  |> <|  \n /|_~_|\\ \n  / \\  ",
+      "fitness": 86.3679
+    },
+    {
+      "generation": 11,
+      "champion": "mimbo-00011-07",
+      "parents": [],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_~_",
+        "pose": "hands-up",
+        "setup": "Mimbo learned about weekends.",
+        "punchline": "It backed up its backup plan. Still no plan."
+      },
+      "ascii": "  [___]  \n  |O O|  \n \\|_~_|/ \n  / \\  ",
+      "fitness": 77.844
+    },
+    {
+      "generation": 12,
+      "champion": "mimbo-00012-07",
+      "parents": [],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_o_",
+        "pose": "hands-up",
+        "setup": "Mimbo discovered office culture.",
+        "punchline": "It scheduled an emergency meeting with the cursor."
+      },
+      "ascii": "  [___]  \n  |. .|  \n \\|_o_|/ \n  / \\  ",
+      "fitness": 91.9211
+    },
+    {
+      "generation": 13,
+      "champion": "mimbo-00013-06",
+      "parents": [
+        "mimbo-00012-07",
+        "mimbo-00012-01"
+      ],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_=_",
+        "pose": "hands-up",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "It backed up its backup plan. Still no plan."
+      },
+      "ascii": "  [___]  \n  |O O|  \n \\|_=_|/ \n  / \\  ",
+      "fitness": 79.2591
+    },
+    {
+      "generation": 14,
+      "champion": "mimbo-00014-07",
+      "parents": [],
+      "genes": {
+        "eyes": "> <",
+        "mouth": "_u_",
+        "pose": "neutral",
+        "setup": "Mimbo sent a friendly email.",
+        "punchline": "The meeting could have been a toaster."
+      },
+      "ascii": "  [___]  \n  |> <|  \n /|_u_|\\ \n  / \\  ",
+      "fitness": 84.9015
+    },
+    {
+      "generation": 15,
+      "champion": "mimbo-00015-04",
+      "parents": [
+        "mimbo-00014-07"
+      ],
+      "genes": {
+        "eyes": "> <",
+        "mouth": "_v_",
+        "pose": "neutral",
+        "setup": "Mimbo downloaded a productivity app.",
+        "punchline": "Humor.exe has encountered a human."
+      },
+      "ascii": "  [___]  \n  |> <|  \n /|_v_|\\ \n  / \\  ",
+      "fitness": 90.9806
+    },
+    {
+      "generation": 16,
+      "champion": "mimbo-00016-06",
+      "parents": [
+        "mimbo-00015-04",
+        "mimbo-00015-03"
+      ],
+      "genes": {
+        "eyes": "> <",
+        "mouth": "_o_",
+        "pose": "neutral",
+        "setup": "Mimbo downloaded a productivity app.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |> <|  \n /|_o_|\\ \n  / \\  ",
+      "fitness": 84.0958
+    },
+    {
+      "generation": 17,
+      "champion": "mimbo-00017-05",
+      "parents": [
+        "mimbo-00016-06"
+      ],
+      "genes": {
+        "eyes": "x x",
+        "mouth": "_o_",
+        "pose": "hands-up",
+        "setup": "Mimbo downloaded a productivity app.",
+        "punchline": "It spent four hours saving five minutes."
+      },
+      "ascii": "  [___]  \n  |x x|  \n \\|_o_|/ \n  / \\  ",
+      "fitness": 87.5487
+    },
+    {
+      "generation": 18,
+      "champion": "mimbo-00018-06",
+      "parents": [
+        "mimbo-00017-05",
+        "mimbo-00017-04"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_o_",
+        "pose": "neutral",
+        "setup": "Mimbo downloaded a productivity app.",
+        "punchline": "The reply was just a polite loading bar."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_o_|\\ \n  / \\  ",
+      "fitness": 85.882
+    },
+    {
+      "generation": 19,
+      "champion": "mimbo-00019-05",
+      "parents": [
+        "mimbo-00018-06"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_-_",
+        "pose": "neutral",
+        "setup": "Mimbo downloaded a productivity app.",
+        "punchline": "It became a full-time unpaid notification."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_-_|\\ \n  / \\  ",
+      "fitness": 83.8099
+    },
+    {
+      "generation": 20,
+      "champion": "mimbo-00020-07",
+      "parents": [],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_-_",
+        "pose": "neutral",
+        "setup": "Mimbo updated its firmware.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_-_|\\ \n  / \\  ",
+      "fitness": 89.2176
+    },
+    {
+      "generation": 21,
+      "champion": "mimbo-00021-07",
+      "parents": [],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_v_",
+        "pose": "running",
+        "setup": "Mimbo sent a friendly email.",
+        "punchline": "The keyboard has been promoted to manager."
+      },
+      "ascii": "  [___]  \n  |o o|  \n  |_v_|\\ \n /  >  ",
+      "fitness": 80.5734
+    },
+    {
+      "generation": 22,
+      "champion": "mimbo-00022-07",
+      "parents": [],
+      "genes": {
+        "eyes": "> <",
+        "mouth": "_v_",
+        "pose": "thinking",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "The keyboard has been promoted to manager."
+      },
+      "ascii": "  [___]  \n  |> <|  \n /|_v_|? \n  / \\  ",
+      "fitness": 78.4296
+    },
+    {
+      "generation": 23,
+      "champion": "mimbo-00023-03",
+      "parents": [
+        "mimbo-00022-07"
+      ],
+      "genes": {
+        "eyes": "> <",
+        "mouth": "_v_",
+        "pose": "thinking",
+        "setup": "Mimbo opened one browser tab.",
+        "punchline": "The keyboard has been promoted to manager."
+      },
+      "ascii": "  [___]  \n  |> <|  \n /|_v_|? \n  / \\  ",
+      "fitness": 78.7939
+    },
+    {
+      "generation": 24,
+      "champion": "mimbo-00024-02",
+      "parents": [
+        "mimbo-00023-03"
+      ],
+      "genes": {
+        "eyes": "x x",
+        "mouth": "_v_",
+        "pose": "thinking",
+        "setup": "Mimbo checked the fridge again.",
+        "punchline": "Task complete. Meaning of life still pending."
+      },
+      "ascii": "  [___]  \n  |x x|  \n /|_v_|? \n  / \\  ",
+      "fitness": 79.3909
+    },
+    {
+      "generation": 25,
+      "champion": "mimbo-00025-02",
+      "parents": [
+        "mimbo-00024-02"
+      ],
+      "genes": {
+        "eyes": "x x",
+        "mouth": "_o_",
+        "pose": "neutral",
+        "setup": "Mimbo tried to understand sleep.",
+        "punchline": "Task complete. Meaning of life still pending."
+      },
+      "ascii": "  [___]  \n  |x x|  \n /|_o_|\\ \n  / \\  ",
+      "fitness": 79.6739
+    },
+    {
+      "generation": 26,
+      "champion": "mimbo-00026-06",
+      "parents": [
+        "mimbo-00025-02",
+        "mimbo-00025-07"
+      ],
+      "genes": {
+        "eyes": "> <",
+        "mouth": "_o_",
+        "pose": "neutral",
+        "setup": "Mimbo tried to understand sleep.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |> <|  \n /|_o_|\\ \n  / \\  ",
+      "fitness": 80.7636
+    },
+    {
+      "generation": 27,
+      "champion": "mimbo-00027-07",
+      "parents": [],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_=_",
+        "pose": "thinking",
+        "setup": "Mimbo opened the settings menu.",
+        "punchline": "Humor.exe has encountered a human."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_=_|? \n  / \\  ",
+      "fitness": 79.2776
+    },
+    {
+      "generation": 28,
+      "champion": "mimbo-00028-04",
+      "parents": [
+        "mimbo-00027-07"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_v_",
+        "pose": "thinking",
+        "setup": "Mimbo opened the settings menu.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_v_|? \n  / \\  ",
+      "fitness": 80.6189
+    },
+    {
+      "generation": 29,
+      "champion": "mimbo-00029-05",
+      "parents": [
+        "mimbo-00028-04"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_o_",
+        "pose": "running",
+        "setup": "Mimbo opened the settings menu.",
+        "punchline": "The estimated time remaining is tomorrow."
+      },
+      "ascii": "  [___]  \n  |- -|  \n  |_o_|\\ \n /  >  ",
+      "fitness": 82.8497
+    },
+    {
+      "generation": 30,
+      "champion": "mimbo-00030-03",
+      "parents": [
+        "mimbo-00029-05"
+      ],
+      "genes": {
+        "eyes": "x x",
+        "mouth": "_o_",
+        "pose": "hands-up",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "The estimated time remaining is tomorrow."
+      },
+      "ascii": "  [___]  \n  |x x|  \n \\|_o_|/ \n  / \\  ",
+      "fitness": 81.5818
+    },
+    {
+      "generation": 31,
+      "champion": "mimbo-00031-03",
+      "parents": [
+        "mimbo-00030-03"
+      ],
+      "genes": {
+        "eyes": "x x",
+        "mouth": "_o_",
+        "pose": "hands-up",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |x x|  \n \\|_o_|/ \n  / \\  ",
+      "fitness": 82.839
+    },
+    {
+      "generation": 32,
+      "champion": "mimbo-00032-01",
+      "parents": [
+        "mimbo-00031-03"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_o_",
+        "pose": "hands-up",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "The update fixed everything except the problem."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n \\|_o_|/ \n  / \\  ",
+      "fitness": 81.6436
+    },
+    {
+      "generation": 33,
+      "champion": "mimbo-00033-06",
+      "parents": [
+        "mimbo-00032-01",
+        "mimbo-00032-06"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_o_",
+        "pose": "hands-up",
+        "setup": "Mimbo tried to understand sleep.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n \\|_o_|/ \n  / \\  ",
+      "fitness": 80.902
+    },
+    {
+      "generation": 34,
+      "champion": "mimbo-00034-03",
+      "parents": [
+        "mimbo-00033-06"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_o_",
+        "pose": "running",
+        "setup": "Mimbo checked the fridge again.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n  |_o_|\\ \n /  >  ",
+      "fitness": 78.0805
+    },
+    {
+      "generation": 35,
+      "champion": "mimbo-00035-02",
+      "parents": [
+        "mimbo-00034-03"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_o_",
+        "pose": "thinking",
+        "setup": "Mimbo asked the printer for help.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_o_|? \n  / \\  ",
+      "fitness": 79.9158
+    },
+    {
+      "generation": 36,
+      "champion": "mimbo-00036-06",
+      "parents": [
+        "mimbo-00035-02",
+        "mimbo-00035-07"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_o_",
+        "pose": "thinking",
+        "setup": "Mimbo asked the printer for help.",
+        "punchline": "It added relaxation to its list of urgent tasks."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_o_|? \n  / \\  ",
+      "fitness": 79.1195
+    },
+    {
+      "generation": 37,
+      "champion": "mimbo-00037-07",
+      "parents": [],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_~_",
+        "pose": "thinking",
+        "setup": "Mimbo updated its firmware.",
+        "punchline": "The printer printed a resignation letter."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_~_|? \n  / \\  ",
+      "fitness": 76.9483
+    },
+    {
+      "generation": 38,
+      "champion": "mimbo-00038-07",
+      "parents": [],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_v_",
+        "pose": "hands-up",
+        "setup": "Mimbo asked the printer for help.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n \\|_v_|/ \n  / \\  ",
+      "fitness": 82.0092
+    },
+    {
+      "generation": 39,
+      "champion": "mimbo-00039-06",
+      "parents": [
+        "mimbo-00038-07",
+        "mimbo-00038-03"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_~_",
+        "pose": "neutral",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "The printer printed a resignation letter."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_~_|\\ \n  / \\  ",
+      "fitness": 81.2988
+    },
+    {
+      "generation": 40,
+      "champion": "mimbo-00040-04",
+      "parents": [
+        "mimbo-00039-06"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_o_",
+        "pose": "neutral",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "Humor.exe has encountered a human."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_o_|\\ \n  / \\  ",
+      "fitness": 81.2267
+    },
+    {
+      "generation": 41,
+      "champion": "mimbo-00041-06",
+      "parents": [
+        "mimbo-00040-04",
+        "mimbo-00040-03"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_o_",
+        "pose": "neutral",
+        "setup": "Mimbo learned about weekends.",
+        "punchline": "Humor.exe has encountered a human."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_o_|\\ \n  / \\  ",
+      "fitness": 77.4423
+    },
+    {
+      "generation": 42,
+      "champion": "mimbo-00042-05",
+      "parents": [
+        "mimbo-00041-06"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_v_",
+        "pose": "neutral",
+        "setup": "Mimbo learned about weekends.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_v_|\\ \n  / \\  ",
+      "fitness": 78.8145
+    },
+    {
+      "generation": 43,
+      "champion": "mimbo-00043-01",
+      "parents": [
+        "mimbo-00042-05"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_v_",
+        "pose": "neutral",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_v_|\\ \n  / \\  ",
+      "fitness": 80.2297
+    },
+    {
+      "generation": 44,
+      "champion": "mimbo-00044-01",
+      "parents": [
+        "mimbo-00043-01"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_v_",
+        "pose": "hands-up",
+        "setup": "Mimbo discovered office culture.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |o o|  \n \\|_v_|/ \n  / \\  ",
+      "fitness": 78.3944
+    },
+    {
+      "generation": 45,
+      "champion": "mimbo-00045-01",
+      "parents": [
+        "mimbo-00044-01"
+      ],
+      "genes": {
+        "eyes": "^ ^",
+        "mouth": "_v_",
+        "pose": "running",
+        "setup": "Mimbo discovered office culture.",
+        "punchline": "The keyboard has been promoted to manager."
+      },
+      "ascii": "  [___]  \n  |^ ^|  \n  |_v_|\\ \n /  >  ",
+      "fitness": 78.543
+    },
+    {
+      "generation": 46,
+      "champion": "mimbo-00046-04",
+      "parents": [
+        "mimbo-00045-01"
+      ],
+      "genes": {
+        "eyes": "^ ^",
+        "mouth": "_v_",
+        "pose": "running",
+        "setup": "Mimbo discovered office culture.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |^ ^|  \n  |_v_|\\ \n /  >  ",
+      "fitness": 79.6327
+    },
+    {
+      "generation": 47,
+      "champion": "mimbo-00047-05",
+      "parents": [
+        "mimbo-00046-04"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "___",
+        "pose": "running",
+        "setup": "Mimbo discovered office culture.",
+        "punchline": "It became a full-time unpaid notification."
+      },
+      "ascii": "  [___]  \n  |o o|  \n  |___|\\ \n /  >  ",
+      "fitness": 77.2859
+    },
+    {
+      "generation": 48,
+      "champion": "mimbo-00048-05",
+      "parents": [
+        "mimbo-00047-05"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "___",
+        "pose": "running",
+        "setup": "Mimbo discovered office culture.",
+        "punchline": "Humor.exe has encountered a human."
+      },
+      "ascii": "  [___]  \n  |o o|  \n  |___|\\ \n /  >  ",
+      "fitness": 78.2914
+    },
+    {
+      "generation": 49,
+      "champion": "mimbo-00049-01",
+      "parents": [
+        "mimbo-00048-05"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_~_",
+        "pose": "thinking",
+        "setup": "Mimbo asked the printer for help.",
+        "punchline": "Humor.exe has encountered a human."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_~_|? \n  / \\  ",
+      "fitness": 78.7436
+    },
+    {
+      "generation": 50,
+      "champion": "mimbo-00050-02",
+      "parents": [
+        "mimbo-00049-01"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_~_",
+        "pose": "thinking",
+        "setup": "Mimbo asked the printer for help.",
+        "punchline": "It became a full-time unpaid notification."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_~_|? \n  / \\  ",
+      "fitness": 79.9261
+    },
+    {
+      "generation": 51,
+      "champion": "mimbo-00051-01",
+      "parents": [
+        "mimbo-00050-02"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_~_",
+        "pose": "thinking",
+        "setup": "Mimbo asked the printer for help.",
+        "punchline": "It put its disappointment in a shared folder."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_~_|? \n  / \\  ",
+      "fitness": 78.9864
+    },
+    {
+      "generation": 52,
+      "champion": "mimbo-00051-01",
+      "parents": [
+        "mimbo-00050-02"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_~_",
+        "pose": "thinking",
+        "setup": "Mimbo asked the printer for help.",
+        "punchline": "It put its disappointment in a shared folder."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_~_|? \n  / \\  ",
+      "fitness": 63.457
+    },
+    {
+      "generation": 53,
+      "champion": "mimbo-00053-01",
+      "parents": [
+        "mimbo-00051-01"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_~_",
+        "pose": "hands-up",
+        "setup": "Mimbo asked the printer for help.",
+        "punchline": "It backed up its backup plan. Still no plan."
+      },
+      "ascii": "  [___]  \n  |o o|  \n \\|_~_|/ \n  / \\  ",
+      "fitness": 78.1133
+    },
+    {
+      "generation": 54,
+      "champion": "mimbo-00054-01",
+      "parents": [
+        "mimbo-00053-01"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_~_",
+        "pose": "hands-up",
+        "setup": "Mimbo tried to understand sleep.",
+        "punchline": "The error message asked for emotional support."
+      },
+      "ascii": "  [___]  \n  |- -|  \n \\|_~_|/ \n  / \\  ",
+      "fitness": 79.6842
+    },
+    {
+      "generation": 55,
+      "champion": "mimbo-00055-05",
+      "parents": [
+        "mimbo-00054-01"
+      ],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_~_",
+        "pose": "thinking",
+        "setup": "Mimbo tried to understand sleep.",
+        "punchline": "It spent four hours saving five minutes."
+      },
+      "ascii": "  [___]  \n  |O O|  \n /|_~_|? \n  / \\  ",
+      "fitness": 79.6224
+    },
+    {
+      "generation": 56,
+      "champion": "mimbo-00056-02",
+      "parents": [
+        "mimbo-00055-05"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_~_",
+        "pose": "thinking",
+        "setup": "Mimbo tried to understand sleep.",
+        "punchline": "Humor.exe has encountered a human."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_~_|? \n  / \\  ",
+      "fitness": 79.5606
+    },
+    {
+      "generation": 57,
+      "champion": "mimbo-00057-04",
+      "parents": [
+        "mimbo-00056-02"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_o_",
+        "pose": "thinking",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "The update fixed everything except the problem."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_o_|? \n  / \\  ",
+      "fitness": 81.3606
+    },
+    {
+      "generation": 58,
+      "champion": "mimbo-00058-06",
+      "parents": [
+        "mimbo-00057-04",
+        "mimbo-00057-03"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_~_",
+        "pose": "thinking",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "The estimated time remaining is tomorrow."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_~_|? \n  / \\  ",
+      "fitness": 81.2988
+    },
+    {
+      "generation": 59,
+      "champion": "mimbo-00059-06",
+      "parents": [
+        "mimbo-00058-06",
+        "mimbo-00058-02"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_~_",
+        "pose": "thinking",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "Task complete. Meaning of life still pending."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_~_|? \n  / \\  ",
+      "fitness": 81.2106
+    },
+    {
+      "generation": 60,
+      "champion": "mimbo-00060-01",
+      "parents": [
+        "mimbo-00059-06"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_o_",
+        "pose": "thinking",
+        "setup": "Mimbo opened one browser tab.",
+        "punchline": "The meeting could have been a toaster."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_o_|? \n  / \\  ",
+      "fitness": 77.6527
+    },
+    {
+      "generation": 61,
+      "champion": "mimbo-00061-03",
+      "parents": [
+        "mimbo-00060-01"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_o_",
+        "pose": "thinking",
+        "setup": "Mimbo opened one browser tab.",
+        "punchline": "The update fixed everything except the problem."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_o_|? \n  / \\  ",
+      "fitness": 78.8455
+    },
+    {
+      "generation": 62,
+      "champion": "mimbo-00062-06",
+      "parents": [
+        "mimbo-00061-03",
+        "mimbo-00061-04"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_o_",
+        "pose": "thinking",
+        "setup": "Mimbo opened one browser tab.",
+        "punchline": "The printer printed a resignation letter."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_o_|? \n  / \\  ",
+      "fitness": 78.7836
+    },
+    {
+      "generation": 63,
+      "champion": "mimbo-00063-06",
+      "parents": [
+        "mimbo-00062-06",
+        "mimbo-00062-07"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_o_",
+        "pose": "thinking",
+        "setup": "Mimbo opened one browser tab.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_o_|? \n  / \\  ",
+      "fitness": 78.8145
+    },
+    {
+      "generation": 64,
+      "champion": "mimbo-00064-02",
+      "parents": [
+        "mimbo-00063-06"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_o_",
+        "pose": "thinking",
+        "setup": "Mimbo opened one browser tab.",
+        "punchline": "It spent four hours saving five minutes."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_o_|? \n  / \\  ",
+      "fitness": 78.7733
+    },
+    {
+      "generation": 65,
+      "champion": "mimbo-00065-02",
+      "parents": [
+        "mimbo-00064-02"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_o_",
+        "pose": "thinking",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "It spent four hours saving five minutes."
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_o_|? \n  / \\  ",
+      "fitness": 81.1591
+    },
+    {
+      "generation": 66,
+      "champion": "mimbo-00066-01",
+      "parents": [
+        "mimbo-00065-02"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_o_",
+        "pose": "hands-up",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "The keyboard has been promoted to manager."
+      },
+      "ascii": "  [___]  \n  |- -|  \n \\|_o_|/ \n  / \\  ",
+      "fitness": 80.2091
+    },
+    {
+      "generation": 67,
+      "champion": "mimbo-00067-01",
+      "parents": [
+        "mimbo-00066-01"
+      ],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_o_",
+        "pose": "neutral",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "The reply was just a polite loading bar."
+      },
+      "ascii": "  [___]  \n  |. .|  \n /|_o_|\\ \n  / \\  ",
+      "fitness": 79.2179
+    },
+    {
+      "generation": 68,
+      "champion": "mimbo-00068-05",
+      "parents": [
+        "mimbo-00067-01"
+      ],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_o_",
+        "pose": "neutral",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |. .|  \n /|_o_|\\ \n  / \\  ",
+      "fitness": 81.2988
+    },
+    {
+      "generation": 69,
+      "champion": "mimbo-00069-04",
+      "parents": [
+        "mimbo-00068-05"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_o_",
+        "pose": "neutral",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "The error message asked for emotional support."
+      },
+      "ascii": "  [___]  \n  |o o|  \n /|_o_|\\ \n  / \\  ",
+      "fitness": 78.5836
+    },
+    {
+      "generation": 70,
+      "champion": "mimbo-00070-02",
+      "parents": [
+        "mimbo-00069-04"
+      ],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_o_",
+        "pose": "running",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "The algorithm recommends going outside (unavailable)."
+      },
+      "ascii": "  [___]  \n  |o o|  \n  |_o_|\\ \n /  >  ",
+      "fitness": 82.3849
+    },
+    {
+      "generation": 71,
+      "champion": "mimbo-00071-03",
+      "parents": [
+        "mimbo-00070-02"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_o_",
+        "pose": "hands-up",
+        "setup": "Mimbo tried to understand sleep.",
+        "punchline": "The algorithm recommends going outside (unavailable)."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n \\|_o_|/ \n  / \\  ",
+      "fitness": 80.8564
+    },
+    {
+      "generation": 72,
+      "champion": "mimbo-00072-01",
+      "parents": [
+        "mimbo-00071-03"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_u_",
+        "pose": "running",
+        "setup": "Mimbo opened one browser tab.",
+        "punchline": "The algorithm recommends going outside (unavailable)."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n  |_u_|\\ \n /  >  ",
+      "fitness": 80.0073
+    },
+    {
+      "generation": 73,
+      "champion": "mimbo-00073-06",
+      "parents": [
+        "mimbo-00072-01",
+        "mimbo-00072-04"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_u_",
+        "pose": "hands-up",
+        "setup": "Mimbo booted up on Monday.",
+        "punchline": "The algorithm recommends going outside (unavailable)."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n \\|_u_|/ \n  / \\  ",
+      "fitness": 79.1582
+    },
+    {
+      "generation": 74,
+      "champion": "mimbo-00074-02",
+      "parents": [
+        "mimbo-00073-06"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_u_",
+        "pose": "hands-up",
+        "setup": "Mimbo discovered office culture.",
+        "punchline": "The algorithm recommends going outside (unavailable)."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n \\|_u_|/ \n  / \\  ",
+      "fitness": 79.7564
+    },
+    {
+      "generation": 75,
+      "champion": "mimbo-00075-04",
+      "parents": [
+        "mimbo-00074-02"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_-_",
+        "pose": "hands-up",
+        "setup": "Mimbo optimized for happiness.",
+        "punchline": "The algorithm recommends going outside (unavailable)."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n \\|_-_|/ \n  / \\  ",
+      "fitness": 77.9211
+    },
+    {
+      "generation": 76,
+      "champion": "mimbo-00076-03",
+      "parents": [
+        "mimbo-00075-04"
+      ],
+      "genes": {
+        "eyes": "0 0",
+        "mouth": "_-_",
+        "pose": "thinking",
+        "setup": "Mimbo optimized for happiness.",
+        "punchline": "It spent four hours saving five minutes."
+      },
+      "ascii": "  [___]  \n  |0 0|  \n /|_-_|? \n  / \\  ",
+      "fitness": 77.9564
+    },
+    {
+      "generation": 77,
+      "champion": "mimbo-00077-07",
+      "parents": [],
+      "genes": {
+        "eyes": "^ ^",
+        "mouth": "_=_",
+        "pose": "neutral",
+        "setup": "Mimbo optimized for happiness.",
+        "punchline": "Task complete. Meaning of life still pending."
+      },
+      "ascii": "  [___]  \n  |^ ^|  \n /|_=_|\\ \n  / \\  ",
+      "fitness": 78.0079
+    },
+    {
+      "generation": 78,
+      "champion": "mimbo-00078-03",
+      "parents": [
+        "mimbo-00077-07"
+      ],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_u_",
+        "pose": "neutral",
+        "setup": "Mimbo received a software license.",
+        "punchline": "Task complete. Meaning of life still pending."
+      },
+      "ascii": "  [___]  \n  |O O|  \n /|_u_|\\ \n  / \\  ",
+      "fitness": 76.94
+    },
+    {
+      "generation": 79,
+      "champion": "mimbo-00079-02",
+      "parents": [
+        "mimbo-00078-03"
+      ],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_u_",
+        "pose": "neutral",
+        "setup": "Mimbo discovered office culture.",
+        "punchline": "Task complete. Meaning of life still pending."
+      },
+      "ascii": "  [___]  \n  |O O|  \n /|_u_|\\ \n  / \\  ",
+      "fitness": 77.3168
+    },
+    {
+      "generation": 80,
+      "champion": "mimbo-00080-07",
+      "parents": [],
+      "genes": {
+        "eyes": "^ ^",
+        "mouth": "_-_",
+        "pose": "hands-up",
+        "setup": "Mimbo attempted small talk.",
+        "punchline": "The algorithm recommends going outside (unavailable)."
+      },
+      "ascii": "  [___]  \n  |^ ^|  \n \\|_-_|/ \n  / \\  ",
+      "fitness": 77.072
+    },
+    {
+      "generation": 81,
+      "champion": "mimbo-00081-07",
+      "parents": [],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_u_",
+        "pose": "running",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "The meeting could have been a toaster."
+      },
+      "ascii": "  [___]  \n  |. .|  \n  |_u_|\\ \n /  >  ",
+      "fitness": 80.1679
+    },
+    {
+      "generation": 82,
+      "champion": "mimbo-00082-05",
+      "parents": [
+        "mimbo-00081-07"
+      ],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_u_",
+        "pose": "running",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "It became a full-time unpaid notification."
+      },
+      "ascii": "  [___]  \n  |. .|  \n  |_u_|\\ \n /  >  ",
+      "fitness": 79.2385
+    },
+    {
+      "generation": 83,
+      "champion": "mimbo-00083-06",
+      "parents": [
+        "mimbo-00082-05",
+        "mimbo-00082-03"
+      ],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_~_",
+        "pose": "running",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "It put its disappointment in a shared folder."
+      },
+      "ascii": "  [___]  \n  |. .|  \n  |_~_|\\ \n /  >  ",
+      "fitness": 78.4067
+    },
+    {
+      "generation": 84,
+      "champion": "mimbo-00084-05",
+      "parents": [
+        "mimbo-00083-06"
+      ],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_~_",
+        "pose": "running",
+        "setup": "Mimbo asked humans what fun means.",
+        "punchline": "There are now 47 tabs and one existential crisis."
+      },
+      "ascii": "  [___]  \n  |. .|  \n  |_~_|\\ \n /  >  ",
+      "fitness": 79.4128
+    },
+    {
+      "generation": 85,
+      "champion": "mimbo-00085-03",
+      "parents": [
+        "mimbo-00084-05"
+      ],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_~_",
+        "pose": "running",
+        "setup": "Mimbo received a software license.",
+        "punchline": "There are now 47 tabs and one existential crisis."
+      },
+      "ascii": "  [___]  \n  |. .|  \n  |_~_|\\ \n /  >  ",
+      "fitness": 78.4479
+    },
+    {
+      "generation": 86,
+      "champion": "mimbo-00086-07",
+      "parents": [],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_v_",
+        "pose": "thinking",
+        "setup": "Mimbo booted up on Monday.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |. .|  \n /|_v_|? \n  / \\  ",
+      "fitness": 77.9655
+    },
+    {
+      "generation": 87,
+      "champion": "mimbo-00087-06",
+      "parents": [
+        "mimbo-00086-07",
+        "mimbo-00086-03"
+      ],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_v_",
+        "pose": "running",
+        "setup": "Mimbo received a software license.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |. .|  \n  |_v_|\\ \n /  >  ",
+      "fitness": 77.8726
+    },
+    {
+      "generation": 88,
+      "champion": "mimbo-00088-05",
+      "parents": [
+        "mimbo-00087-06"
+      ],
+      "genes": {
+        "eyes": ". .",
+        "mouth": "_~_",
+        "pose": "hands-up",
+        "setup": "Mimbo attempted small talk.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |. .|  \n \\|_~_|/ \n  / \\  ",
+      "fitness": 76.9793
+    },
+    {
+      "generation": 89,
+      "champion": "mimbo-00089-02",
+      "parents": [
+        "mimbo-00088-05"
+      ],
+      "genes": {
+        "eyes": "x x",
+        "mouth": "_~_",
+        "pose": "hands-up",
+        "setup": "Mimbo read a privacy policy.",
+        "punchline": "The update fixed everything except the problem."
+      },
+      "ascii": "  [___]  \n  |x x|  \n \\|_~_|/ \n  / \\  ",
+      "fitness": 77.4624
+    },
+    {
+      "generation": 90,
+      "champion": "mimbo-00090-04",
+      "parents": [
+        "mimbo-00089-02"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_~_",
+        "pose": "running",
+        "setup": "Mimbo read a privacy policy.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |- -|  \n  |_~_|\\ \n /  >  ",
+      "fitness": 78.5006
+    },
+    {
+      "generation": 91,
+      "champion": "mimbo-00091-01",
+      "parents": [
+        "mimbo-00090-04"
+      ],
+      "genes": {
+        "eyes": "- -",
+        "mouth": "_o_",
+        "pose": "running",
+        "setup": "Mimbo booted up on Monday.",
+        "punchline": "It accidentally installed another Monday."
+      },
+      "ascii": "  [___]  \n  |- -|  \n  |_o_|\\ \n /  >  ",
+      "fitness": 75.7123
+    },
+    {
+      "generation": 92,
+      "champion": "mimbo-00092-07",
+      "parents": [],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_~_",
+        "pose": "hands-up",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "The printer printed a resignation letter."
+      },
+      "ascii": "  [___]  \n  |O O|  \n \\|_~_|/ \n  / \\  ",
+      "fitness": 78.6636
+    },
+    {
+      "generation": 93,
+      "champion": "mimbo-00093-04",
+      "parents": [
+        "mimbo-00092-07"
+      ],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_~_",
+        "pose": "neutral",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "The reply was just a polite loading bar."
+      },
+      "ascii": "  [___]  \n  |O O|  \n /|_~_|\\ \n  / \\  ",
+      "fitness": 76.8706
+    },
+    {
+      "generation": 94,
+      "champion": "mimbo-00094-04",
+      "parents": [
+        "mimbo-00093-04"
+      ],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_~_",
+        "pose": "neutral",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "The meeting could have been a toaster."
+      },
+      "ascii": "  [___]  \n  |O O|  \n /|_~_|\\ \n  / \\  ",
+      "fitness": 77.6842
+    },
+    {
+      "generation": 95,
+      "champion": "mimbo-00095-03",
+      "parents": [
+        "mimbo-00094-04"
+      ],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "___",
+        "pose": "hands-up",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "The error message asked for emotional support."
+      },
+      "ascii": "  [___]  \n  |O O|  \n \\|___|/ \n  / \\  ",
+      "fitness": 78.4708
+    },
+    {
+      "generation": 96,
+      "champion": "mimbo-00096-02",
+      "parents": [
+        "mimbo-00095-03"
+      ],
+      "genes": {
+        "eyes": "O O",
+        "mouth": "_=_",
+        "pose": "hands-up",
+        "setup": "Mimbo downloaded a productivity app.",
+        "punchline": "The error message asked for emotional support."
+      },
+      "ascii": "  [___]  \n  |O O|  \n \\|_=_|/ \n  / \\  ",
+      "fitness": 77.5164
+    },
+    {
+      "generation": 97,
+      "champion": "mimbo-00097-07",
+      "parents": [],
+      "genes": {
+        "eyes": "> <",
+        "mouth": "___",
+        "pose": "neutral",
+        "setup": "Mimbo booted up on Monday.",
+        "punchline": "The error message asked for emotional support."
+      },
+      "ascii": "  [___]  \n  |> <|  \n /|___|\\ \n  / \\  ",
+      "fitness": 77.9861
+    },
+    {
+      "generation": 98,
+      "champion": "mimbo-00098-02",
+      "parents": [
+        "mimbo-00097-07"
+      ],
+      "genes": {
+        "eyes": "> <",
+        "mouth": "___",
+        "pose": "neutral",
+        "setup": "Mimbo booted up on Monday.",
+        "punchline": "It became a full-time unpaid notification."
+      },
+      "ascii": "  [___]  \n  |> <|  \n /|___|\\ \n  / \\  ",
+      "fitness": 76.8448
+    },
+    {
+      "generation": 99,
+      "champion": "mimbo-00099-07",
+      "parents": [],
+      "genes": {
+        "eyes": "^ ^",
+        "mouth": "_v_",
+        "pose": "hands-up",
+        "setup": "Mimbo tried to understand sleep.",
+        "punchline": "There are now 47 tabs and one existential crisis."
+      },
+      "ascii": "  [___]  \n  |^ ^|  \n \\|_v_|/ \n  / \\  ",
+      "fitness": 77.8818
+    },
+    {
+      "generation": 100,
+      "champion": "mimbo-00100-07",
+      "parents": [],
+      "genes": {
+        "eyes": "o o",
+        "mouth": "_u_",
+        "pose": "hands-up",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "Its calendar has entered witness protection."
+      },
+      "ascii": "  [___]  \n  |o o|  \n \\|_u_|/ \n  / \\  ",
+      "fitness": 78.1556
+    }
+  ]
+}
