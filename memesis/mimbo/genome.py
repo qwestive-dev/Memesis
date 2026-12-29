@@ -4,7 +4,15 @@ from random import Random
 EYES = ("o o", "O O", "- -", "^ ^", "0 0", ". .", "x x", "> <")
 MOUTHS = ("_=_", "___", "_o_", "_v_", "_-_", "_~_", "_u_")
 POSES = ("neutral", "hands-up", "thinking", "running")
-TRAITS = {"eyes": EYES, "mouth": MOUTHS, "pose": POSES}
+CLASSIC_TRAITS = {"eyes": EYES, "mouth": MOUTHS, "pose": POSES}
+# Version the vocabulary: old seeds still draw from the original lists.
+TRAITS = {
+    "eyes": EYES + ("O o", "o O", "= =", "* *", "u u"),
+    "mouth": MOUTHS + ("_w_", "_^_", "_x_"),
+    "pose": POSES + ("shrug", "waving", "slumped", "pointing"),
+}
+PERSONAS = ("curious", "deadpan", "anxious", "overconfident", "sleepy")
+
 CAPTION_LIMIT = 110
 
 
@@ -15,9 +23,13 @@ class Genome:
     pose: str
     setup: str
     punchline: str
+    persona: str | None = None
 
     def to_dict(self) -> dict[str, str]:
-        return asdict(self)
+        data = asdict(self)
+        if self.persona is None:
+            del data["persona"]
+        return data
 
     @classmethod
     def parse(cls, raw: object) -> "Genome":
@@ -41,6 +53,10 @@ class Genome:
             ):
                 raise ValueError(f"Invalid {name}")
             values[name] = value.strip()
+        if raw.get("persona") is not None:
+            if raw["persona"] not in PERSONAS:
+                raise ValueError("Invalid persona")
+            values["persona"] = raw["persona"]
         return cls(**values)
 
     def phenotype(self) -> str:
@@ -49,6 +65,10 @@ class Genome:
             "hands-up": (" \\", "/ "),
             "thinking": (" /", "? "),
             "running": ("  ", "\\ "),
+            "shrug": (" ?", "? "),
+            "waving": (" /", "\\*"),
+            "slumped": ("  ", "  "),
+            "pointing": (" /", "->"),
         }[self.pose]
         legs = "  / \\  " if self.pose != "running" else " /  >  "
         # The head is deliberately invariant: different expressions, same robot.
@@ -73,8 +93,8 @@ class Genome:
         changes = rng.sample(genes, rng.choice((1, 2, 3)))
         data = self.to_dict()
         for name in changes:
-            if name in TRAITS:
-                alternatives = [value for value in TRAITS[name] if value != data[name]]
+            if name in CLASSIC_TRAITS:
+                alternatives = [value for value in CLASSIC_TRAITS[name] if value != data[name]]
                 data[name] = rng.choice(alternatives)
             else:
                 data[name] = setup if name == "setup" else punchline
@@ -84,6 +104,7 @@ class Genome:
         data = {
             field.name: rng.choice((getattr(self, field.name), getattr(other, field.name)))
             for field in fields(self)
+            if field.name != "persona" or self.persona is not None or other.persona is not None
         }
         return Genome.parse(data)
 

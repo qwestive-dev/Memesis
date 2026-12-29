@@ -60,3 +60,25 @@ def mutate(parent: Genome, rng: random.Random) -> Genome:
     setup = rng.choice([text for text in SETUPS if text != parent.setup])
     punchline = rng.choice([text for text in PUNCHLINES if text != parent.punchline])
     return parent.mutate(rng, setup, punchline)
+
+
+def expanded_fresh(rng: random.Random) -> Genome:
+    from .genome import TRAITS, PERSONAS
+
+    # Most births retain the familiar silhouette; unusual traits stay uncommon.
+    values = {}
+    for name, classic in (("eyes", EYES), ("mouth", MOUTHS), ("pose", POSES)):
+        values[name] = rng.choice(TRAITS[name] if rng.random() < .22 else classic)
+    return Genome(**values, setup=rng.choice(SETUPS), punchline=rng.choice(PUNCHLINES),
+                  persona=rng.choice(PERSONAS))
+
+
+def expanded_mutate(parent: Genome, rng: random.Random, strength: int) -> Genome:
+    from .genome import TRAITS, PERSONAS
+
+    data = parent.to_dict()
+    data.setdefault("persona", rng.choice(PERSONAS))
+    vocabulary = {**TRAITS, "setup": SETUPS, "punchline": PUNCHLINES, "persona": PERSONAS}
+    for gene in rng.sample(list(vocabulary), min(strength, len(vocabulary))):
+        data[gene] = rng.choice([value for value in vocabulary[gene] if value != data[gene]])
+    return Genome.parse(data)
