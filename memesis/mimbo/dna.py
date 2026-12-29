@@ -137,7 +137,7 @@ def dna_profile(index: dict, candidate_id: str | None = None) -> dict:
         "barcode": barcode_bits(candidate["genome_id"]),
         "ancestor_count": len(ancestors),
         "ancestors": [
-            {name: row[name] for name in ("id", "birth", "origin", "genome_id", "birth_id", "parents")}
+            {name: row[name] for name in ("id", "birth", "origin", "genome_id", "birth_id", "parents", "migration") if name in row}
             for row in ancestors
         ],
         "champion_rounds": [r["generation"] for r in index["champions"] if r["id"] == key],

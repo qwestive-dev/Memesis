@@ -1,0 +1,38 @@
+{
+  "kind": "mimbo-dna",
+  "scheme": "mimbo-dna-v1",
+  "experiment": {
+    "seed": 44,
+    "population": 8,
+    "backend": "heuristic",
+    "model": null,
+    "policy": {
+      "strategy": "adaptive",
+      "gene_pool": "expanded"
+    }
+  },
+  "candidate": {
+    "id": "mimbo-00020-05",
+    "birth": 20,
+    "origin": "fresh",
+    "birth_id": "007775a0e354a9cdca881fd99e44dbe811ee63ae5823723c5718559dad57c935",
+    "genome_id": "ee0df41157bb5af505de657c34df70e51fdf540acfe538e2ca3b721ed517c5b8",
+    "genome": {
+      "eyes": ". .",
+      "mouth": "_v_",
+      "pose": "running",
+      "setup": "Mimbo attempted a five-minute task.",
+      "punchline": "The algorithm recommends going outside (unavailable).",
+      "persona": "curious"
+    },
+    "ascii": "  [___]  \n  |. .|  \n  |_v_|\\ \n /  >  ",
+    "parents": [],
+    "novel_genes": []
+  },
+  "barcode": "11101110000011011111010000010001010101111011101101011010111101010000010111011110011001010111110000110100110111110111000011100101",
+  "ancestor_count": 0,
+  "ancestors": [],
+  "champion_rounds": [
+    20
+  ]
+}

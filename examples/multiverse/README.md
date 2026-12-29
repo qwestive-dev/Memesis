@@ -57,3 +57,5 @@ Mimbo attempted a five-minute task.
 92.16 local fitness · 3 migrations received · 141 candidates created
 
 [Recorded champions](champions.json) · [Full matched migration study](../experiments/README.md#matched-migration-study)
+
+[Inspect the DNA of each world champion](../dna/README.md).

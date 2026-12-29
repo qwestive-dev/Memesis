@@ -1,0 +1,129 @@
+{
+  "kind": "mimbo-dna",
+  "scheme": "mimbo-dna-v1",
+  "experiment": {
+    "seed": 43,
+    "population": 8,
+    "backend": "heuristic",
+    "model": null,
+    "policy": {
+      "strategy": "adaptive",
+      "gene_pool": "expanded"
+    }
+  },
+  "candidate": {
+    "id": "mimbo-00020-06",
+    "birth": 20,
+    "origin": "crossover",
+    "birth_id": "3a3059892f687ca6c4e82cee19a01471481d9865ae6a2fbdfcb05c9f61701a84",
+    "genome_id": "84e769b4381836c0f54ec1521ff93d5e6f44a1772bd6b5a16515198667b24b5b",
+    "genome": {
+      "eyes": "- -",
+      "mouth": "_~_",
+      "pose": "neutral",
+      "setup": "Mimbo opened the settings menu.",
+      "punchline": "The error message asked for emotional support.",
+      "persona": "deadpan"
+    },
+    "ascii": "  [___]  \n  |- -|  \n /|_~_|\\ \n  / \\  ",
+    "parents": [
+      {
+        "id": "mimbo-00019-02",
+        "birth_id": "fb974397a2fbb773ae783ca92f45f10ae1644896bc0688ee9a8511c2a75519d4",
+        "genome_id": "1879f736504e872bad101ae9183f45009a25413ba5eceac96b7035486d3a764d",
+        "changed_genes": [
+          "eyes",
+          "persona",
+          "setup",
+          "punchline"
+        ]
+      },
+      {
+        "id": "mimbo-00019-06",
+        "birth_id": "138f9db563d066db6bc50e6f655f5ae70fa1ac3a86fb8c2e634c01a0fcbc3448",
+        "genome_id": "84e769b4381836c0f54ec1521ff93d5e6f44a1772bd6b5a16515198667b24b5b",
+        "changed_genes": []
+      }
+    ],
+    "novel_genes": []
+  },
+  "barcode": "10000100111001110110100110110100001110000001100000110110110000001111010101001110110000010101001000011111111110010011110101011110",
+  "ancestor_count": 5,
+  "ancestors": [
+    {
+      "id": "mimbo-00017-04",
+      "birth": 17,
+      "origin": "fresh",
+      "genome_id": "1061547d03caa533c78abc5e1cb75487b0236678fb47e9b80ffd3a88720bc03a",
+      "birth_id": "9a2ba58110fb352ab49ef145e395b1c30065a5c1ff5c5ceddb3665ebf8852fb4",
+      "parents": []
+    },
+    {
+      "id": "mimbo-00017-06",
+      "birth": 17,
+      "origin": "fresh",
+      "genome_id": "c6dae0002ed3edd5f3efdba729ab005ffae2c722c1eb00cc333bde793f427e15",
+      "birth_id": "ababd63c48729c0e12af7685a79613136d62727fdc29e46ad7ef02c9f94e556e",
+      "parents": []
+    },
+    {
+      "id": "mimbo-00018-06",
+      "birth": 18,
+      "origin": "crossover",
+      "genome_id": "2f27c0b01d4354d9fd96a35b3e0d1402efe1951a3fb4081f47f0ec97a77c4e99",
+      "birth_id": "6404fd8fc562101a2bed6e200acf37c0ad6f429ae31b19f0270924197c6bd628",
+      "parents": [
+        {
+          "id": "mimbo-00017-04",
+          "birth_id": "9a2ba58110fb352ab49ef145e395b1c30065a5c1ff5c5ceddb3665ebf8852fb4",
+          "genome_id": "1061547d03caa533c78abc5e1cb75487b0236678fb47e9b80ffd3a88720bc03a",
+          "changed_genes": [
+            "eyes",
+            "punchline"
+          ]
+        },
+        {
+          "id": "mimbo-00017-06",
+          "birth_id": "ababd63c48729c0e12af7685a79613136d62727fdc29e46ad7ef02c9f94e556e",
+          "genome_id": "c6dae0002ed3edd5f3efdba729ab005ffae2c722c1eb00cc333bde793f427e15",
+          "changed_genes": [
+            "mouth",
+            "pose",
+            "persona",
+            "setup"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mimbo-00019-02",
+      "birth": 19,
+      "origin": "mutation",
+      "genome_id": "1879f736504e872bad101ae9183f45009a25413ba5eceac96b7035486d3a764d",
+      "birth_id": "fb974397a2fbb773ae783ca92f45f10ae1644896bc0688ee9a8511c2a75519d4",
+      "parents": [
+        {
+          "id": "mimbo-00018-06",
+          "birth_id": "6404fd8fc562101a2bed6e200acf37c0ad6f429ae31b19f0270924197c6bd628",
+          "genome_id": "2f27c0b01d4354d9fd96a35b3e0d1402efe1951a3fb4081f47f0ec97a77c4e99",
+          "changed_genes": [
+            "pose",
+            "setup",
+            "punchline"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mimbo-00019-06",
+      "birth": 19,
+      "origin": "fresh",
+      "genome_id": "84e769b4381836c0f54ec1521ff93d5e6f44a1772bd6b5a16515198667b24b5b",
+      "birth_id": "138f9db563d066db6bc50e6f655f5ae70fa1ac3a86fb8c2e634c01a0fcbc3448",
+      "parents": []
+    }
+  ],
+  "champion_rounds": [
+    20
+  ]
+}

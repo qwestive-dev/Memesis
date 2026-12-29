@@ -58,6 +58,14 @@ Three worlds evolve in parallel, passing champions between lineages. [See their 
 python -m memesis mimbo-multiverse
 ```
 
+## Mimbo DNA
+
+Mimbo now has a genome fingerprint, a lineage-aware birth identity and a visual
+barcode. Identical genomes share a fingerprint; distinct births remain traceable.
+[Explore the recorded DNA cards](examples/dna/README.md).
+
+<img src="examples/dna/world-1.svg" width="100%" alt="Recorded Mimbo genome identity card for Multiverse World 1">
+
 ## Experiments
 
 <img src="assets/mimbo/strategy-comparison.svg" width="100%" alt="Recorded fixed-reference fitness comparison across four local search strategies">
@@ -118,6 +126,7 @@ local search.
 | `mimbo-show` / `mimbo-population` | Inspect historical champions or all ranked competitors |
 | `mimbo-history` / `mimbo-lineage` | Export a CSV timeline or Mermaid family tree |
 | `mimbo-mutations` | Count mutations, origins and wins at birth |
+| `mimbo-dna` / `mimbo-dna-index` | Inspect fingerprints, inherited genes and export genome cards |
 | `mimbo-diversity` / `mimbo-gallery` | Measure gene diversity or export recorded champion captions |
 | `mimbo-benchmark` | Compare search strategies using matched seeds |
 | `mimbo-islands` | Evolve several populations and trace migrations |

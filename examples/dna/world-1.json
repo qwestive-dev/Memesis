@@ -1,0 +1,60 @@
+{
+  "kind": "mimbo-dna",
+  "scheme": "mimbo-dna-v1",
+  "experiment": {
+    "seed": 42,
+    "population": 8,
+    "backend": "heuristic",
+    "model": null,
+    "policy": {
+      "strategy": "adaptive",
+      "gene_pool": "expanded"
+    }
+  },
+  "candidate": {
+    "id": "mimbo-00020-05",
+    "birth": 20,
+    "origin": "mutation",
+    "birth_id": "009428c0aab95aacda2144a02f7dac50596ccd4b0d0f526c1d76fc8f3784e6b7",
+    "genome_id": "75c2a912930ff29dc97aa3caa183b492335af0506ac608bc9f6a2f33bc63caa7",
+    "genome": {
+      "eyes": "* *",
+      "mouth": "_-_",
+      "pose": "neutral",
+      "setup": "Mimbo received a calendar invite.",
+      "punchline": "It accidentally installed another Monday.",
+      "persona": "deadpan"
+    },
+    "ascii": "  [___]  \n  |* *|  \n /|_-_|\\ \n  / \\  ",
+    "parents": [
+      {
+        "id": "mimbo-00019-06",
+        "birth_id": "5d50322410c97ad68a29dd25e860c8d3cd90a6c9e7d6cb41b6c46fe2677d8c72",
+        "genome_id": "a1f9f2a5c41517b72a121ad33caa8c35239b0547e8450f4e3bbfc97e126612bb",
+        "changed_genes": [
+          "setup",
+          "punchline"
+        ]
+      }
+    ],
+    "novel_genes": [
+      "setup",
+      "punchline"
+    ]
+  },
+  "barcode": "01110101110000101010100100010010100100110000111111110010100111011100100101111010101000111100101010100001100000111011010010010010",
+  "ancestor_count": 1,
+  "ancestors": [
+    {
+      "id": "mimbo-00019-06",
+      "birth": 19,
+      "origin": "fresh",
+      "genome_id": "a1f9f2a5c41517b72a121ad33caa8c35239b0547e8450f4e3bbfc97e126612bb",
+      "birth_id": "5d50322410c97ad68a29dd25e860c8d3cd90a6c9e7d6cb41b6c46fe2677d8c72",
+      "parents": []
+    }
+  ],
+  "champion_rounds": [
+    20
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "mimbo-dna",
+  "scheme": "mimbo-dna-v1",
+  "experiment": {
+    "seed": 99,
+    "population": 8,
+    "backend": "heuristic",
+    "model": null,
+    "policy": {
+      "strategy": "classic",
+      "gene_pool": "classic"
+    }
+  },
+  "candidate": {
+    "id": "mimbo-00100-07",
+    "birth": 100,
+    "origin": "fresh",
+    "birth_id": "35092c05ee278df994554a0ddc927084cc55bb6c0c05b1e2432493895ce0a82e",
+    "genome_id": "9a457b0a258f216e61a8da12a69e45e6a81e249874f90b7c49d9e47da1ccca5a",
+    "genome": {
+      "eyes": "o o",
+      "mouth": "_u_",
+      "pose": "hands-up",
+      "setup": "Mimbo attempted a five-minute task.",
+      "punchline": "Its calendar has entered witness protection.",
+      "persona": null
+    },
+    "ascii": "  [___]  \n  |o o|  \n \\|_u_|/ \n  / \\  ",
+    "parents": [],
+    "novel_genes": []
+  },
+  "barcode": "10011010010001010111101100001010001001011000111100100001011011100110000110101000110110100001001010100110100111100100010111100110",
+  "ancestor_count": 0,
+  "ancestors": [],
+  "champion_rounds": [
+    100
+  ]
+}

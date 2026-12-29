@@ -1,0 +1,32 @@
+{
+  "scheme": "mimbo-dna-v1",
+  "worlds": [
+    {
+      "world": 1,
+      "seed": 42,
+      "births": 141,
+      "distinct_genomes": 141,
+      "id": "mimbo-00020-05",
+      "birth_id": "009428c0aab95aacda2144a02f7dac50596ccd4b0d0f526c1d76fc8f3784e6b7",
+      "genome_id": "75c2a912930ff29dc97aa3caa183b492335af0506ac608bc9f6a2f33bc63caa7"
+    },
+    {
+      "world": 2,
+      "seed": 43,
+      "births": 141,
+      "distinct_genomes": 140,
+      "id": "mimbo-00020-06",
+      "birth_id": "3a3059892f687ca6c4e82cee19a01471481d9865ae6a2fbdfcb05c9f61701a84",
+      "genome_id": "84e769b4381836c0f54ec1521ff93d5e6f44a1772bd6b5a16515198667b24b5b"
+    },
+    {
+      "world": 3,
+      "seed": 44,
+      "births": 141,
+      "distinct_genomes": 140,
+      "id": "mimbo-00020-05",
+      "birth_id": "007775a0e354a9cdca881fd99e44dbe811ee63ae5823723c5718559dad57c935",
+      "genome_id": "ee0df41157bb5af505de657c34df70e51fdf540acfe538e2ca3b721ed517c5b8"
+    }
+  ]
+}

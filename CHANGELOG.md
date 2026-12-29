@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Add Mimbo DNA: stable genome and birth fingerprints, parent gene comparisons and SVG identity cards.
+- Publish the recorded Multiverse showcase and a machine-readable champion identity ledger.
 - Compare migrating and isolated rings with matched seeds, and publish the 1,440-generation study.
 - Add population gene diversity and trait frequency reports.
 - Export chronological gallery cards containing actual recorded champion captions.

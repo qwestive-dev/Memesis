@@ -75,3 +75,9 @@ original search algorithm.
 
 Use [the experimental results](../examples/experiments/README.md) to compare
 these policies. None of them retrains the underlying model.
+
+## Genome identity
+
+[DNA fingerprints](DNA.md) identify normalized genomes and their distinct birth
+records. The [recorded cards](../examples/dna/README.md) illustrate the actual
+champions from the seed-99 archive and the Multiverse.
