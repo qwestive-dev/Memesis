@@ -94,6 +94,13 @@ def svg(state: dict, path: Path, number: int | None = None) -> None:
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+def spreadsheet_text(value: str) -> str:
+    # Captions are model-generated data, not formulas.
+    if value.lstrip().startswith(("=", "+", "-", "@")) or value.startswith(("\t", "\r", "\n")):
+        return "'" + value
+    return value
+
+
 def history_csv(state: dict, path: Path) -> None:
     """Export one champion per generation, including repeated incumbents."""
     fields = ("generation", "champion", "birth", "origin", "parents",
@@ -112,7 +119,8 @@ def history_csv(state: dict, path: Path) -> None:
                 "parents": " ".join(candidate["parents"]),
                 "fitness": generation["evaluations"][candidate["id"]]["score"],
                 "backend": state["backend"],
-                **candidate["genome"],
+                **{key: spreadsheet_text(value) if key in ("setup", "punchline") else value
+                   for key, value in candidate["genome"].items()},
             })
 
 

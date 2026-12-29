@@ -14,3 +14,9 @@ class PopulationReportTests(unittest.TestCase):
         positions = [text.index(key) for key in first["ranking"]]
         self.assertEqual(positions, sorted(positions))
         self.assertIn("Measured textual novelty", text)
+
+    def test_spreadsheet_caption_is_data(self):
+        from memesis.mimbo.report import spreadsheet_text
+        self.assertEqual(spreadsheet_text("  =1+1"), "'  =1+1")
+        self.assertEqual(spreadsheet_text("@name"), "'@name")
+        self.assertEqual(spreadsheet_text("normal joke"), "normal joke")
