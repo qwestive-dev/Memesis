@@ -1,0 +1,778 @@
+{
+  "kind": "mimbo-diversity",
+  "backend": "heuristic",
+  "seed": 99,
+  "generations": 100,
+  "birth_observations": 701,
+  "champion_round_observations": 100,
+  "traits": {
+    "eyes": {
+      "births": {
+        "- -": 100,
+        ". .": 65,
+        "0 0": 113,
+        "> <": 77,
+        "O O": 81,
+        "^ ^": 48,
+        "o o": 129,
+        "x x": 88
+      },
+      "champion_rounds": {
+        "- -": 16,
+        ". .": 11,
+        "0 0": 19,
+        "> <": 9,
+        "O O": 12,
+        "^ ^": 5,
+        "o o": 21,
+        "x x": 7
+      }
+    },
+    "mouth": {
+      "births": {
+        "_-_": 70,
+        "_=_": 63,
+        "___": 71,
+        "_o_": 160,
+        "_u_": 105,
+        "_v_": 110,
+        "_~_": 122
+      },
+      "champion_rounds": {
+        "_-_": 6,
+        "_=_": 4,
+        "___": 5,
+        "_o_": 30,
+        "_u_": 14,
+        "_v_": 17,
+        "_~_": 24
+      }
+    },
+    "pose": {
+      "births": {
+        "hands-up": 173,
+        "neutral": 175,
+        "running": 163,
+        "thinking": 190
+      },
+      "champion_rounds": {
+        "hands-up": 26,
+        "neutral": 28,
+        "running": 19,
+        "thinking": 27
+      }
+    },
+    "persona": {
+      "births": {
+        "(none)": 701
+      },
+      "champion_rounds": {
+        "(none)": 100
+      }
+    }
+  },
+  "timeline": [
+    {
+      "generation": 1,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 4.4286
+    },
+    {
+      "generation": 2,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.1429
+    },
+    {
+      "generation": 3,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.1071
+    },
+    {
+      "generation": 4,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.5357
+    },
+    {
+      "generation": 5,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.3214
+    },
+    {
+      "generation": 6,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.9643
+    },
+    {
+      "generation": 7,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 2.5357
+    },
+    {
+      "generation": 8,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 5,
+      "distinct_captions": 4,
+      "mean_pairwise_gene_distance": 2.4643
+    },
+    {
+      "generation": 9,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 5,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 2.9643
+    },
+    {
+      "generation": 10,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.4286
+    },
+    {
+      "generation": 11,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.2857
+    },
+    {
+      "generation": 12,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.0357
+    },
+    {
+      "generation": 13,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.75
+    },
+    {
+      "generation": 14,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 3,
+      "mean_pairwise_gene_distance": 2.7143
+    },
+    {
+      "generation": 15,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 3.5357
+    },
+    {
+      "generation": 16,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.3929
+    },
+    {
+      "generation": 17,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3
+    },
+    {
+      "generation": 18,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.4286
+    },
+    {
+      "generation": 19,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 5,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.0357
+    },
+    {
+      "generation": 20,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 5,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 3.0714
+    },
+    {
+      "generation": 21,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 3.3929
+    },
+    {
+      "generation": 22,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 4,
+      "mean_pairwise_gene_distance": 3.0714
+    },
+    {
+      "generation": 23,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.3571
+    },
+    {
+      "generation": 24,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.9643
+    },
+    {
+      "generation": 25,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.5
+    },
+    {
+      "generation": 26,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.0714
+    },
+    {
+      "generation": 27,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.3214
+    },
+    {
+      "generation": 28,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.2143
+    },
+    {
+      "generation": 29,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.1786
+    },
+    {
+      "generation": 30,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 5,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 3.4643
+    },
+    {
+      "generation": 31,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 4,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 2.3571
+    },
+    {
+      "generation": 32,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 3.3214
+    },
+    {
+      "generation": 33,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.0714
+    },
+    {
+      "generation": 34,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.3929
+    },
+    {
+      "generation": 35,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.1429
+    },
+    {
+      "generation": 36,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 5,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 3.3214
+    },
+    {
+      "generation": 37,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 5,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 2.6786
+    },
+    {
+      "generation": 38,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.5357
+    },
+    {
+      "generation": 39,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.6071
+    },
+    {
+      "generation": 40,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.0714
+    },
+    {
+      "generation": 41,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 5,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.0357
+    },
+    {
+      "generation": 42,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.8571
+    },
+    {
+      "generation": 43,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.3214
+    },
+    {
+      "generation": 44,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.1786
+    },
+    {
+      "generation": 45,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.75
+    },
+    {
+      "generation": 46,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.2143
+    },
+    {
+      "generation": 47,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.2143
+    },
+    {
+      "generation": 48,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 2.9643
+    },
+    {
+      "generation": 49,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.5
+    },
+    {
+      "generation": 50,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 2.75
+    },
+    {
+      "generation": 51,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 4,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.1429
+    },
+    {
+      "generation": 52,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 4,
+      "mean_pairwise_gene_distance": 2.2143
+    },
+    {
+      "generation": 53,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 2.75
+    },
+    {
+      "generation": 54,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 3.3571
+    },
+    {
+      "generation": 55,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.5
+    },
+    {
+      "generation": 56,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.0357
+    },
+    {
+      "generation": 57,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.0714
+    },
+    {
+      "generation": 58,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.1786
+    },
+    {
+      "generation": 59,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 2.7857
+    },
+    {
+      "generation": 60,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.25
+    },
+    {
+      "generation": 61,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.1786
+    },
+    {
+      "generation": 62,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.5714
+    },
+    {
+      "generation": 63,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.1786
+    },
+    {
+      "generation": 64,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.3214
+    },
+    {
+      "generation": 65,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.1429
+    },
+    {
+      "generation": 66,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.1786
+    },
+    {
+      "generation": 67,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.3929
+    },
+    {
+      "generation": 68,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 4,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.75
+    },
+    {
+      "generation": 69,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3
+    },
+    {
+      "generation": 70,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.6786
+    },
+    {
+      "generation": 71,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.1071
+    },
+    {
+      "generation": 72,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 2.7857
+    },
+    {
+      "generation": 73,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.0357
+    },
+    {
+      "generation": 74,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 2.8929
+    },
+    {
+      "generation": 75,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.1429
+    },
+    {
+      "generation": 76,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.9643
+    },
+    {
+      "generation": 77,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 3.25
+    },
+    {
+      "generation": 78,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.8571
+    },
+    {
+      "generation": 79,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 4,
+      "mean_pairwise_gene_distance": 2.2857
+    },
+    {
+      "generation": 80,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 4,
+      "mean_pairwise_gene_distance": 2.4286
+    },
+    {
+      "generation": 81,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.4643
+    },
+    {
+      "generation": 82,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.4286
+    },
+    {
+      "generation": 83,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 5,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3
+    },
+    {
+      "generation": 84,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.9286
+    },
+    {
+      "generation": 85,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.0714
+    },
+    {
+      "generation": 86,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.3571
+    },
+    {
+      "generation": 87,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.2857
+    },
+    {
+      "generation": 88,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.6429
+    },
+    {
+      "generation": 89,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.4643
+    },
+    {
+      "generation": 90,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 3.25
+    },
+    {
+      "generation": 91,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.8571
+    },
+    {
+      "generation": 92,
+      "distinct_genomes": 7,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 4,
+      "mean_pairwise_gene_distance": 3.0357
+    },
+    {
+      "generation": 93,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 8,
+      "distinct_captions": 4,
+      "mean_pairwise_gene_distance": 3.0714
+    },
+    {
+      "generation": 94,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.5714
+    },
+    {
+      "generation": 95,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.2143
+    },
+    {
+      "generation": 96,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 6,
+      "mean_pairwise_gene_distance": 3.3214
+    },
+    {
+      "generation": 97,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 7,
+      "distinct_captions": 8,
+      "mean_pairwise_gene_distance": 3.7143
+    },
+    {
+      "generation": 98,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.3929
+    },
+    {
+      "generation": 99,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 7,
+      "mean_pairwise_gene_distance": 3.5357
+    },
+    {
+      "generation": 100,
+      "distinct_genomes": 8,
+      "distinct_phenotypes": 6,
+      "distinct_captions": 5,
+      "mean_pairwise_gene_distance": 2.6786
+    }
+  ],
+  "mean_pairwise_gene_distance": 3.1368,
+  "interpretation": "Genome distance counts differing fields (0\u20136); repeated champions count once per round."
+}

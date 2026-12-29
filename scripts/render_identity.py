@@ -88,6 +88,36 @@ def recorded_charts():
     svg("strategy-comparison.svg", out)
 
 
+def migration_chart():
+    result = json.loads((ROOT / "examples/experiments/migration.json").read_text())
+    out = frame(1200, 408)
+    out += [text(35, 42, "migration / paired island study", 22, INK, bold=True),
+            text(35, 70, "four matched seed groups / local reference fitness, not humor", 14, MUTED),
+            text(35, 105, "seed", 14, MUTED),
+            text(975, 105, "control", 14, MUTED, centered=True),
+            text(1060, 105, "migration", 14, GREEN, centered=True),
+            text(1140, 105, "delta", 14, MUTED, centered=True)]
+    left, width = 150, 755
+    def pos(score):
+        return left + width * score / 100
+    for level in (0, 25, 50, 75, 100):
+        x = pos(level)
+        out += [f'<path d="M{x} 125V340" stroke="{LINE}"/>',
+                text(x, 362, str(level), 12, MUTED, centered=True)]
+    for i, group in enumerate(result["groups"]):
+        y = 150 + i*58
+        control, migration = group["control_reference_mean"], group["migration_reference_mean"]
+        out += [text(35, y+5, str(group["seed"]), 17, INK),
+                f'<path d="M{pos(control):.2f} {y}H{pos(migration):.2f}" stroke="{MUTED}" stroke-width="3"/>',
+                f'<circle cx="{pos(control):.2f}" cy="{y}" r="7" fill="{DARK}" stroke="{INK}" stroke-width="2"/>',
+                f'<circle cx="{pos(migration):.2f}" cy="{y}" r="4" fill="{GREEN}"/>',
+                text(975, y+5, f"{control:.2f}", 16, INK, centered=True),
+                text(1060, y+5, f"{migration:.2f}", 16, GREEN, centered=True),
+                text(1140, y+5, f"{group['reference_delta']:+.2f}", 16, INK, centered=True)]
+    out.append(text(35, 390, "final champion evaluated against the same fixed reference corpus", 14, MUTED))
+    svg("migration-comparison.svg", out)
+
+
 def raster():
     from PIL import Image, ImageDraw, ImageFont
     font_dir = Path("/usr/share/fonts/truetype/dejavu")
@@ -136,5 +166,6 @@ if __name__ == "__main__":
     identity()
     character_sheet()
     recorded_charts()
+    migration_chart()
     if args.raster:
         raster()

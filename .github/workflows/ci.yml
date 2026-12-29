@@ -23,7 +23,7 @@ jobs:
       - run: python -m memesis.mimbo.pilot examples/mimbo/pilot/assessments.json
       - run: python -m memesis.mimbo.review examples/mimbo/history.json examples/mimbo/review
       - run: python -m scripts.export_archive
-      - run: git diff --exit-code -- examples/mimbo/champions.csv examples/mimbo/statistics.json
+      - run: git diff --exit-code -- examples/mimbo/champions.csv examples/mimbo/statistics.json examples/mimbo/diversity.json assets/mimbo/champion-gallery.svg
       - run: python scripts/render_readme_assets.py
       - run: git diff --exit-code -- assets/mimbo/banner.svg assets/mimbo/archive.svg
       - run: python -m scripts.render_identity

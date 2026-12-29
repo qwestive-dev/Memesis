@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="408" viewBox="0 0 1200 408">
+<rect width="1200" height="408" rx="12" fill="#101310"/>
+<text x="35" y="42" font-family="DejaVu Sans Mono, monospace" font-size="22" fill="#eaf0e6" font-weight="bold" xml:space="preserve">migration / paired island study</text>
+<text x="35" y="70" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#9ba99a" xml:space="preserve">four matched seed groups / local reference fitness, not humor</text>
+<text x="35" y="105" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#9ba99a" xml:space="preserve">seed</text>
+<text x="975" y="105" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#9ba99a" text-anchor="middle" xml:space="preserve">control</text>
+<text x="1060" y="105" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#caff70" text-anchor="middle" xml:space="preserve">migration</text>
+<text x="1140" y="105" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#9ba99a" text-anchor="middle" xml:space="preserve">delta</text>
+<path d="M150.0 125V340" stroke="#343d32"/>
+<text x="150.0" y="362" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">0</text>
+<path d="M338.75 125V340" stroke="#343d32"/>
+<text x="338.75" y="362" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">25</text>
+<path d="M527.5 125V340" stroke="#343d32"/>
+<text x="527.5" y="362" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">50</text>
+<path d="M716.25 125V340" stroke="#343d32"/>
+<text x="716.25" y="362" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">75</text>
+<path d="M905.0 125V340" stroke="#343d32"/>
+<text x="905.0" y="362" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">100</text>
+<text x="35" y="155" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#eaf0e6" xml:space="preserve">97</text>
+<path d="M840.11 150H837.76" stroke="#9ba99a" stroke-width="3"/>
+<circle cx="840.11" cy="150" r="7" fill="#101310" stroke="#eaf0e6" stroke-width="2"/>
+<circle cx="837.76" cy="150" r="4" fill="#caff70"/>
+<text x="975" y="155" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">91.41</text>
+<text x="1060" y="155" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#caff70" text-anchor="middle" xml:space="preserve">91.09</text>
+<text x="1140" y="155" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">-0.31</text>
+<text x="35" y="213" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#eaf0e6" xml:space="preserve">197</text>
+<path d="M797.93 208H809.75" stroke="#9ba99a" stroke-width="3"/>
+<circle cx="797.93" cy="208" r="7" fill="#101310" stroke="#eaf0e6" stroke-width="2"/>
+<circle cx="809.75" cy="208" r="4" fill="#caff70"/>
+<text x="975" y="213" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">85.82</text>
+<text x="1060" y="213" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#caff70" text-anchor="middle" xml:space="preserve">87.38</text>
+<text x="1140" y="213" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">+1.57</text>
+<text x="35" y="271" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#eaf0e6" xml:space="preserve">297</text>
+<path d="M814.10 266H827.31" stroke="#9ba99a" stroke-width="3"/>
+<circle cx="814.10" cy="266" r="7" fill="#101310" stroke="#eaf0e6" stroke-width="2"/>
+<circle cx="827.31" cy="266" r="4" fill="#caff70"/>
+<text x="975" y="271" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">87.96</text>
+<text x="1060" y="271" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#caff70" text-anchor="middle" xml:space="preserve">89.71</text>
+<text x="1140" y="271" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">+1.75</text>
+<text x="35" y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#eaf0e6" xml:space="preserve">397</text>
+<path d="M767.45 324H841.23" stroke="#9ba99a" stroke-width="3"/>
+<circle cx="767.45" cy="324" r="7" fill="#101310" stroke="#eaf0e6" stroke-width="2"/>
+<circle cx="841.23" cy="324" r="4" fill="#caff70"/>
+<text x="975" y="329" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">81.78</text>
+<text x="1060" y="329" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#caff70" text-anchor="middle" xml:space="preserve">91.55</text>
+<text x="1140" y="329" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">+9.77</text>
+<text x="35" y="390" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#9ba99a" xml:space="preserve">final champion evaluated against the same fixed reference corpus</text>
+</svg>
