@@ -8,7 +8,7 @@ def export_graph(state: dict, path: Path) -> None:
             nodes[m["id"]] = m
     def safe_id(value: str) -> str:
         return value.replace("-", "_")
-    lines = ["# MEMESIS — ancestry", "", f"Backend: **{state['backend']}**. Demo means synthetic.", "",
+    lines = ["# MEMESIS — ancestry", "", f"Backend: **{state['backend']}**.", "",
              "```mermaid", "graph TD"]
     for key, value in nodes.items():
         n = safe_id(key)

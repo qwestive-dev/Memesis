@@ -1,28 +1,50 @@
-"""Repeat the offline experiment with independent seeds."""
+"""Repeat Mimbo's actual genetic search with independent seeds."""
 import json
 from pathlib import Path
 from statistics import mean, pstdev
-from .demo import DemoBackend
-from .state import new_state, save
-from .evolution import evolve
-from .metrics import metrics
+
+from .mimbo.audit import audit
+from .mimbo.engine import new_experiment, next_generation
+from .state import save
+
 
 def sweep(seeds: list[int], generations: int, population: int, out: Path) -> dict:
-    if not seeds or len(seeds)>50 or len(set(seeds)) != len(seeds):
+    if not seeds or len(seeds) > 50 or len(set(seeds)) != len(seeds):
         raise ValueError("Supply 1–50 distinct seeds")
-    if not 1<=generations<=500:
+    if not 1 <= generations <= 500:
         raise ValueError("Sweep requires 1–500 generations")
-    out.mkdir(parents=True,exist_ok=True)
-    rows=[]
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
     for seed in seeds:
-        state=new_state("demo",None,seed,population)
+        state = new_experiment(seed, population)
         for _ in range(generations):
-            state=evolve(state,DemoBackend())
-        save(out/f"seed-{seed}.json",state)
-        rows.append({"seed":seed,**metrics(state)})
-    result={"backend":"demo","provenance":"Offline scripted fixtures and synthetic judgments. Not AI results.",
-            "generations_per_seed":generations,"population":population,"runs":rows,
-            "mean_caption_diversity":round(mean(x["mean_caption_diversity"] for x in rows),3),
-            "caption_diversity_stddev":round(pstdev(x["mean_caption_diversity"] for x in rows),3)}
-    (out/"summary.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+            state = next_generation(state)
+        errors = audit(state)
+        if errors:
+            raise RuntimeError(f"Seed {seed} failed audit: {errors[0]}")
+        save(out / f"seed-{seed}.json", state)
+        history = state["generations"]
+        winners = [g["champion"] for g in history]
+        created = {c["id"]: c for g in history for c in g["candidates"]}
+        visual_count = len({c["ascii"] for c in created.values()})
+        final = history[-1]["evaluations"][winners[-1]]["score"]
+        rows.append({
+            "seed": seed,
+            "candidates_created": len(created),
+            "distinct_phenotypes": visual_count,
+            "unique_champions": len(set(winners)),
+            "champion_changes": sum(a != b for a, b in zip(winners, winners[1:])),
+            "final_fitness": final,
+        })
+    scores = [row["final_fitness"] for row in rows]
+    result = {
+        "backend": "heuristic",
+        "provenance": "Executed Mimbo genetic searches; calculated text fitness, not humor ratings.",
+        "generations_per_seed": generations,
+        "population": population,
+        "runs": rows,
+        "mean_final_fitness": round(mean(scores), 4),
+        "final_fitness_stddev": round(pstdev(scores), 4),
+    }
+    (out / "summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result

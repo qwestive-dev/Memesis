@@ -8,4 +8,4 @@ class MetricsTests(unittest.TestCase):
     def test_duplicate_detection(self):
         self.assertEqual(diversity({"memes":[{"caption":"Hi!"},{"caption":"hi"},{"caption":"bye"}]}),2/3)
     def test_empty_metrics(self):
-        self.assertEqual(metrics(new_state("demo",None,42,5))["created"],0)
+        self.assertEqual(metrics(new_state("model", "unit-test",42,5))["created"],0)

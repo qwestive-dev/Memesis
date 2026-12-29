@@ -9,7 +9,9 @@ def latest(state: dict) -> tuple[dict, dict]:
     return generation, champion
 
 def source_label(state: dict) -> str:
-    return "DEMO — synthetic scores (not model results)" if state["backend"] == "demo" else f"MODEL — {state['model']} (AI estimates)"
+    if state["backend"] != "model":
+        raise ValueError("Unsupported caption checkpoint")
+    return f"MODEL — {state['model']} (AI estimates)"
 
 def summary(state: dict) -> str:
     generation, champion = latest(state)

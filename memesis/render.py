@@ -2,7 +2,7 @@
 from html import escape
 from pathlib import Path
 from textwrap import wrap
-from .report import latest
+from .report import latest, source_label
 
 # Compact, hand-authored ASCII creatures. No third-party meme templates.
 MOTIFS = (
@@ -13,6 +13,7 @@ MOTIFS = (
 )
 
 def render_svg(state: dict, path: Path) -> None:
+    source_label(state)
     g, meme = latest(state)
     score = g["evaluations"][meme["id"]]["total"]
     lines = wrap(meme["caption"], 31, break_long_words=True)
@@ -33,7 +34,7 @@ def render_svg(state: dict, path: Path) -> None:
     out.append('</g><path d="M64 421H936" stroke="#485246"/>')
     for i,line in enumerate(lines):
         out.append(f'<text x="500" y="{caption_y+i*line_height}" text-anchor="middle" font-family="monospace" font-size="37" font-weight="bold" fill="#eef4e8">{escape(line)}</text>')
-    label = "OFFLINE DEMO / SYNTHETIC SCORE" if state["backend"] == "demo" else "MODEL RUN / AI ESTIMATE"
+    label = "MODEL RUN / AI ESTIMATE"
     out.extend([f'<path d="M64 {height-108}H936" stroke="#485246"/>',
                 f'<text x="64" y="{height-62}" font-family="monospace" font-size="18" fill="#b0b8a8">{label}</text>',
                 f'<title>{safe_caption}</title></svg>'])

@@ -1,12 +1,10 @@
-# Example run
+# Experiment records
 
-The `demo-20.json` run is a deterministic, offline **simulation**. Its captions are scripted fixtures and its scores are synthetic; there were no AI model calls or human votes.
+- [Mimbo's 100-generation archive](mimbo/README.md) — reproducible local genetic search.
+- [Five-seed sweep](sweep/README.md) — 500 further generations of calculated fitness.
+- [Direct AI pilot](mimbo/pilot/README.md) — model-generated and model-selected candidates.
+- [Archive review](mimbo/review/README.md) — direct assessment of 16 archived champions.
 
-Reproduce from a fresh state path:
-
-```sh
-python -m memesis run --backend demo --seed 42 --generations 20 --state runs/reproduce.json
-python -m memesis audit --state runs/reproduce.json
-```
-
-The compact exports are generated from that exact checkpoint: lineage, champion Markdown, metrics, and CSV.
+The local search measures properties of the genomes and captions. The AI pilot
+and archive review record language-model judgments. Neither is a measure of
+human laughter.

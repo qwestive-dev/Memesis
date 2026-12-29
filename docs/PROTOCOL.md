@@ -22,6 +22,6 @@ Report unique champions, turnover, exact normalized caption diversity, candidate
 
 ## Reproducibility
 
-The demo is seeded and deterministic, with synthetic scores. Live generation is not guaranteed deterministic, even with the same input seeds. Record model name and version externally when the provider exposes it.
+Mimbo’s local genetic search is seeded and deterministic, with calculated text fitness. Live generation is not guaranteed deterministic, even with the same input seeds. Record model name and version externally when the provider exposes it.
 
 Future work: multiple independent judges; frozen held-out evaluator; counterbalanced pairwise comparisons; explicit diversity metrics; human evaluation as a separate validation study only (not part of selection).

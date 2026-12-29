@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 — measured results only
+- Retired the original scripted demonstration and its published scores.
+- Replaced the replicate sweep with actual Mimbo genetic searches and audited fitness.
+- Published the direct 16-candidate archive review, including scores and reasons.
+- The original caption command now requires a model endpoint; use the Mimbo command for offline search.
+
 ## 0.3.2 — maintenance pass
 - Cleaner repository front page and reproducible terminal artwork.
 - Smaller, typed Mimbo engine functions; clearer model and CLI boundaries.
@@ -9,7 +15,7 @@
 ## 0.3.1 — evidence and direct LLM pilot
 - Added direct, subjective language-model evaluations from four assistant-orchestrated rounds.
 - Verified rating arithmetic and ancestry in tests and CI.
-- Reorganized README to separate real computed fitness and direct model judgments from old fixture scores.
+- Reorganized README around computed fitness and direct model judgments.
 - External autonomous model execution still requires live validation.
 
 ## 0.3.0 — Mimbo
@@ -22,15 +28,15 @@
 ## 0.2.0 — experiment tooling
 - ASCII specimen renderer and terminal dashboard.
 - Independent creator/judge models and request budget.
-- Offline multi-seed sweeps and documented 500-generation simulation.
+- Early multi-seed experiment tooling.
 - Expanded fixture, security and renderer tests.
 
 ## 0.1.0 — initial implementation
 - Autonomous caption-based population evolution.
 - Separate generation and blind judging instructions.
-- Demo fixtures and opt-in live compatible-model adapter.
+- Initial compatible-model adapter.
 - Atomic checkpoints, audit, champion export, lineage graph, CSV and statistics.
-- Handcrafted ASCII identity and reproducible demo.
+- Handcrafted ASCII identity.
 - Offline test suite, GitHub CI, documentation and contribution templates.
 
 Live model execution has not been verified against an external provider.

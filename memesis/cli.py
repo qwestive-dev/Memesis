@@ -6,7 +6,6 @@ import time
 
 from .audit import audit
 from .csv_export import export_csv
-from .demo import DemoBackend
 from .evolution import evolve
 from .graph import export_graph
 from .metrics import metrics
@@ -33,8 +32,8 @@ def parser() -> argparse.ArgumentParser:
     sub = cli.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="Run the original caption experiment")
-    run.add_argument("--backend", choices=("demo", "model"), default="demo")
-    run.add_argument("--state", type=Path, default=Path("runs/demo.json"))
+    run.add_argument("--backend", choices=("model",), default="model")
+    run.add_argument("--state", type=Path, default=Path("runs/model.json"))
     run.add_argument("--seed", type=int, default=42)
     run.add_argument("--population", type=int, default=5)
     run.add_argument("--generations", type=int, default=10)
@@ -42,10 +41,10 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--max-model-calls", type=int, default=20)
     run.add_argument("--quiet", action="store_true", help="Print only final summary")
 
-    batch = sub.add_parser("sweep", help="Run multiple offline fixture seeds")
+    batch = sub.add_parser("sweep", help="Run multiple Mimbo heuristic searches")
     batch.add_argument("--seeds", type=int, nargs="+", required=True)
     batch.add_argument("--generations", type=int, default=20)
-    batch.add_argument("--population", type=int, default=5)
+    batch.add_argument("--population", type=int, default=8)
     batch.add_argument("--out", type=Path, required=True)
 
     for name in ("status", "lineage", "stats", "audit", "terminal", *EXPORTERS):
@@ -64,7 +63,7 @@ def _run(args: argparse.Namespace) -> int:
     if args.backend == "model" and args.generations * 2 > args.max_model_calls:
         raise ValueError("Requested generations exceed --max-model-calls (two calls per generation)")
 
-    backend = DemoBackend() if args.backend == "demo" else configured_backend()
+    backend = configured_backend()
     expected = new_state(backend.name, backend.model, args.seed, args.population)
     state = load(args.state) if args.state.exists() else expected
     match_config(state, expected)
@@ -85,6 +84,8 @@ def _inspect(args: argparse.Namespace) -> int:
     state = load(args.state)
     if state.get("kind") == "mimbo":
         raise ValueError("This is a Mimbo checkpoint; use a mimbo-* command")
+    if state.get("backend") != "model":
+        raise ValueError("Unsupported older checkpoint; start a new model run")
 
     if args.command == "status":
         print(summary(state))

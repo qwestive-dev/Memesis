@@ -2,7 +2,7 @@
 
 ## v0.1 — Terminal experiment (implemented)
 - Independent generator and blind judge roles
-- Local demo and compatible-model backend
+- Local genetic search and compatible-model backend
 - Elitism, mutation, crossover and fresh candidates
 - Checkpointing, reproducibility audit and reports
 

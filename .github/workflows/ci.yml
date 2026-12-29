@@ -16,14 +16,12 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
-      - run: python -m memesis run --backend demo --generations 3 --state runs/ci.json
-      - run: python -m memesis audit --state runs/ci.json
-      - run: python -m memesis render --state runs/ci.json --out runs/ci.svg
       - run: python -m memesis sweep --seeds 1 2 --generations 3 --out runs/ci-sweep
       - run: python -m memesis mimbo --generations 5 --state runs/ci-mimbo.json
       - run: python -m memesis mimbo-audit --state runs/ci-mimbo.json
       - run: python -m memesis mimbo-render --state runs/ci-mimbo.json --out runs/ci-mimbo.svg
       - run: python -m memesis.mimbo.pilot examples/mimbo/pilot/assessments.json
+      - run: python -m memesis.mimbo.review examples/mimbo/history.json examples/mimbo/review
       - run: python scripts/render_readme_assets.py
       - run: git diff --exit-code -- assets/mimbo/banner.svg assets/mimbo/archive.svg
       - run: python -m pip wheel --no-deps --wheel-dir dist .

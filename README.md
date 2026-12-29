@@ -23,7 +23,7 @@ The point isn't to certify the funniest meme on Earth. It's to see what survives
 
 The archive is a reproducible genetic search with calculated fitness. The score measures novelty and caption characteristics; it's not a laughter meter. Novelty also gets harder as the archive grows, so the score isn't expected to increase monotonically.
 
-[Full history](examples/mimbo/history.json) · [Evolution gallery](examples/mimbo/README.md) · [Fitness formula](docs/MIMBO.md#real-search-offline)
+[Full history](examples/mimbo/history.json) · [Evolution gallery](examples/mimbo/README.md) · [Fitness formula](docs/MIMBO.md#real-search-offline) · [Five-seed sweep](examples/sweep/README.md)
 
 ## Run it
 
@@ -101,7 +101,7 @@ Four rounds of direct language-model judging were conducted in the development c
 
 [Read the pilot](examples/mimbo/pilot/README.md) · [Raw assessments](examples/mimbo/pilot/assessments.json)
 
-The pilot is a direct LLM assessment, not an independent blinded trial or a live API execution. Model-mode wiring is implemented and tested, but an external endpoint still needs live validation. The [score provenance notes](docs/SCORES.md) distinguish the research results from older software test fixtures.
+The pilot is a direct LLM assessment, not an independent blinded trial or a live API execution. Model-mode wiring is implemented and tested, but an external endpoint still needs live validation. The [score provenance notes](docs/SCORES.md) describe the recorded model judgments and calculated fitness.
 
 ## Under the hood
 

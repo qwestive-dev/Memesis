@@ -1,3 +1,8 @@
-# Five-seed demo sweep
+# Five-seed Mimbo sweep
 
-`summary.json` contains aggregate data from 500 offline generations (five replicates of 100). All scores are synthetic and captions use scripted fixtures. See [reproduction instructions](../../docs/REPLICATES.md).
+Five independent genetic searches ran for 100 generations each, with eight
+candidates per generation. The recorded [summary](summary.json) contains
+3,505 created candidates across the five runs, each with calculated fitness
+and a reproducible lineage. Every checkpoint passed the Mimbo audit.
+
+See [reproduction instructions](../../docs/REPLICATES.md).

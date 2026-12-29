@@ -1,80 +1,50 @@
 {
-  "backend": "demo",
-  "provenance": "Offline scripted fixtures and synthetic judgments. Not AI results.",
+  "backend": "heuristic",
+  "provenance": "Executed Mimbo genetic searches; calculated text fitness, not humor ratings.",
   "generations_per_seed": 100,
-  "population": 5,
+  "population": 8,
   "runs": [
     {
       "seed": 11,
-      "generations": 100,
-      "unique_champions": 80,
-      "champion_turnovers": 79,
-      "created": 401,
-      "mean_caption_diversity": 0.882,
-      "origins": {
-        "seed": 5,
-        "mutation": 198,
-        "crossover": 99,
-        "fresh": 99
-      }
+      "candidates_created": 701,
+      "distinct_phenotypes": 205,
+      "unique_champions": 100,
+      "champion_changes": 99,
+      "final_fitness": 78.4708
     },
     {
       "seed": 22,
-      "generations": 100,
-      "unique_champions": 82,
-      "champion_turnovers": 81,
-      "created": 401,
-      "mean_caption_diversity": 0.87,
-      "origins": {
-        "seed": 5,
-        "mutation": 198,
-        "crossover": 99,
-        "fresh": 99
-      }
+      "candidates_created": 701,
+      "distinct_phenotypes": 203,
+      "unique_champions": 100,
+      "champion_changes": 99,
+      "final_fitness": 78.9761
     },
     {
       "seed": 33,
-      "generations": 100,
-      "unique_champions": 78,
-      "champion_turnovers": 77,
-      "created": 401,
-      "mean_caption_diversity": 0.886,
-      "origins": {
-        "seed": 5,
-        "mutation": 198,
-        "crossover": 99,
-        "fresh": 99
-      }
+      "candidates_created": 701,
+      "distinct_phenotypes": 203,
+      "unique_champions": 100,
+      "champion_changes": 99,
+      "final_fitness": 76.7198
     },
     {
       "seed": 44,
-      "generations": 100,
-      "unique_champions": 76,
-      "champion_turnovers": 75,
-      "created": 401,
-      "mean_caption_diversity": 0.864,
-      "origins": {
-        "seed": 5,
-        "mutation": 198,
-        "crossover": 99,
-        "fresh": 99
-      }
+      "candidates_created": 701,
+      "distinct_phenotypes": 206,
+      "unique_champions": 100,
+      "champion_changes": 99,
+      "final_fitness": 76.6558
     },
     {
       "seed": 55,
-      "generations": 100,
-      "unique_champions": 80,
-      "champion_turnovers": 79,
-      "created": 401,
-      "mean_caption_diversity": 0.868,
-      "origins": {
-        "seed": 5,
-        "mutation": 198,
-        "crossover": 99,
-        "fresh": 99
-      }
+      "candidates_created": 701,
+      "distinct_phenotypes": 205,
+      "unique_champions": 100,
+      "champion_changes": 99,
+      "final_fitness": 77.5164
     }
   ],
-  "mean_caption_diversity": 0.874,
-  "caption_diversity_stddev": 0.008
+  "mean_final_fitness": 77.6678,
+  "final_fitness_stddev": 0.9276
 }

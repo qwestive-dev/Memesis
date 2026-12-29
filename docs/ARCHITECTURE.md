@@ -10,7 +10,6 @@ flowchart LR
     Engine --> Selection
     Generator --> Adapter
     BlindJudge --> Adapter
-    Adapter --> DemoFixtures
     Adapter --> ModelEndpoint
     Selection --> JSONCheckpoint
     JSONCheckpoint --> Reports
@@ -21,7 +20,7 @@ flowchart LR
 | types.py | Domain objects and weighted evaluation |
 | backend.py | Adapter interface and validated candidates |
 | prompts.py | Distinct creator/judge instructions |
-| demo.py | Deterministic offline fixtures, synthetic results |
+| mimbo/ | Seeded genetic search, computed fitness and character rendering |
 | model.py | Opt-in HTTP model adapter |
 | evolution.py | Population construction and generation loop |
 | selection.py | Blind randomized IDs and ranking |
