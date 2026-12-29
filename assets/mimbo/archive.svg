@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="318" viewBox="0 0 1200 318">
+<rect width="1200" height="318" rx="12" fill="#101310"/>
+<text x="32" y="42" font-family="DejaVu Sans Mono, monospace" font-size="20" fill="#eaf0e6" font-weight="bold" xml:space="preserve">MIMBO / 100-GENERATION ARCHIVE</text>
+<text x="32" y="67" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#9ba99a" xml:space="preserve">seed 99   /   heuristic search   /   measured fitness, not humor ratings</text>
+<rect x="32" y="83" width="254" height="198" rx="5" fill="#171c16" stroke="#343d32"/>
+<text x="46" y="108" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#9ba99a" xml:space="preserve">GEN 001</text>
+<text x="159" y="148" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  [___]  </text>
+<text x="159" y="176" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  |O O|  </text>
+<text x="159" y="204" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve"> \|_v_|/ </text>
+<text x="159" y="232" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  / \  </text>
+<text x="159" y="265" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">97.01 / 100</text>
+<text x="304" y="187" font-family="DejaVu Sans Mono, monospace" font-size="25" fill="#caff70" text-anchor="middle" xml:space="preserve">&gt;</text>
+<rect x="326" y="83" width="254" height="198" rx="5" fill="#171c16" stroke="#343d32"/>
+<text x="340" y="108" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#9ba99a" xml:space="preserve">GEN 025</text>
+<text x="453" y="148" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  [___]  </text>
+<text x="453" y="176" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  |x x|  </text>
+<text x="453" y="204" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve"> /|_o_|\ </text>
+<text x="453" y="232" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  / \  </text>
+<text x="453" y="265" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">79.67 / 100</text>
+<text x="598" y="187" font-family="DejaVu Sans Mono, monospace" font-size="25" fill="#caff70" text-anchor="middle" xml:space="preserve">&gt;</text>
+<rect x="620" y="83" width="254" height="198" rx="5" fill="#171c16" stroke="#343d32"/>
+<text x="634" y="108" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#9ba99a" xml:space="preserve">GEN 050</text>
+<text x="747" y="148" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  [___]  </text>
+<text x="747" y="176" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  |o o|  </text>
+<text x="747" y="204" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve"> /|_~_|? </text>
+<text x="747" y="232" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  / \  </text>
+<text x="747" y="265" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">79.93 / 100</text>
+<text x="892" y="187" font-family="DejaVu Sans Mono, monospace" font-size="25" fill="#caff70" text-anchor="middle" xml:space="preserve">&gt;</text>
+<rect x="914" y="83" width="254" height="198" rx="5" fill="#171c16" stroke="#343d32"/>
+<text x="928" y="108" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#9ba99a" xml:space="preserve">GEN 100</text>
+<text x="1041" y="148" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  [___]  </text>
+<text x="1041" y="176" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  |o o|  </text>
+<text x="1041" y="204" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve"> \|_u_|/ </text>
+<text x="1041" y="232" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" font-weight="bold" text-anchor="middle" xml:space="preserve">  / \  </text>
+<text x="1041" y="265" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#eaf0e6" text-anchor="middle" xml:space="preserve">78.16 / 100</text>
+<text x="32" y="303" font-family="DejaVu Sans Mono, monospace" font-size="13" fill="#9ba99a" xml:space="preserve">Appearance changes as mutations and crossover survive selection.</text>
+</svg>
