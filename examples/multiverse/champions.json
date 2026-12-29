@@ -1,0 +1,58 @@
+{
+  "kind": "mimbo-multiverse",
+  "generations_per_world": 20,
+  "score_source": "calculated local fitness; not humor ratings",
+  "champions": [
+    {
+      "world": 1,
+      "seed": 42,
+      "id": "mimbo-00020-05",
+      "genome": {
+        "eyes": "* *",
+        "mouth": "_-_",
+        "pose": "neutral",
+        "setup": "Mimbo received a calendar invite.",
+        "punchline": "It accidentally installed another Monday.",
+        "persona": "deadpan"
+      },
+      "ascii": "  [___]  \n  |* *|  \n /|_-_|\\ \n  / \\  ",
+      "fitness": 83.2158,
+      "migrations": 3,
+      "candidates_created": 141
+    },
+    {
+      "world": 2,
+      "seed": 43,
+      "id": "mimbo-00020-06",
+      "genome": {
+        "eyes": "- -",
+        "mouth": "_~_",
+        "pose": "neutral",
+        "setup": "Mimbo opened the settings menu.",
+        "punchline": "The error message asked for emotional support.",
+        "persona": "deadpan"
+      },
+      "ascii": "  [___]  \n  |- -|  \n /|_~_|\\ \n  / \\  ",
+      "fitness": 84.9164,
+      "migrations": 3,
+      "candidates_created": 141
+    },
+    {
+      "world": 3,
+      "seed": 44,
+      "id": "mimbo-00020-05",
+      "genome": {
+        "eyes": ". .",
+        "mouth": "_v_",
+        "pose": "running",
+        "setup": "Mimbo attempted a five-minute task.",
+        "punchline": "The algorithm recommends going outside (unavailable).",
+        "persona": "curious"
+      },
+      "ascii": "  [___]  \n  |. .|  \n  |_v_|\\ \n /  >  ",
+      "fitness": 92.1555,
+      "migrations": 3,
+      "candidates_created": 141
+    }
+  ]
+}

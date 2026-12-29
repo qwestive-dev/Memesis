@@ -50,6 +50,14 @@ The checkpoint contains every candidate, score, parent and selection decision.
 Re-run the same configuration to resume. The original classic strategy remains
 available for reproducing older experiments.
 
+## Mimbo Multiverse
+
+Three worlds evolve in parallel, passing champions between lineages. [See their recorded champions](examples/multiverse/README.md) or start your own:
+
+```sh
+python -m memesis mimbo-multiverse
+```
+
 ## Experiments
 
 <img src="assets/mimbo/strategy-comparison.svg" width="100%" alt="Recorded fixed-reference fitness comparison across four local search strategies">

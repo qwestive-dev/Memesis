@@ -13,6 +13,7 @@ from .model_backend import MimboModels
 from .matches import sample_champions, run_matches
 from .islands import run_islands
 from .migration_study import compare_migration
+from .multiverse import multiverse
 from .benchmark import run_benchmark
 from .lineage import mermaid, mutation_statistics
 from .config import apply_config
@@ -50,6 +51,11 @@ def add_commands(sub) -> None:
     islands.add_argument("--generations", type=int, default=30)
     islands.add_argument("--interval", type=int, default=10)
     islands.add_argument("--out", type=Path, required=True)
+
+    worlds = sub.add_parser("mimbo-multiverse", help="Evolve three worlds and reveal their champions")
+    worlds.add_argument("--out", type=Path, default=Path("runs/multiverse"))
+    worlds.add_argument("--seed", type=int, default=42)
+    worlds.add_argument("--generations", type=int, default=20)
 
     migration = sub.add_parser("mimbo-migration-study", help="Compare migrating and isolated populations")
     migration.add_argument("--seeds", type=int, nargs="+", default=[97, 197, 297, 397])
@@ -135,6 +141,12 @@ def handle(args: Namespace) -> int:
     if args.command == "mimbo-islands":
         print(json.dumps(run_islands(args.seed, args.islands, args.generations,
                                      args.population, args.interval, args.out), indent=2))
+        return 0
+    if args.command == "mimbo-multiverse":
+        result = multiverse(args.out, args.seed, args.generations)
+        for champion in result["champions"]:
+            print(f"WORLD {champion['world']} / {champion['fitness']:.2f} local fitness")
+            print(champion["ascii"], champion["genome"]["setup"], champion["genome"]["punchline"], sep="\n")
         return 0
     if args.command == "mimbo-migration-study":
         result = compare_migration(args.seeds, args.islands, args.generations,
