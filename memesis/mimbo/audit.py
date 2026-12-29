@@ -4,11 +4,15 @@ import math
 
 from .fitness import evaluate
 from .genome import Genome
+from ..types import Evaluation
 
 
 def audit(state: dict) -> list[str]:
     if state.get("kind") != "mimbo":
         return ["Not a Mimbo experiment"]
+
+    if state.get("backend") not in ("heuristic", "model"):
+        return ["Unknown Mimbo backend"]
 
     known = {}
     archive = []
@@ -47,8 +51,16 @@ def audit(state: dict) -> list[str]:
                 score = evaluation["score"]
                 if type(score) not in (int, float) or not math.isfinite(score) or not 0 <= score <= 100:
                     raise ValueError("Invalid fitness score")
-                if state["backend"] == "heuristic" and evaluation != evaluate(genome, archive):
-                    raise ValueError("Fitness cannot be reproduced")
+                if state["backend"] == "heuristic":
+                    if evaluation != evaluate(genome, archive):
+                        raise ValueError("Fitness cannot be reproduced")
+                else:
+                    recorded = Evaluation.parse({
+                        "scores": evaluation["components"],
+                        "reason": evaluation["reason"],
+                    })
+                    if score != round(recorded.total * 10, 4):
+                        raise ValueError("Model evaluation total does not match components")
 
             ranking = sorted(candidates, key=lambda key: (-scores[key]["score"], key))
             if ranking != generation["ranking"] or ranking[0] != generation["champion"]:
