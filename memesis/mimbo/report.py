@@ -114,3 +114,22 @@ def history_csv(state: dict, path: Path) -> None:
                 "backend": state["backend"],
                 **candidate["genome"],
             })
+
+
+def population_report(state: dict, number: int | None = None) -> str:
+    generation, _ = latest(state, number)
+    by_id = {candidate["id"]: candidate for candidate in generation["candidates"]}
+    lines = [f"GEN {generation['number']:05d} / {label(state)}"]
+    for rank, key in enumerate(generation["ranking"], 1):
+        candidate = by_id[key]
+        evaluation = generation["evaluations"][key]
+        winner = "  CHAMPION" if key == generation["champion"] else ""
+        lines.extend([
+            "",
+            f"{rank:02d}  {key}  {evaluation['score']:.2f}/100  {candidate['origin']}{winner}",
+            candidate["ascii"],
+            candidate["genome"]["setup"],
+            candidate["genome"]["punchline"],
+            evaluation["reason"],
+        ])
+    return "\n".join(lines) + "\n"
