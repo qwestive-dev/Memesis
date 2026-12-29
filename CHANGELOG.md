@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4 — inspect the lineage
+- View and render any saved generation, not just the current champion.
+- Export the champion timeline as CSV with genome, lineage and score source.
+- Add CLI regression coverage for historic exports and invalid generations.
+
 ## 0.3.3 — measured results only
 - Retired the original scripted demonstration and its published scores.
 - Replaced the replicate sweep with actual Mimbo genetic searches and audited fitness.

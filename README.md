@@ -44,6 +44,15 @@ To export a champion:
 python -m memesis mimbo-render --state runs/mimbo.json --out runs/mimbo.svg
 ```
 
+To revisit an earlier champion or export its entire timeline:
+
+```sh
+python -m memesis mimbo-show --state runs/mimbo.json --generation 1
+python -m memesis mimbo-history --state runs/mimbo.json --out runs/champions.csv
+```
+
+The CSV includes the winning genome, parents, fitness and scoring backend for each generation.
+
 The state file is a checkpoint. Run the same command again to continue where it left off. A new seed or model belongs in a separate state file.
 
 ## How Mimbo evolves

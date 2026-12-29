@@ -6,7 +6,7 @@ from ..state import load, save
 from .audit import audit
 from .engine import new_experiment, next_generation
 from .model_backend import MimboModels
-from .report import report, svg
+from .report import history_csv, report, svg
 
 
 def add_commands(sub) -> None:
@@ -19,13 +19,16 @@ def add_commands(sub) -> None:
     run.add_argument("--max-model-calls", type=int, default=40)
 
     for name, help_text in (
-        ("mimbo-show", "Inspect the latest champion"),
+        ("mimbo-show", "Inspect a generation’s champion"),
         ("mimbo-audit", "Check the family tree and stored scores"),
-        ("mimbo-render", "Export the latest champion as SVG"),
+        ("mimbo-render", "Export a champion as SVG"),
+        ("mimbo-history", "Export the champion timeline as CSV"),
     ):
         command = sub.add_parser(name, help=help_text)
         command.add_argument("--state", type=Path, required=True)
-        if name == "mimbo-render":
+        if name in ("mimbo-show", "mimbo-render"):
+            command.add_argument("--generation", type=int, help="Generation number (default: latest)")
+        if name in ("mimbo-render", "mimbo-history"):
             command.add_argument("--out", type=Path, required=True)
 
 
@@ -60,15 +63,18 @@ def handle(args: Namespace) -> int:
         raise ValueError("Not a Mimbo experiment state")
 
     if args.command == "mimbo-show":
-        print(report(state))
+        print(report(state, args.generation))
     elif args.command == "mimbo-audit":
         errors = audit(state)
         print("\n".join(errors) if errors else "Mimbo audit passed.")
         return 1 if errors else 0
-    elif args.command == "mimbo-render":
+    elif args.command in ("mimbo-render", "mimbo-history"):
         if args.out.resolve() == args.state.resolve():
             raise ValueError("Export path must differ from checkpoint")
-        svg(state, args.out)
+        if args.command == "mimbo-render":
+            svg(state, args.out, args.generation)
+        else:
+            history_csv(state, args.out)
         print(f"Exported {args.out}")
     else:
         raise ValueError(f"Unknown Mimbo command: {args.command}")

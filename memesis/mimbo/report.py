@@ -1,5 +1,6 @@
 """Produce the terminal view and a standalone Mimbo card."""
 
+import csv
 from html import escape
 from pathlib import Path
 from textwrap import wrap
@@ -7,10 +8,12 @@ from textwrap import wrap
 from .genome import Genome
 
 
-def latest(state: dict) -> tuple[dict, dict]:
+def latest(state: dict, number: int | None = None) -> tuple[dict, dict]:
     if not state.get("generations"):
         raise ValueError("No Mimbo generations")
-    generation = state["generations"][-1]
+    if number is not None and not 1 <= number <= len(state["generations"]):
+        raise ValueError("Generation is not in the checkpoint")
+    generation = state["generations"][-1 if number is None else number - 1]
     champion = next(
         candidate for candidate in generation["candidates"]
         if candidate["id"] == generation["champion"]
@@ -24,8 +27,8 @@ def label(state: dict) -> str:
     return "MODEL JUDGMENT / AI ESTIMATE"
 
 
-def report(state: dict) -> str:
-    generation, candidate = latest(state)
+def report(state: dict, number: int | None = None) -> str:
+    generation, candidate = latest(state, number)
     evaluation = generation["evaluations"][candidate["id"]]
     genes = candidate["genome"]
     components = ", ".join(f"{key}: {value}" for key, value in evaluation["components"].items())
@@ -46,8 +49,8 @@ def report(state: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def svg(state: dict, path: Path) -> None:
-    generation, candidate = latest(state)
+def svg(state: dict, path: Path, number: int | None = None) -> None:
+    generation, candidate = latest(state, number)
     genes = Genome.parse(candidate["genome"])
     setup = wrap(genes.setup, 35)
     punchline = wrap(genes.punchline, 34)
@@ -89,3 +92,25 @@ def svg(state: dict, path: Path) -> None:
     ])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def history_csv(state: dict, path: Path) -> None:
+    """Export one champion per generation, including repeated incumbents."""
+    fields = ("generation", "champion", "birth", "origin", "parents",
+              "fitness", "backend", "eyes", "mouth", "pose", "setup", "punchline")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for generation in state["generations"]:
+            _, candidate = latest(state, generation["number"])
+            writer.writerow({
+                "generation": generation["number"],
+                "champion": candidate["id"],
+                "birth": candidate["birth"],
+                "origin": candidate["origin"],
+                "parents": " ".join(candidate["parents"]),
+                "fitness": generation["evaluations"][candidate["id"]]["score"],
+                "backend": state["backend"],
+                **candidate["genome"],
+            })
