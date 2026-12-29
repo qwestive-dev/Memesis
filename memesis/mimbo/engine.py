@@ -216,6 +216,7 @@ def next_generation(state: dict, models: MimboModels | None = None) -> dict:
     else:
         population, slots = _plan_population(previous, number, state["population"])
 
+    before = models.usage_snapshot() if models is not None else None
     if models is not None:
         genomes = _spawn_model(slots, previous, models)
     elif variant:
@@ -254,4 +255,7 @@ def next_generation(state: dict, models: MimboModels | None = None) -> dict:
     }
     if variant:
         generation["search_decision"] = decision
+    if before is not None:
+        after = models.usage_snapshot()
+        generation["model_usage"] = {key: after[key] - before[key] for key in before}
     return {**state, "generations": [*history, generation]}

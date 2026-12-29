@@ -13,7 +13,7 @@ def summarize(state: dict) -> dict:
             if champion != champions[-1]:
                 break
             streak += 1
-    return {
+    result = {
         "backend": state["backend"],
         "model": state["model"],
         "generations": len(history),
@@ -26,3 +26,11 @@ def summarize(state: dict) -> dict:
         "mean_champion_fitness": round(mean(scores), 4) if scores else None,
         "latest_champion_fitness": scores[-1] if scores else None,
     }
+    if state["backend"] == "model":
+        keys = ("requests", "responses_with_usage", "prompt_tokens", "completion_tokens")
+        ledger = [g["model_usage"] for g in history if "model_usage" in g]
+        result["model_usage"] = {
+            key: sum(entry.get(key, 0) for entry in ledger) for key in keys
+        }
+        result["model_usage"]["recorded_generations"] = len(ledger)
+    return result

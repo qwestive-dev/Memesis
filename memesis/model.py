@@ -24,7 +24,14 @@ class ModelBackend:
             raise ValueError("Non-local endpoints must use HTTPS")
         if not model.strip():
             raise ValueError("Model name is required")
+        if not 0 < timeout <= 600:
+            raise ValueError("Model timeout must be 0–600 seconds")
         self.endpoint, self.model, self.api_key, self.timeout = endpoint, model, api_key, timeout
+        self.usage = {"requests": 0, "responses_with_usage": 0,
+                      "prompt_tokens": 0, "completion_tokens": 0}
+        self.max_output_tokens = int(os.getenv("MEMESIS_MAX_OUTPUT_TOKENS", "4000"))
+        if not 128 <= self.max_output_tokens <= 32000:
+            raise ValueError("MEMESIS_MAX_OUTPUT_TOKENS must be 128–32000")
 
     @classmethod
     def from_env(cls):
@@ -32,16 +39,27 @@ class ModelBackend:
                    os.getenv("MEMESIS_MODEL", ""), os.getenv("MEMESIS_API_KEY", ""))
 
     def _call(self, system: str, data: dict, temperature: float) -> dict:
-        body = {"model": self.model, "temperature": temperature, "max_tokens": 2200,
+        body = {"model": self.model, "temperature": temperature, "max_tokens": self.max_output_tokens,
                 "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": payload(data)}]}
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
+        self.usage["requests"] += 1
         try:
             with build_opener(NoRedirect()).open(Request(self.endpoint, data=json.dumps(body).encode(), headers=headers),
                          timeout=self.timeout) as res:
-                outer = json.loads(res.read(2_000_000))
+                raw = res.read(2_000_001)
+                if len(raw) > 2_000_000:
+                    raise ValueError("Model response exceeds 2 MB")
+                outer = json.loads(raw)
+            usage = outer.get("usage") if isinstance(outer, dict) else None
+            if isinstance(usage, dict):
+                values = [usage.get("prompt_tokens"), usage.get("completion_tokens")]
+                if all(type(value) is int and value >= 0 for value in values):
+                    self.usage["responses_with_usage"] += 1
+                    self.usage["prompt_tokens"] += values[0]
+                    self.usage["completion_tokens"] += values[1]
             content = outer["choices"][0]["message"]["content"].strip()
             if content.startswith("```json") and content.endswith("```"):
                 content = content[7:-3].strip()

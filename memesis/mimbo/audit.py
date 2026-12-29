@@ -71,6 +71,6 @@ def audit(state: dict) -> list[str]:
             previous = generation["champion"]
             archive.append(Genome.parse(candidates[previous]["genome"]).text())
             known.update(candidates)
-        except (ValueError, KeyError, TypeError) as exc:
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
             issues.append(f"generation {number}: {exc}")
     return issues

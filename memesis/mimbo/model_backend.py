@@ -41,6 +41,12 @@ class MimboModels:
         self.gene_pool = gene_pool
         self.calls_per_generation = 1 + len(self.judges)
 
+    def usage_snapshot(self) -> dict:
+        unique = {id(adapter): adapter for adapter in [self.creator, *self.judges]
+                  if isinstance(adapter, ModelBackend)}
+        keys = ("requests", "responses_with_usage", "prompt_tokens", "completion_tokens")
+        return {key: sum(adapter.usage[key] for adapter in unique.values()) for key in keys}
+
     def generate(self, slots: list[dict]) -> list[Genome]:
         traits = CLASSIC_TRAITS if self.gene_pool == "classic" else {**TRAITS, "persona": PERSONAS}
         prompt = CREATE
