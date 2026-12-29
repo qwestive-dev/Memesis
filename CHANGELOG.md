@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Compare migrating and isolated rings with matched seeds, and publish the 1,440-generation study.
+- Add population gene diversity and trait frequency reports.
+- Export chronological gallery cards containing actual recorded champion captions.
+- Reproduce the new archives and charts in CI.
+
 ## 0.4.0 — competing populations
 - Add opt-in adaptive, tournament and fresh-challenger strategies and expanded genomes.
 - Track heritable personality, diversity resets, island migrations and mutation outcomes.

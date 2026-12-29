@@ -8,7 +8,7 @@
 
 </div>
 
-Mimbo is a tiny ASCII robot learning what a machine finds funny. Memesis keeps a
+Mimbo is a tiny ASCII robot in an experiment about machine humor. Memesis keeps a
 population of Mimbos, scores them, selects a champion and uses the result to
 produce the next generation. No human votes. No claim that a perfect meme has
 actually been found.
@@ -24,7 +24,7 @@ The original seed-99 run created **701 candidates across 100 generations** with
 its expression, pose and captions are heritable. An expanded gene pool also
 lets it inherit a personality.
 
-<img src="assets/mimbo/character-sheet.svg" width="100%" alt="Mimbo character reference showing eight expressions and poses">
+[See six actual champions, including their captions](examples/mimbo/README.md) · [Character reference](assets/mimbo/character-sheet.svg)
 
 ## Run it
 
@@ -41,6 +41,8 @@ Inspect an experiment without running it again:
 ```sh
 python -m memesis mimbo-dashboard --state runs/adaptive.json
 python -m memesis mimbo-stats --state runs/adaptive.json
+python -m memesis mimbo-diversity --state runs/adaptive.json
+python -m memesis mimbo-gallery --state runs/adaptive.json --out runs/gallery.svg
 python -m memesis mimbo-render --state runs/adaptive.json --out runs/mimbo.svg
 ```
 
@@ -58,6 +60,7 @@ available for reproducing older experiments.
 | [Five-seed sweep](examples/sweep/README.md) | 500 local generations |
 | [Strategy comparison](examples/experiments/README.md) | 1,200 generations across four strategies and matched seeds |
 | [Island migration](examples/experiments/README.md#island-migration) | Three competing populations, 300 generations, 27 recorded migrations |
+| [Matched migration study](examples/experiments/README.md#matched-migration-study) | 1,440 generations, four paired ring seeds, migration vs isolation |
 | [Direct AI pilot](examples/mimbo/pilot/README.md) | Four assistant-orchestrated rounds, 16 model judgments |
 | [Archive review](examples/mimbo/review/README.md) | 16 direct model ratings of early and late champions |
 | [Pairwise review](examples/experiments/pairwise/README.md) | 15 direct model comparisons of island champions |
@@ -66,6 +69,11 @@ The fresh-challenger control won the local strategy benchmark on the
 fixed-reference fitness measure. A simple non-inheriting challenger strategy
 can outperform more complicated evolution on this particular proxy. We keep
 that result, rather than treating every experiment as a success.
+
+In the subsequent paired migration study, exchanging champions raised final
+fixed-reference fitness by an average of 3.19 points across four seed groups.
+Three groups improved and one declined; the average was strongly influenced
+by one seed. Caption diversity was essentially unchanged.
 
 The local experiments optimize measured text properties, not human laughter.
 The direct AI assessments are separate subjective reviews recorded in
@@ -102,8 +110,10 @@ local search.
 | `mimbo-show` / `mimbo-population` | Inspect historical champions or all ranked competitors |
 | `mimbo-history` / `mimbo-lineage` | Export a CSV timeline or Mermaid family tree |
 | `mimbo-mutations` | Count mutations, origins and wins at birth |
+| `mimbo-diversity` / `mimbo-gallery` | Measure gene diversity or export recorded champion captions |
 | `mimbo-benchmark` | Compare search strategies using matched seeds |
 | `mimbo-islands` | Evolve several populations and trace migrations |
+| `mimbo-migration-study` | Compare migrating and isolated rings under matched conditions |
 | `mimbo-duel` | Run model-judged head-to-head comparisons |
 | `mimbo-audit` | Check recorded fitness arithmetic and ancestry |
 

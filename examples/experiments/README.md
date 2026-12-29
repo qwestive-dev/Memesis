@@ -1,6 +1,6 @@
 # Search experiments
 
-Two new local experiments accompany the original seed-99 Mimbo archive. All
+Three local experiments accompany the original seed-99 Mimbo archive. All
 runs completed, and each checkpoint was audited. These results measure the
 implemented fitness function and population dynamics, not how funny people
 find the memes.
@@ -48,5 +48,45 @@ or fitness relative to a non-migrating control.
 python -m memesis mimbo-islands --seed 97 --islands 3 --generations 100 --population 8 --interval 10 --out runs/island-experiment
 ```
 
-Both commands write full per-run checkpoints locally; only compact summaries
+## Matched migration study
+
+Does swapping champions actually help? We repeated the expanded adaptive
+search with four independent groups of seeds (97, 197, 297, 397). Each group
+has two arms: three isolated islands and a three-island ring exchanging
+champions after every ten rounds. Both arms have the same population size
+(eight), seed assignments, and 60-generation budget. Everything before the
+first exchange is identical within each pair.
+
+<img src="../../assets/mimbo/migration-comparison.svg" width="100%" alt="Four seed groups with final average fixed-reference fitness for migrating and isolated populations">
+
+| Group seed | Isolated | Migration | Difference |
+|---|---:|---:|---:|
+| 97 | 91.41 | 91.09 | -0.31 |
+| 197 | 85.82 | 87.38 | +1.57 |
+| 297 | 87.96 | 89.71 | +1.75 |
+| 397 | 81.78 | 91.55 | +9.77 |
+
+Across 1,440 generations and 10,104 created candidates, there were 60
+recorded migration events and 15 migrants that won on arrival. The average
+difference in final fixed-reference fitness was +3.19 points; caption
+diversity changed by -0.17 distinct captions per island. The final
+champions were scored against the same fixed eight-caption reference corpus
+as the strategy benchmark. This avoids comparing scores calculated against
+different evolving novelty archives directly.
+
+One large gain drives much of the mean. With only four paired groups,
+these are descriptive results, not evidence of a general advantage or
+better humor. Interacting islands within a ring are not independent
+replicates.
+
+[Full paired records and reference corpus](migration.json)
+
+```sh
+python -m memesis mimbo-migration-study --seeds 97 197 297 397 --generations 60 --islands 3 --population 8 --interval 10 --out runs/migration-study
+```
+
+These commands write full per-run checkpoints locally; only compact summaries
 are committed. Use new output directories for different configurations.
+Reproduce all published strategy, migration and pairwise summaries with
+`python -m scripts.verify_experiments`.
+
