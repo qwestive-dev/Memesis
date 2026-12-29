@@ -28,7 +28,7 @@ EXPORTERS = {
 
 def parser() -> argparse.ArgumentParser:
     cli = argparse.ArgumentParser(
-        prog="memesis", description="The hunt for AI to find the perfect meme."
+        prog="memesis", description="A robot trying to be funny."
     )
     sub = cli.add_subparsers(dest="command", required=True)
 

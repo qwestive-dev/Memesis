@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/mimbo/banner.svg" width="100%" alt="memesis — the hunt for AI to find the perfect meme.">
+  <img src="assets/mimbo/banner.svg" width="100%" alt="memesis — a robot trying to be funny.">
 </p>
 
 <div align="center">
