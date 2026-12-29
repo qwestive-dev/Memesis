@@ -1,4 +1,4 @@
-"""Atomic file-backed experiment state, with immutable configuration."""
+"""Read and write experiment checkpoints."""
 import json
 import os
 from pathlib import Path
@@ -23,6 +23,7 @@ def load(path: Path) -> dict:
 
 def save(path: Path, state: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    # Write beside the destination so os.replace stays on the same filesystem.
     fd, temp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
@@ -36,6 +37,8 @@ def save(path: Path, state: dict) -> None:
             os.unlink(temp)
 
 def match_config(state: dict, expected: dict) -> None:
+    if state.get("kind") == "mimbo":
+        raise ValueError("This is a Mimbo checkpoint; use the mimbo command")
     for key in ("backend", "model", "seed", "population"):
         if state.get(key) != expected.get(key):
             raise ValueError(f"State {key} differs; use matching flags or a new state file")
