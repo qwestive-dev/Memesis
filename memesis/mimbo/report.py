@@ -142,6 +142,36 @@ def population_report(state: dict, number: int | None = None) -> str:
             candidate["ascii"],
             candidate["genome"]["setup"],
             candidate["genome"]["punchline"],
-            evaluation["reason"],
+            safe_terminal(evaluation["reason"]),
         ])
+    return "\n".join(lines) + "\n"
+
+
+def safe_terminal(value: str) -> str:
+    return "".join(char if char.isprintable() or char == "\n" else "?" for char in value)
+
+
+def compact_dashboard(state: dict, number: int | None = None, color: bool = False) -> str:
+    from textwrap import shorten
+    generation, _ = latest(state, number)
+    candidates = {c["id"]: c for c in generation["candidates"]}
+    lines = [f"MIMBO / GEN {generation['number']:05d} / {label(state)}",
+             "-" * 76]
+    ranked = generation["ranking"]
+    for start in range(0, len(ranked), 2):
+        columns = []
+        for rank, key in enumerate(ranked[start:start+2], start+1):
+            c = candidates[key]
+            score = generation["evaluations"][key]["score"]
+            marker = "*" if rank == 1 else " "
+            cells = [f"{marker}{rank:02} {score:6.2f}  {c['origin']}", *c["ascii"].splitlines(),
+                     shorten(c["genome"]["setup"], width=35, placeholder="..."),
+                     shorten(c["genome"]["punchline"], width=35, placeholder="...")]
+            columns.append(cells)
+        for i in range(7):
+            row = " | ".join(cell[i].ljust(36) for cell in columns).rstrip()
+            if color and start == 0 and i == 0:
+                row = "\033[92m" + row + "\033[0m"
+            lines.append(row)
+        lines.append("-" * 76)
     return "\n".join(lines) + "\n"

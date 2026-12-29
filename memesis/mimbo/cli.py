@@ -1,6 +1,7 @@
 from argparse import Namespace
 import json
 import os
+import sys
 from pathlib import Path
 
 from ..split import configured_backend, SplitBackend
@@ -13,22 +14,25 @@ from .matches import sample_champions, run_matches
 from .islands import run_islands
 from .benchmark import run_benchmark
 from .lineage import mermaid, mutation_statistics
+from .config import apply_config
 from .policy import Policy, STRATEGIES, GENE_POOLS
-from .report import history_csv, population_report, report, svg
+from .report import compact_dashboard, history_csv, population_report, report, svg
 from .statistics import summarize
 
 
 def add_commands(sub) -> None:
     run = sub.add_parser("mimbo", help="Evolve Mimbo")
-    run.add_argument("--state", type=Path, default=Path("runs/mimbo.json"))
-    run.add_argument("--backend", choices=("heuristic", "model"), default="heuristic")
-    run.add_argument("--seed", type=int, default=42)
-    run.add_argument("--population", type=int, default=8)
-    run.add_argument("--strategy", choices=STRATEGIES, default="classic")
-    run.add_argument("--gene-pool", choices=GENE_POOLS, default="classic")
-    run.add_argument("--progress", action="store_true", help="Print a checkpoint line per generation")
-    run.add_argument("--generations", type=int, default=20)
-    run.add_argument("--max-model-calls", type=int, default=40)
+    run.add_argument("--config", type=Path, help="JSON run settings; CLI flags override the file")
+    run.add_argument("--state", type=Path)
+    run.add_argument("--backend", choices=("heuristic", "model"))
+    run.add_argument("--seed", type=int)
+    run.add_argument("--population", type=int)
+    run.add_argument("--strategy", choices=STRATEGIES)
+    run.add_argument("--gene-pool", choices=GENE_POOLS)
+    run.add_argument("--progress", action="store_true", default=None, help="Print a checkpoint line per generation")
+    run.add_argument("--generations", type=int)
+    run.add_argument("--max-model-calls", type=int)
+    run.add_argument("--dashboard", action="store_true", default=None, help="Print a compact population each round")
 
     bench = sub.add_parser("mimbo-benchmark", help="Compare search strategies against a common reference")
     bench.add_argument("--seeds", type=int, nargs="+", default=[11, 22, 33])
@@ -54,10 +58,11 @@ def add_commands(sub) -> None:
         ("mimbo-duel", "Run model-judged round robin and Elo ratings"),
         ("mimbo-lineage", "Export an individual family tree"),
         ("mimbo-mutations", "Summarize inherited mutations and wins at birth"),
+        ("mimbo-dashboard", "Show a compact two-column population view"),
     ):
         command = sub.add_parser(name, help=help_text)
         command.add_argument("--state", type=Path, required=True)
-        if name in ("mimbo-show", "mimbo-render", "mimbo-population"):
+        if name in ("mimbo-show", "mimbo-render", "mimbo-population", "mimbo-dashboard"):
             command.add_argument("--generation", type=int, help="Generation number (default: latest)")
         if name in ("mimbo-render", "mimbo-history", "mimbo-duel", "mimbo-lineage"):
             command.add_argument("--out", type=Path, required=True)
@@ -70,6 +75,7 @@ def add_commands(sub) -> None:
 
 
 def _run(args: Namespace) -> int:
+    args = apply_config(args)
     if not 1 <= args.generations <= 1000:
         raise ValueError("Mimbo generations must be 1–1000")
     models = None
@@ -95,7 +101,9 @@ def _run(args: Namespace) -> int:
     for _ in range(args.generations):
         state = next_generation(state, models)
         save(args.state, state)
-        if args.progress:
+        if args.dashboard:
+            print(compact_dashboard(state, color=sys.stdout.isatty()), flush=True)
+        elif args.progress:
             generation = state["generations"][-1]
             score = generation["evaluations"][generation["champion"]]["score"]
             print(f"GEN {generation['number']:05d} | {generation['champion']} | {score:.2f}/100", flush=True)
@@ -119,6 +127,8 @@ def handle(args: Namespace) -> int:
 
     if args.command == "mimbo-show":
         print(report(state, args.generation))
+    elif args.command == "mimbo-dashboard":
+        print(compact_dashboard(state, args.generation, color=sys.stdout.isatty()))
     elif args.command == "mimbo-population":
         print(population_report(state, args.generation))
     elif args.command == "mimbo-duel":
