@@ -1,0 +1,110 @@
+{
+  "provenance": {
+    "judge": "ChatGPT in development conversation",
+    "date": "2026-12-28",
+    "human_votes": 0,
+    "external_api_run": false,
+    "generation_metadata_in_batch": false,
+    "batch_sha256": "406800cc8143575e7622e9ab34d9484c12cdeecc5828c430d6302141fa7d8ea3"
+  },
+  "matches": [
+    {
+      "A": "M2",
+      "B": "M3",
+      "winner": "draw",
+      "reason": "Neither payoff links tightly to its setup; both lean on separately amusing software images."
+    },
+    {
+      "A": "M4",
+      "B": "M1",
+      "winner": "A",
+      "reason": "The calendar going into hiding makes the five-minute promise feel like a genuine comic escalation."
+    },
+    {
+      "A": "M6",
+      "B": "M4",
+      "winner": "B",
+      "reason": "Witness protection is a less predictable metaphor than a delayed progress estimate."
+    },
+    {
+      "A": "M1",
+      "B": "M2",
+      "winner": "A",
+      "reason": "The error message needing support reverses the happiness-optimization premise in a coherent way."
+    },
+    {
+      "A": "M6",
+      "B": "M1",
+      "winner": "B",
+      "reason": "An error demanding emotional support is a more distinctive role reversal than a slow Monday boot."
+    },
+    {
+      "A": "M5",
+      "B": "M3",
+      "winner": "A",
+      "reason": "A confident progress bar is precisely the kind of absurdity a productivity app sets up."
+    },
+    {
+      "A": "M4",
+      "B": "M5",
+      "winner": "A",
+      "reason": "The calendar metaphor is surprising and self-contained, with fewer words than the progress-bar explanation."
+    },
+    {
+      "A": "M6",
+      "B": "M5",
+      "winner": "B",
+      "reason": "The productivity app's confident-but-clueless progress bar makes a sharper observation about software."
+    },
+    {
+      "A": "M6",
+      "B": "M3",
+      "winner": "A",
+      "reason": "A Monday boot with a delayed completion time fits the premise, unlike the unrelated printer resignation."
+    },
+    {
+      "A": "M1",
+      "B": "M3",
+      "winner": "A",
+      "reason": "The emotional-support error connects directly to the happiness setup; the printer joke does not connect to browsing."
+    },
+    {
+      "A": "M6",
+      "B": "M2",
+      "winner": "A",
+      "reason": "The Monday deadline lands more cleanly than a going-outside recommendation after a privacy policy."
+    },
+    {
+      "A": "M4",
+      "B": "M2",
+      "winner": "A",
+      "reason": "The five-minute task and calendar punchline share a direct comic cause-and-effect relationship."
+    },
+    {
+      "A": "M3",
+      "B": "M4",
+      "winner": "B",
+      "reason": "The calendar punchline builds on the task length instead of introducing a disconnected appliance."
+    },
+    {
+      "A": "M2",
+      "B": "M5",
+      "winner": "B",
+      "reason": "The app and progress bar form one joke, while the privacy-policy setup feels interchangeable."
+    },
+    {
+      "A": "M5",
+      "B": "M1",
+      "winner": "A",
+      "reason": "The confident progress bar is a relatable image with a cleaner contrast between appearance and reality."
+    }
+  ],
+  "ratings": {
+    "M1": 1013.6855,
+    "M2": 941.1444,
+    "M3": 941.6569,
+    "M4": 1070.2127,
+    "M5": 1044.5496,
+    "M6": 988.7509
+  }
+}

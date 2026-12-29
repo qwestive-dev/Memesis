@@ -1,0 +1,97 @@
+{
+  "seed": 909,
+  "candidates": {
+    "M1": {
+      "ascii": "  [___]  \n  |- -|  \n  |_o_|\\ \n /  >  ",
+      "setup": "Mimbo optimized for happiness.",
+      "punchline": "The error message asked for emotional support."
+    },
+    "M2": {
+      "ascii": "  [___]  \n  |O O|  \n \\|_o_|/ \n  / \\  ",
+      "setup": "Mimbo read a privacy policy.",
+      "punchline": "The algorithm recommends going outside (unavailable)."
+    },
+    "M3": {
+      "ascii": "  [___]  \n  |^ ^|  \n \\|_v_|/ \n  / \\  ",
+      "setup": "Mimbo opened one browser tab.",
+      "punchline": "The printer printed a resignation letter."
+    },
+    "M4": {
+      "ascii": "  [___]  \n  |O O|  \n  |___|\\ \n /  >  ",
+      "setup": "Mimbo attempted a five-minute task.",
+      "punchline": "Its calendar has entered witness protection."
+    },
+    "M5": {
+      "ascii": "  [___]  \n  |x x|  \n  |_x_|\\ \n /  >  ",
+      "setup": "Mimbo downloaded a productivity app.",
+      "punchline": "It has no idea, but the progress bar looks confident."
+    },
+    "M6": {
+      "ascii": "  [___]  \n  |> <|  \n  |_o_|\\ \n /  >  ",
+      "setup": "Mimbo booted up on Monday.",
+      "punchline": "The estimated time remaining is tomorrow."
+    }
+  },
+  "pairs": [
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M4",
+      "M1"
+    ],
+    [
+      "M6",
+      "M4"
+    ],
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M6",
+      "M1"
+    ],
+    [
+      "M5",
+      "M3"
+    ],
+    [
+      "M4",
+      "M5"
+    ],
+    [
+      "M6",
+      "M5"
+    ],
+    [
+      "M6",
+      "M3"
+    ],
+    [
+      "M1",
+      "M3"
+    ],
+    [
+      "M6",
+      "M2"
+    ],
+    [
+      "M4",
+      "M2"
+    ],
+    [
+      "M3",
+      "M4"
+    ],
+    [
+      "M2",
+      "M5"
+    ],
+    [
+      "M5",
+      "M1"
+    ]
+  ]
+}
