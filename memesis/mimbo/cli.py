@@ -12,6 +12,7 @@ from .engine import new_experiment, next_generation
 from .model_backend import MimboModels
 from .matches import sample_champions, run_matches
 from .islands import run_islands
+from .migration_study import compare_migration
 from .benchmark import run_benchmark
 from .lineage import mermaid, mutation_statistics
 from .config import apply_config
@@ -47,6 +48,14 @@ def add_commands(sub) -> None:
     islands.add_argument("--generations", type=int, default=30)
     islands.add_argument("--interval", type=int, default=10)
     islands.add_argument("--out", type=Path, required=True)
+
+    migration = sub.add_parser("mimbo-migration-study", help="Compare migrating and isolated populations")
+    migration.add_argument("--seeds", type=int, nargs="+", default=[97, 197, 297, 397])
+    migration.add_argument("--islands", type=int, default=3)
+    migration.add_argument("--population", type=int, default=8)
+    migration.add_argument("--generations", type=int, default=60)
+    migration.add_argument("--interval", type=int, default=10)
+    migration.add_argument("--out", type=Path, required=True)
 
     for name, help_text in (
         ("mimbo-show", "Inspect a generation’s champion"),
@@ -120,6 +129,11 @@ def handle(args: Namespace) -> int:
     if args.command == "mimbo-islands":
         print(json.dumps(run_islands(args.seed, args.islands, args.generations,
                                      args.population, args.interval, args.out), indent=2))
+        return 0
+    if args.command == "mimbo-migration-study":
+        result = compare_migration(args.seeds, args.islands, args.generations,
+                                   args.population, args.interval, args.out)
+        print(json.dumps(result["summary"], indent=2))
         return 0
     state = load(args.state)
     if state.get("kind") != "mimbo":

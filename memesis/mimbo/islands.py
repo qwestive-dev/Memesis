@@ -33,13 +33,16 @@ def audit_migrations(states: list[dict]) -> list[str]:
     return errors
 
 
-def run_islands(seed: int, count: int, generations: int, population: int,
-                interval: int, out) -> dict:
-    if not 2 <= count <= 8 or not 2 <= generations <= 500 or not 2 <= interval <= generations:
-        raise ValueError("Choose 2–8 islands, 2–500 generations, and a valid migration interval")
+def evolve_islands(seed: int, count: int, generations: int, population: int,
+                   interval: int | None) -> list[dict]:
+    """Run a ring; None is the matched control with no migration."""
+    if not 2 <= count <= 8 or not 2 <= generations <= 500:
+        raise ValueError("Choose 2–8 islands and 2–500 generations")
+    if interval is not None and not 2 <= interval <= generations:
+        raise ValueError("Invalid migration interval")
     states = [new_experiment(seed + i, population, policy=Policy("adaptive", "expanded")) for i in range(count)]
     for number in range(1, generations + 1):
-        migrate = number > 1 and (number - 1) % interval == 0
+        migrate = interval is not None and number > 1 and (number - 1) % interval == 0
         # Read donors from a frozen prior generation, not a partially updated ring.
         donors = [winner(state) for state in states] if migrate else []
         next_states = []
@@ -51,16 +54,27 @@ def run_islands(seed: int, count: int, generations: int, population: int,
     errors = audit_migrations(states)
     if errors:
         raise RuntimeError(errors[0])
+    return states
+
+
+def island_rows(states: list[dict]) -> list[dict]:
     rows = []
     for i, state in enumerate(states):
-        save(out / f"island-{i}.json", state)
         markers = [c for g in state["generations"] for c in g["candidates"]
                    if c["birth"] == g["number"] and "migration" in c]
         wins = sum(any(c["id"] == g["champion"] and c["birth"] == g["number"] and "migration" in c
                        for c in g["candidates"]) for g in state["generations"])
-        rows.append({"island": i, "seed": seed+i, "migrations": len(markers),
+        rows.append({"island": i, "seed": state["seed"], "migrations": len(markers),
                      "migration_wins_at_birth": wins, **summarize(state)})
-    result = {"kind": "mimbo-islands", "interval": interval, "rows": rows,
+    return rows
+
+
+def run_islands(seed: int, count: int, generations: int, population: int,
+                interval: int, out) -> dict:
+    states = evolve_islands(seed, count, generations, population, interval)
+    for i, state in enumerate(states):
+        save(out / f"island-{i}.json", state)
+    result = {"kind": "mimbo-islands", "interval": interval, "rows": island_rows(states),
               "score_source": "calculated local fitness"}
     save(out / "summary.json", result)
     return result
