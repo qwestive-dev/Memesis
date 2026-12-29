@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — evidence and direct LLM pilot
+- Added direct, subjective language-model evaluations from four assistant-orchestrated rounds.
+- Verified rating arithmetic and ancestry in tests and CI.
+- Reorganized README to separate real computed fitness and direct model judgments from old fixture scores.
+- External autonomous model execution still requires live validation.
+
 ## 0.3.0 — Mimbo
 - Original Mimbo ASCII mascot and character identity.
 - Heritable visual and caption genome, actual local genetic search and computed fitness.
