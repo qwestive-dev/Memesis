@@ -2,6 +2,7 @@
 import json
 import hashlib
 import os
+from . import __version__
 from urllib.parse import urlparse
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
@@ -13,6 +14,41 @@ class NoRedirect(HTTPRedirectHandler):
     """Do not forward authorization tokens to redirect destinations."""
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+def http_failure(exc: HTTPError) -> str:
+    """Classify a bounded provider error without logging its untrusted body."""
+    prefix = f"Model endpoint returned HTTP {exc.code}"
+    try:
+        body = exc.read(8192).decode("utf-8", errors="replace")
+    except (OSError, AttributeError):
+        return prefix
+    lower = body.casefold()
+    try:
+        result = json.loads(body)
+    except (ValueError, TypeError):
+        if "cloudflare" in lower or "<html" in lower or "<!doctype" in lower:
+            return prefix + " (HTML/gateway response, not a model JSON error)"
+        return prefix + " (non-JSON response)"
+    if not isinstance(result, dict) or not isinstance(result.get("error"), dict):
+        return prefix + " (unrecognized JSON error)"
+    # Do not echo the error fields: providers may return key fragments, account
+    # identifiers, or other private details in free-form error messages.
+    error = result["error"]
+    details = " ".join(str(error.get(key, "")) for key in ("code", "type", "message")).casefold()
+    categories = [
+        (("model_terms", "terms of service", "model terms", "accept the terms"), "model terms not accepted"),
+        (("region", "country", "location", "geo"), "region/access restriction"),
+        (("invalid_api_key", "api key", "authentication", "credential"), "API credential access"),
+        (("model_permission", "model_not_found", "model is not allowed", "model access",
+          "model permissions", "restricted model", "permission"), "model or project permission"),
+        (("billing", "payment", "plan", "subscription"), "account/plan restriction"),
+        (("quota", "rate_limit", "rate limit"), "usage limit"),
+    ]
+    for clues, label in categories:
+        if any(clue in details for clue in clues):
+            return prefix + " (provider JSON: " + label + ")"
+    return prefix + " (provider JSON error; exact cause not classified)"
+
 
 class ModelBackend:
     name = "model"
@@ -46,6 +82,7 @@ class ModelBackend:
                 "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": payload(data)}]}
         if urlparse(self.endpoint).hostname == "api.groq.com":
+            body["max_completion_tokens"] = body.pop("max_tokens")
             body["response_format"] = {"type": "json_object"}
             if self.model in ("openai/gpt-oss-20b", "openai/gpt-oss-120b"):
                 body["reasoning_effort"] = "low"
@@ -54,7 +91,8 @@ class ModelBackend:
 
     def _call(self, system: str, data: dict, temperature: float) -> dict:
         body = self.request_body(system, data, temperature)
-        headers = {"Content-Type": "application/json"}
+        headers = {"Content-Type": "application/json", "Accept": "application/json",
+                   "User-Agent": f"Memesis/{__version__} (model client)"}
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
         self.usage["requests"] += 1
@@ -94,7 +132,7 @@ class ModelBackend:
                 })
             return decoded
         except HTTPError as exc:
-            raise RuntimeError(f"Model endpoint returned HTTP {exc.code}") from None
+            raise RuntimeError(http_failure(exc)) from None
         except (URLError, TimeoutError):
             raise RuntimeError("Model endpoint unavailable or timed out") from None
         except (KeyError, IndexError, TypeError, AttributeError, json.JSONDecodeError) as exc:

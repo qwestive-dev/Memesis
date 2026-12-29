@@ -21,6 +21,8 @@ class LiveTrialTests(TestCase):
                                "openai/gpt-oss-20b", "secret-example")
         body = backend.request_body("Return JSON.", {"example": "mimbo"}, .2)
         self.assertEqual(body["response_format"], {"type": "json_object"})
+        self.assertIn("max_completion_tokens", body)
+        self.assertNotIn("max_tokens", body)
         self.assertEqual(body["reasoning_effort"], "low")
         self.assertFalse(body["include_reasoning"])
         self.assertNotIn("secret-example", json.dumps(body))
