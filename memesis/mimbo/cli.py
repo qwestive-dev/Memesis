@@ -9,6 +9,7 @@ from ..state import load, save
 from .audit import audit
 from .engine import new_experiment, next_generation
 from .model_backend import MimboModels
+from .matches import sample_champions, run_matches
 from .policy import Policy, STRATEGIES, GENE_POOLS
 from .report import history_csv, population_report, report, svg
 from .statistics import summarize
@@ -33,13 +34,18 @@ def add_commands(sub) -> None:
         ("mimbo-history", "Export the champion timeline as CSV"),
         ("mimbo-stats", "Summarize the recorded experiment"),
         ("mimbo-population", "Inspect every competitor in a generation"),
+        ("mimbo-duel", "Run model-judged round robin and Elo ratings"),
     ):
         command = sub.add_parser(name, help=help_text)
         command.add_argument("--state", type=Path, required=True)
         if name in ("mimbo-show", "mimbo-render", "mimbo-population"):
             command.add_argument("--generation", type=int, help="Generation number (default: latest)")
-        if name in ("mimbo-render", "mimbo-history"):
+        if name in ("mimbo-render", "mimbo-history", "mimbo-duel"):
             command.add_argument("--out", type=Path, required=True)
+        if name == "mimbo-duel":
+            command.add_argument("--count", type=int, default=4)
+            command.add_argument("--seed", type=int, default=42)
+            command.add_argument("--max-model-calls", type=int, default=6)
 
 
 def _run(args: Namespace) -> int:
@@ -87,6 +93,16 @@ def handle(args: Namespace) -> int:
         print(report(state, args.generation))
     elif args.command == "mimbo-population":
         print(population_report(state, args.generation))
+    elif args.command == "mimbo-duel":
+        sample_champions(state, args.count)
+        if args.count * (args.count - 1) // 2 > args.max_model_calls:
+            raise ValueError("Model request budget exceeded")
+        if args.out.resolve() == args.state.resolve() or args.out.exists():
+            raise ValueError("Choose a new output file")
+        backend = configured_backend()
+        judge = backend.evaluator if isinstance(backend, SplitBackend) else backend
+        result = run_matches(state, args.count, judge, args.seed, args.max_model_calls, args.out)
+        print(json.dumps(result["ratings"], indent=2))
     elif args.command == "mimbo-stats":
         print(json.dumps(summarize(state), indent=2))
     elif args.command == "mimbo-audit":
