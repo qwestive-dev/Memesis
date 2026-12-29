@@ -1,44 +1,61 @@
-"""Reconstruct phenotype, parent references, and heuristic fitness."""
-from .genome import Genome
-from .fitness import evaluate
+"""Check checkpoints without contacting a provider."""
+
 import math
 
-def audit(state):
-    known={}
-    archive=[]
-    previous=None
-    issues=[]
-    if state.get("kind")!="mimbo":
+from .fitness import evaluate
+from .genome import Genome
+
+
+def audit(state: dict) -> list[str]:
+    if state.get("kind") != "mimbo":
         return ["Not a Mimbo experiment"]
-    for n,g in enumerate(state["generations"],1):
+
+    known = {}
+    archive = []
+    previous = None
+    issues = []
+    for number, generation in enumerate(state["generations"], 1):
         try:
-            if g["number"]!=n or len(g["candidates"])!=state["population"]:
+            population = generation["candidates"]
+            if generation["number"] != number or len(population) != state["population"]:
                 raise ValueError("Generation numbering or population mismatch")
-            candidates={c["id"]:c for c in g["candidates"]}
-            if len(candidates)!=state["population"] or set(candidates)!=set(g["evaluations"]):
+            candidates = {candidate["id"]: candidate for candidate in population}
+            scores = generation["evaluations"]
+            if len(candidates) != len(population) or set(candidates) != set(scores):
                 raise ValueError("Candidate/evaluation IDs mismatch")
-            if previous and (previous not in candidates or g["previous"]!=previous):
-                raise ValueError("Previous champion missing")
-            for key,c in candidates.items():
-                genome=Genome.parse(c["genome"])
-                if genome.phenotype()!=c["ascii"]:
+            if generation["previous"] != previous or (previous and previous not in candidates):
+                raise ValueError("Previous champion missing or inconsistent")
+
+            # Mutations refer to historical IDs. An incumbent is the same object
+            # carried forward, not a fresh candidate that happens to look alike.
+            for key, candidate in candidates.items():
+                genome = Genome.parse(candidate["genome"])
+                if genome.phenotype() != candidate["ascii"]:
                     raise ValueError("Phenotype does not match genes")
-                if c["birth"]==n:
-                    if key in known or any(p not in known for p in c["parents"]):
+                if candidate["birth"] == number:
+                    if key in known or any(parent not in known for parent in candidate["parents"]):
                         raise ValueError("Invalid or reused lineage ID")
-                elif known.get(key)!=c:
+                    expected_parent_count = {
+                        "founder": 0, "fresh": 0, "mutation": 1, "crossover": 2,
+                    }.get(candidate["origin"])
+                    if expected_parent_count is None or len(candidate["parents"]) != expected_parent_count:
+                        raise ValueError("Invalid origin or parent count")
+                elif known.get(key) != candidate:
                     raise ValueError("Inherited candidate changed")
-                e=g["evaluations"][key]
-                if not isinstance(e["score"],(int,float)) or not math.isfinite(e["score"]) or not 0<=e["score"]<=100:
+
+                evaluation = scores[key]
+                score = evaluation["score"]
+                if type(score) not in (int, float) or not math.isfinite(score) or not 0 <= score <= 100:
                     raise ValueError("Invalid fitness score")
-                if state["backend"]=="heuristic" and e!=evaluate(genome,archive):
+                if state["backend"] == "heuristic" and evaluation != evaluate(genome, archive):
                     raise ValueError("Fitness cannot be reproduced")
-            ranking=sorted(candidates,key=lambda k:(-g["evaluations"][k]["score"],k))
-            if ranking!=g["ranking"] or ranking[0]!=g["champion"]:
+
+            ranking = sorted(candidates, key=lambda key: (-scores[key]["score"], key))
+            if ranking != generation["ranking"] or ranking[0] != generation["champion"]:
                 raise ValueError("Winner or ranking mismatch")
-            previous=g["champion"]
+            previous = generation["champion"]
             archive.append(Genome.parse(candidates[previous]["genome"]).text())
             known.update(candidates)
-        except (ValueError,KeyError,TypeError) as exc:
-            issues.append(f"generation {n}: {exc}")
+        except (ValueError, KeyError, TypeError) as exc:
+            issues.append(f"generation {number}: {exc}")
     return issues
