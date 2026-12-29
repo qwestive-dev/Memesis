@@ -1,12 +1,14 @@
 """Rebuild the README artwork from Mimbo's genes and the saved experiment."""
 
 import json
+import re
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/mimbo"
 HISTORY = ROOT / "examples/mimbo/history.json"
+VERSION = re.search(r'version = "(\d+\.\d+)\.\d+"', (ROOT / "pyproject.toml").read_text()).group(1)
 
 INK = "#eaf0e6"
 DARK = "#101310"
@@ -52,7 +54,7 @@ def banner():
         f'<path d="M48 62H1152" stroke="{LINE}"/>',
         f'<circle cx="48" cy="40" r="5" fill="{GREEN}"/>',
         text(65, 46, "memesis / experiment", 16, MUTED),
-        text(1100, 46, "v0.3", 16, MUTED),
+        text(1100, 46, f"v{VERSION}", 16, MUTED),
         text(62, 157, "memesis", 90, INK, bold=True),
         text(66, 223, "a robot trying to be funny.", 27, GREEN),
         text(66, 310, "generate > judge > mutate > repeat", 17, MUTED),

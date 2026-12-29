@@ -4,7 +4,7 @@
 <path d="M48 62H1152" stroke="#343d32"/>
 <circle cx="48" cy="40" r="5" fill="#caff70"/>
 <text x="65" y="46" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#9ba99a" xml:space="preserve">memesis / experiment</text>
-<text x="1100" y="46" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#9ba99a" xml:space="preserve">v0.3</text>
+<text x="1100" y="46" font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#9ba99a" xml:space="preserve">v0.4</text>
 <text x="62" y="157" font-family="DejaVu Sans Mono, monospace" font-size="90" fill="#eaf0e6" font-weight="bold" xml:space="preserve">memesis</text>
 <text x="66" y="223" font-family="DejaVu Sans Mono, monospace" font-size="27" fill="#caff70" xml:space="preserve">a robot trying to be funny.</text>
 <text x="66" y="310" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#9ba99a" xml:space="preserve">generate &gt; judge &gt; mutate &gt; repeat</text>
