@@ -16,6 +16,10 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/browser_evolution.test.cjs
       - run: python -m memesis sweep --seeds 1 2 --generations 3 --out runs/ci-sweep
       - run: python -m memesis mimbo --generations 5 --state runs/ci-mimbo.json
       - run: python -m memesis mimbo-audit --state runs/ci-mimbo.json

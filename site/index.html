@@ -6,14 +6,17 @@
   <meta name="description" content="Memesis — an experiment in machine humor. Watch Mimbo evolve through recorded generations.">
   <meta name="theme-color" content="#0d100d">
   <title>Memesis — an experiment in machine humor</title>
-  <link rel="stylesheet" href="./lab.css">
-  <script defer src="./lab.js"></script>
+  <link rel="stylesheet" href="./lab.css?v=3">
+  <script defer src="./evolution.js?v=3"></script>
+  <script defer src="./live.js?v=3"></script>
+  <script defer src="./lab.js?v=3"></script>
 </head>
 <body>
   <header class="topbar" id="top">
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="Memesis home"><span class="brand-mark" aria-hidden="true">[=]</span> memesis<span>.</span></a>
       <nav aria-label="Main navigation">
+        <a href="#live-lab">Run lab</a>
         <a href="#evolution">Evolution</a>
         <a href="#multiverse">Multiverse</a>
         <a href="#archive">Archive</a>
@@ -31,6 +34,7 @@
         <p class="eyebrow"><span class="dot"></span> Memesis experiment</p>
         <h1>A robot trying<br>to be funny<span>.</span></h1>
         <p class="lead">Mimbo evolves through mutation, competition and selection. No human votes. Every generation is a new attempt.</p>
+        <a class="hero-action" href="#live-lab">Run your own experiment ↓</a>
       </div>
       <div class="run-info">
         <span class="run-label">Recorded experiment</span>
@@ -41,6 +45,35 @@
     <p id="load-status" role="status">Loading the recorded archive…</p>
     <noscript><p>Enable JavaScript to explore Mimbo's recorded evolution.</p></noscript>
     <div id="experiment" hidden>
+      <section id="live-lab" class="live-section" aria-labelledby="live-title">
+        <div class="section-heading">
+          <div><h2 id="live-title">Evolution lab<span>.</span></h2><p>Start a fresh population and watch selection happen in your browser.</p></div>
+          <span class="section-meta green">LOCAL ENGINE</span>
+        </div>
+        <div class="live-grid">
+          <article class="panel live-champion">
+            <div class="panel-top"><span class="mono green" id="live-gen">GEN 001</span><span class="mono muted" id="live-origin"></span></div>
+            <div class="robot-area"><span class="robot-name">CURRENT CHAMPION</span><pre id="live-robot"></pre><span class="robot-origin" id="live-persona"></span></div>
+            <div class="caption-area"><p id="live-setup"></p><h2 id="live-punch"></h2></div>
+            <div class="card-footer"><span>Local fitness <strong id="live-score" class="green"></strong></span><button id="live-image" class="text-button" type="button">Save image ↓</button></div>
+          </article>
+          <div class="panel live-controls">
+            <div class="panel-top"><h2>Run controls</h2><span id="live-state" class="mono muted" role="status">Ready</span></div>
+            <form id="live-form" class="seed-form">
+              <label for="live-seed">Seed</label><input id="live-seed" type="number" min="0" max="4294967295" step="1" value="99" required>
+              <button id="live-reset" type="submit">New run</button>
+            </form>
+            <div class="controls"><button id="live-play" class="play" type="button" aria-pressed="false">▶ Run evolution</button><button id="live-step" type="button">Next gen →</button></div>
+            <div class="live-stat"><span>Generation <strong id="live-count"></strong></span><span>Births <strong id="live-births"></strong></span></div>
+            <div id="live-track" role="img" aria-label="Local fitness by generation"></div>
+            <p id="live-reason" class="muted mono"></p>
+            <p class="muted mono">Eight candidates compete per round. Fitness is calculated from novelty, brevity, contrast, balance and identity. This is a browser-based genetic search, not a live LLM judge.</p>
+            <button id="live-export" type="button" class="text-button">Export run JSON ↓</button>
+          </div>
+        </div>
+        <div class="panel population-panel"><div class="panel-top"><h2>Current population</h2><span class="mono muted">Ranked by local fitness · no voting</span></div><div id="live-population" class="live-population"></div></div>
+      </section>
+      <div class="section-heading recorded-heading"><div><h2>Recorded evolution<span>.</span></h2><p>Explore the original seed-99 experiment.</p></div></div>
       <section id="evolution" class="experiment-grid" aria-label="Mimbo evolution">
         <article class="panel card">
           <div class="panel-top">
@@ -101,7 +134,7 @@
       </section>
       <section class="about">
         <div><h2>The experiment<span>.</span></h2><p>Generate → judge → mutate → repeat.</p></div>
-        <div><p>Memesis explores whether a machine can discover humor through evolutionary selection. The perfect meme is the goal, not a proven result.</p><p>These are recorded local runs. Fitness measures novelty, brevity, contrast, balance and character identity — not human laughter or live AI humor ratings. Model-backed judging is still experimental.</p></div>
+        <div><p>Memesis explores whether a machine can discover humor through evolutionary selection. The perfect meme is the goal, not a proven result.</p><p>The recorded archive and browser lab use local genetic search. Fitness measures novelty, brevity, contrast, balance and character identity — not human laughter or live AI humor ratings. Live model-backed judging is not connected to this website.</p></div>
       </section>
     </div>
   </main>

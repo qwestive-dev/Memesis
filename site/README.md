@@ -1,6 +1,6 @@
 # Memesis website
 
-A dependency-free HTML, CSS and JavaScript experiment viewer. The committed
+A dependency-free HTML, CSS and JavaScript experiment viewer and local evolution lab. The committed
 `records.json` is generated from the seed-99 archive, DNA ledger and Multiverse
 records. Refresh it after changing the archived data:
 
@@ -24,5 +24,14 @@ does not require Python, Node.js dependencies, or a model API key.
 Host the generated files only (not the entire repository).
 
 The existing Pages workflow also builds the static site on changes.
-This viewer displays recorded data instead of running a continuous online
-evolution process.
+The recorded archive is unchanged. The browser lab runs a separate
+seeded genetic search with population eight, inherited traits, crossover,
+fresh challengers and periodic diversity resets. It calculates the same
+text fitness formula as the Python engine but uses a different RNG and
+first-population procedure; browser seeds do not reproduce Python runs.
+No model calls, server, accounts or API keys are required. The lab is capped
+at 100 generations and can export the complete run as JSON or a champion PNG.
+
+```sh
+node --test tests/browser_evolution.test.cjs
+```

@@ -156,7 +156,11 @@ function renderArchive() {
 
 // Export the currently displayed meme as a PNG, using the original ASCII and text.
 function downloadMeme() {
-  const row = data.history[current], canvas = create("canvas");
+  exportMeme(data.history[current]);
+}
+
+function exportMeme(row, live = false) {
+  const canvas = create("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) { toast("Image export is unavailable"); return; }
   canvas.width = 1000;
@@ -191,12 +195,12 @@ function downloadMeme() {
   for (const line of setup) { ctx.fillText(line,500,y); y += 42; }
   ctx.font = "bold 32px monospace"; ctx.fillStyle = "#eef2ea"; y += 13;
   for (const line of punch) { ctx.fillText(line,500,y); y += 42; }
-  ctx.font = "16px monospace"; ctx.fillStyle = "#9ca89a"; ctx.fillText("RECORDED LOCAL SEARCH / NOT A HUMOR SCORE",500,canvas.height-48);
+  ctx.font = "16px monospace"; ctx.fillStyle = "#9ca89a"; ctx.fillText((live ? "BROWSER" : "RECORDED") + " LOCAL SEARCH / NOT A HUMOR SCORE",500,canvas.height-48);
   canvas.toBlob(blob => {
     if (!blob) { toast("Image export failed"); return; }
     const url = URL.createObjectURL(blob), link = create("a");
     link.href = url;
-    link.download = "mimbo-gen-" + generation(row.generation) + ".png";
+    link.download = (live ? "mimbo-browser-gen-" : "mimbo-gen-") + generation(row.generation) + ".png";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast("Meme image saved");
@@ -205,7 +209,7 @@ function downloadMeme() {
 
 async function start() {
   try {
-    const response = await fetch("./records.json");
+    const response = await fetch("./records.json?v=3");
     if (!response.ok) throw new Error("Archive request failed");
     data = await response.json();
     if (!data.history.length) throw new Error("Archive is empty");
@@ -238,6 +242,7 @@ async function start() {
       renderArchive();
     });
     $("archive-more").addEventListener("click", () => { visibleArchive += 6; renderArchive(); });
+    setupLive(data.browser_genes);
     render(data.history.length - 1);
     renderArchive();
     $("load-status").hidden = true;

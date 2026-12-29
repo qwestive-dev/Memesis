@@ -18,7 +18,7 @@ class SiteBuildTests(unittest.TestCase):
             self.assertEqual(len(data["worlds"]), 3)
             self.assertTrue(all(len(row["genome_id"]) == 64 for row in data["history"]))
             self.assertEqual(json.loads((out / "records.json").read_text()), data)
-            for name in ("index.html", "lab.css", "lab.js", ".nojekyll"):
+            for name in ("index.html", "lab.css", "evolution.js", "live.js", "lab.js", ".nojekyll"):
                 self.assertTrue((out / name).is_file())
 
     def test_committed_static_payload_and_public_copy(self):
@@ -33,3 +33,5 @@ class SiteBuildTests(unittest.TestCase):
             self.assertIn("4rHDzksmiLC7Lr9T1uxim9bmFHz7d5Y4wNMWe67zpump", page)
             self.assertIn('id="archive-search"', page)
             self.assertIn('id="dna-dialog"', page)
+            self.assertIn('id="live-lab"', page)
+            self.assertEqual(len(build(out)["browser_genes"]["persona"]), 5)

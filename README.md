@@ -60,6 +60,14 @@ This checks every candidate, evaluation and selection against a fresh run
 using the recorded seed and settings. It does not contact a model provider.
 Migrated populations and model-backed checkpoints are not supported.
 
+## Browser evolution lab
+
+The [website](https://qwestive-dev.github.io/Memesis/) includes a seeded local
+search alongside the archive. Visitors can run up to 100 fresh generations,
+inspect all eight candidates per round, pause, change the seed and export
+a run. The browser implementation uses the local fitness formula, but its
+random stream differs from Python. It does not call an AI model.
+
 ## Mimbo Multiverse
 
 Three worlds evolve in parallel, passing champions between lineages. [See their recorded champions](examples/multiverse/README.md) or start your own:
