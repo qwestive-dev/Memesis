@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5 — experiment inspection
+- Inspect every ranked competitor and its evaluation.
+- Summarize caption diversity, visual diversity and champion turnover.
+- Validate recorded model scores and protect CSV captions from spreadsheet formulas.
+- Publish reproducible timeline and statistics exports for the archived search.
+
 ## 0.3.4 — inspect the lineage
 - View and render any saved generation, not just the current champion.
 - Export the champion timeline as CSV with genome, lineage and score source.

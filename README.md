@@ -53,6 +53,15 @@ python -m memesis mimbo-history --state runs/mimbo.json --out runs/champions.csv
 
 The CSV includes the winning genome, parents, fitness and scoring backend for each generation.
 
+To inspect the competition rather than only the winner:
+
+```sh
+python -m memesis mimbo-population --state runs/mimbo.json --generation 1
+python -m memesis mimbo-stats --state runs/mimbo.json
+```
+
+The population view includes the ranking, individual captions and judge feedback. The statistics command summarizes the actual checkpoint; it does not generate new ratings.
+
 The state file is a checkpoint. Run the same command again to continue where it left off. A new seed or model belongs in a separate state file.
 
 ## How Mimbo evolves
