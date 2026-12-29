@@ -113,6 +113,13 @@ The local experiments optimize measured text properties, not human laughter.
 The direct AI assessments are separate subjective reviews recorded in
 development conversations, not external API trials.
 
+## Run a live model trial
+
+Run the manual GitHub Actions workflow with your own provider key to generate
+and judge new Mimbos through an external model endpoint. The complete model
+request/response ledger, selection decisions and usage are archived only after
+verification. [Setup instructions](docs/LIVE_RUN.md) · [Live trial archive](examples/live/README.md).
+
 ## Let a model judge
 
 Point Memesis at an available chat-completions endpoint. The creator receives

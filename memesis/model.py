@@ -1,5 +1,6 @@
 """Minimal chat-completions compatible HTTP adapter (standard library only)."""
 import json
+import hashlib
 import os
 from urllib.parse import urlparse
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -29,6 +30,8 @@ class ModelBackend:
         self.endpoint, self.model, self.api_key, self.timeout = endpoint, model, api_key, timeout
         self.usage = {"requests": 0, "responses_with_usage": 0,
                       "prompt_tokens": 0, "completion_tokens": 0}
+        # Opt-in, shared by trial adapters to preserve the exact call order.
+        self.trace: list[dict] | None = None
         self.max_output_tokens = int(os.getenv("MEMESIS_MAX_OUTPUT_TOKENS", "4000"))
         if not 128 <= self.max_output_tokens <= 32000:
             raise ValueError("MEMESIS_MAX_OUTPUT_TOKENS must be 128–32000")
@@ -38,10 +41,19 @@ class ModelBackend:
         return cls(os.getenv("MEMESIS_ENDPOINT", "http://localhost:11434/v1/chat/completions"),
                    os.getenv("MEMESIS_MODEL", ""), os.getenv("MEMESIS_API_KEY", ""))
 
-    def _call(self, system: str, data: dict, temperature: float) -> dict:
+    def request_body(self, system: str, data: dict, temperature: float) -> dict:
         body = {"model": self.model, "temperature": temperature, "max_tokens": self.max_output_tokens,
                 "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": payload(data)}]}
+        if urlparse(self.endpoint).hostname == "api.groq.com":
+            body["response_format"] = {"type": "json_object"}
+            if self.model in ("openai/gpt-oss-20b", "openai/gpt-oss-120b"):
+                body["reasoning_effort"] = "low"
+                body["include_reasoning"] = False
+        return body
+
+    def _call(self, system: str, data: dict, temperature: float) -> dict:
+        body = self.request_body(system, data, temperature)
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
@@ -54,9 +66,11 @@ class ModelBackend:
                     raise ValueError("Model response exceeds 2 MB")
                 outer = json.loads(raw)
             usage = outer.get("usage") if isinstance(outer, dict) else None
+            recorded_usage = None
             if isinstance(usage, dict):
                 values = [usage.get("prompt_tokens"), usage.get("completion_tokens")]
                 if all(type(value) is int and value >= 0 for value in values):
+                    recorded_usage = {"prompt_tokens": values[0], "completion_tokens": values[1]}
                     self.usage["responses_with_usage"] += 1
                     self.usage["prompt_tokens"] += values[0]
                     self.usage["completion_tokens"] += values[1]
@@ -66,6 +80,18 @@ class ModelBackend:
             decoded = json.loads(content)
             if not isinstance(decoded, dict):
                 raise ValueError("Model response must be a JSON object")
+            if self.trace is not None:
+                def receipt_field(key):
+                    value = outer.get(key)
+                    return value if isinstance(value, str) and len(value) <= 256 else None
+                provider_id = receipt_field("id")
+                self.trace.append({
+                    "request": body, "response": decoded,
+                    "provider_response_id_sha256": hashlib.sha256(provider_id.encode()).hexdigest() if provider_id else None,
+                    "provider_model": receipt_field("model"),
+                    "usage": recorded_usage,
+                    "response_sha256": hashlib.sha256(raw).hexdigest(),
+                })
             return decoded
         except HTTPError as exc:
             raise RuntimeError(f"Model endpoint returned HTTP {exc.code}") from None

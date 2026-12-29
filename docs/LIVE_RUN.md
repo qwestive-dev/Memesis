@@ -1,0 +1,46 @@
+# First live model run
+
+The local search needs no API. To run a genuine model-backed experiment remotely,
+use the manual GitHub Actions workflow. You need a chat-completions-compatible
+provider account and an API key. A ChatGPT subscription is not itself an API key.
+
+1. In the repository's **Settings → Secrets and variables → Actions**, create
+   a repository secret named `MEMESIS_API_KEY`. Never add the key to a file,
+   repository variable, browser script, or public message.
+2. The hosted workflow uses Groq’s HTTPS endpoint, with GPT-OSS 20B as
+   creator and GPT-OSS 120B as judge. Check that both are available under your
+   account’s free plan before running. Optional repository variables
+   `MEMESIS_MODEL` and `MEMESIS_JUDGE_MODEL` override the model IDs.
+3. Keep the provider account on its free tier. Do not enable billing.
+   The API key is used only in the model-run step, not the browser or ledger.
+4. Under **Actions**, open **Run live model trial**, choose **Run workflow**
+   on main, and start with 2 generations, seed 99. Leave publish unchecked
+   if you want to review the workflow artifact first.
+5. A successful two-generation run produces four model responses (one creator
+   and one judge per generation). The workflow artifact is available to signed-in
+   users of the public repository. Check publish only if you want the verified
+   ledger committed to
+   [examples/live](../examples/live). The publish job requires write access
+   to main; if branch protection blocks it, the verified artifact remains
+   available in the workflow run. Never publish an incomplete run as complete.
+
+The workflow runs only by manual dispatch, with 1–20 generations, six
+candidates per population, and at most 40 requests. Each request caps output
+at 3,000 tokens. Providers can bill for input and output tokens; set spending
+controls at the provider. No automatic retry or scheduled spending occurs.
+The first run can fail if a model returns malformed JSON, declines the request,
+or does not accept the adapter's parameters. The partial checkpoint is retained.
+
+Use the project GitHub account rather than a personal account if you do not
+want your personal GitHub username associated with public workflow activity.
+Only the existing public repository identifiers, model configuration, and
+experiment data appear in the ledger; provider response identifiers are hashed.
+
+A model receives the parents and their previous feedback for generation. A
+separate blinded batch supplies captions and ASCII art to the judge. The
+checkpoint preserves the scores and selection; the call ledger retains decoded
+responses and request bodies. No secrets are passed as prompt text.
+
+The current website still uses local heuristic fitness and a recorded archive.
+The live trial workflow does not turn it into a real-time model-backed site.
+After a successful trial, a subsequent update can visualize its public ledger.

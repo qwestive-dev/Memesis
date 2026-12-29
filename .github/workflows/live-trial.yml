@@ -1,0 +1,102 @@
+name: Run live model trial
+on:
+  workflow_dispatch:
+    inputs:
+      generations:
+        description: Number of generations (1–20; two requests each)
+        required: true
+        type: number
+        default: 2
+      publish:
+        description: Publish completed trial ledger in the public repository
+        required: true
+        type: boolean
+        default: false
+      seed:
+        description: Selection and blind-shuffle seed
+        required: true
+        type: number
+        default: 99
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-model-trial
+  cancel-in-progress: false
+
+jobs:
+  trial:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate and judge
+        env:
+          MEMESIS_API_KEY: ${{ secrets.MEMESIS_API_KEY }}
+          MEMESIS_MODEL: ${{ vars.MEMESIS_MODEL || 'openai/gpt-oss-20b' }}
+          MEMESIS_JUDGE_MODEL: ${{ vars.MEMESIS_JUDGE_MODEL || 'openai/gpt-oss-120b' }}
+          MEMESIS_ENDPOINT: https://api.groq.com/openai/v1/chat/completions
+          MEMESIS_MAX_OUTPUT_TOKENS: "3000"
+          GENERATIONS: ${{ inputs.generations }}
+          SEED: ${{ inputs.seed }}
+        run: |
+          test -n "$MEMESIS_API_KEY" || { echo "Configure the MEMESIS_API_KEY repository secret first."; exit 1; }
+          test -n "$MEMESIS_MODEL" || { echo "Configure the MEMESIS_MODEL repository variable first."; exit 1; }
+          python -m scripts.live_trial --require-external --generations "$GENERATIONS" --seed "$SEED" --out runs/live/trial.json
+      - name: Verify recorded responses
+        run: python -m scripts.verify_live_trial runs/live/trial.json
+      - name: Upload trial evidence (including partial trial if failed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memesis-live-trial
+          path: runs/live/trial.json
+          if-no-files-found: ignore
+      - name: Write run summary
+        if: success()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open("runs/live/trial.json"))
+          print("## Completed model-backed trial")
+          print(f"Generations: {len(r['checkpoint']['generations'])} · Model responses: {len(r['calls'])}")
+          print(f"\nCreator: `{r['configuration']['creator']}` · Judge: `{r['configuration']['judge']}`")
+          print("\nThe complete request/response ledger and checkpoint are in the artifact.")
+          print("\nScores are subjective model judgments, not human humor measurements.")
+          PY
+
+  publish:
+    needs: trial
+    if: github.ref == 'refs/heads/main' && inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: memesis-live-trial
+          path: evidence
+      - name: Publish verified trial to the repository
+        run: |
+          python -m scripts.verify_live_trial evidence/trial.json
+          target="examples/live/run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          test ! -e "$target"
+          cp evidence/trial.json "$target"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$target"
+          git commit -m "Record verified live model trial ${GITHUB_RUN_ID}"
+          git push origin HEAD:main

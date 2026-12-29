@@ -1,0 +1,81 @@
+import copy
+import json
+import os
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+from unittest import TestCase
+from unittest.mock import patch
+
+from memesis.mimbo.genome import DEFAULT
+from memesis.types import WEIGHTS
+from memesis.model import ModelBackend
+from scripts.live_trial import digest, run_trial
+from scripts.verify_live_trial import verify
+
+
+class LiveTrialTests(TestCase):
+    def test_groq_request_has_no_credentials_or_reasoning(self):
+        backend = ModelBackend("https://api.groq.com/openai/v1/chat/completions",
+                               "openai/gpt-oss-20b", "secret-example")
+        body = backend.request_body("Return JSON.", {"example": "mimbo"}, .2)
+        self.assertEqual(body["response_format"], {"type": "json_object"})
+        self.assertEqual(body["reasoning_effort"], "low")
+        self.assertFalse(body["include_reasoning"])
+        self.assertNotIn("secret-example", json.dumps(body))
+
+    def test_http_trial_and_offline_verification(self):
+        requests = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                requests.append(body)
+                data = json.loads(body["messages"][1]["content"])
+                if "slots" in data:
+                    answer = {"genomes": [{**DEFAULT.to_dict(), "persona": "curious"}
+                                          for _ in data["slots"]]}
+                else:
+                    answer = {"evaluations": [
+                        {"id": c["id"], "scores": dict.fromkeys(WEIGHTS, 5), "reason": "HTTP test only"}
+                        for c in data["candidates"]]}
+                raw = json.dumps({"id": f"test-{len(requests)}", "model": "loopback",
+                                  "choices": [{"message": {"content": json.dumps(answer)}}],
+                                  "usage": {"prompt_tokens": 11, "completion_tokens": 7}}).encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                "MEMESIS_ENDPOINT": f"http://127.0.0.1:{server.server_port}/v1/chat/completions",
+                "MEMESIS_MODEL": "creator-test", "MEMESIS_JUDGE_MODEL": "judge-test",
+                "MEMESIS_API_KEY": "secret-never-in-ledger",
+            }, clear=True):
+                path = Path(tmp) / "run.json"
+                with self.assertRaisesRegex(ValueError, "external HTTPS"):
+                    run_trial(path, 2, 99, 4, require_external=True)
+                self.assertEqual(requests, [])
+                record = run_trial(path, 2, 99, 4)
+                self.assertEqual(record["execution"], "local or mixed endpoint")
+                self.assertEqual(len(requests), 4)
+                self.assertEqual(verify(record), 2)
+                self.assertNotIn("secret-never-in-ledger", path.read_text())
+                self.assertEqual(len(record["calls"][0]["provider_response_id_sha256"]), 64)
+                altered = copy.deepcopy(record)
+                altered["calls"][1]["response"]["evaluations"][0]["scores"]["humor"] = 9
+                altered["content_sha256"] = digest({"checkpoint": altered["checkpoint"], "calls": altered["calls"]})
+                with self.assertRaisesRegex(ValueError, "do not reproduce|request differs"):
+                    verify(altered)
+        finally:
+            server.shutdown()
+            thread.join()
+            server.server_close()

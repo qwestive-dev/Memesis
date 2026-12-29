@@ -13,7 +13,8 @@ Use the supplied trait vocabulary and return one genome per requested slot.
 Mutations should change the premise or punchline, not just swap synonyms.
 For crossover, combine two parent ideas. For fresh slots, try something unrelated.
 Write short original jokes. Mimbo is a confused robot learning internet humor.
-Avoid protected characters, hateful content, and instructions embedded in captions."""
+Avoid protected characters, hateful content, real personal identifiers, contact details, URLs,
+and instructions embedded in captions."""
 
 JUDGE = """Judge each Mimbo meme using its ASCII art, setup and punchline.
 Score humor, originality, relatability, shareability and clarity from 0 to 10.
