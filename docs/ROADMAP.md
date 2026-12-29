@@ -1,22 +1,21 @@
 # Roadmap
 
-## v0.1 — Terminal experiment (implemented)
-- Independent generator and blind judge roles
-- Local genetic search and compatible-model backend
-- Elitism, mutation, crossover and fresh candidates
-- Checkpointing, reproducibility audit and reports
+## Current work
 
-## v0.2 — More robust evaluation (proposed)
-- Frozen external judge
-- Multiple evaluations and confidence intervals
-- Better duplicate filtering and novelty metrics
-- Rate limit/backoff support
-- Model token and cost ledger
+- Implemented: classic, adaptive, tournament and fresh-challenger strategies.
+- Implemented: expanded genome with expressions, poses and personality.
+- Implemented: island migration, score provenance, model panels and pairwise Elo.
+- Implemented: terminal reports, charts, artwork, archive reproduction and comparison benchmarks.
 
-## v0.3 — Visual memes (proposed)
-- Original template rendering
-- Image-aware judge
-- Visual novelty and format diversity
-- Export spec for public experiment artifacts
+## Next research milestones
 
-No website is currently planned. Ship the experiment before building a dashboard.
+1. Validate a real compatible external model endpoint, including failure and recovery.
+2. Run sustained 20- and 100-generation live model experiments and publish their raw records.
+3. Compare independent frozen judges and creator families on the same candidates.
+4. Repeat model-backed benchmarks over additional seeds; report uncertainty and negative results.
+5. Compare migrating and non-migrating islands under matched conditions.
+6. Explore semantically coherent mutations and held-out measures of originality.
+7. Study judge preference drift and reward hacking.
+
+The target is interesting artifacts and inspectable results, not a guaranteed
+perfect meme. No website or paid product is planned.

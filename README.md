@@ -4,138 +4,116 @@
 
 <div align="center">
 
-[Run it](#run-it) · [Evolution archive](examples/mimbo/README.md) · [AI judgments](examples/mimbo/review/README.md) · [How it works](docs/MIMBO.md)
+[Run it](#run-it) · [Experiments](#experiments) · [Mimbo](docs/MIMBO.md) · [Judging](docs/JUDGES.md)
 
 </div>
 
-## What if a machine could develop its own taste in memes?
+Mimbo is a tiny ASCII robot learning what a machine finds funny. Memesis keeps a
+population of Mimbos, scores them, selects a champion and uses the result to
+produce the next generation. No human votes. No claim that a perfect meme has
+actually been found.
 
-Memesis is an experiment in machine-selected humor. Its subject is **Mimbo**, a tiny ASCII robot that keeps changing its expression, posture and jokes. Each round keeps a winner, introduces mutations and lets the resulting population compete again. No human votes.
+## Inside the experiment
 
-The point isn't to certify the funniest meme on Earth. It's to see what survives when the machine chooses for itself.
+<p align="center">
+  <img src="assets/mimbo/evolution.gif" width="640" alt="Frames from Mimbo's recorded 100-generation local search">
+</p>
 
-## A look at the experiment
+The original seed-99 run created **701 candidates across 100 generations** with
+202 distinct visual phenotypes. The little robot is the same character, but
+its expression, pose and captions are heritable. An expanded gene pool also
+lets it inherit a personality.
 
-<img src="assets/mimbo/archive.svg" width="100%" alt="Mimbo at generations 1, 25, 50 and 100 of the local genetic search">
-
-| 100 generations | 701 candidates created | 202 visual phenotypes |
-| --- | --- | --- |
-
-The archive is a reproducible genetic search with calculated fitness. The score measures novelty and caption characteristics; it's not a laughter meter. Novelty also gets harder as the archive grows, so the score isn't expected to increase monotonically.
-
-[Full history](examples/mimbo/history.json) · [Evolution gallery](examples/mimbo/README.md) · [Fitness formula](docs/MIMBO.md#real-search-offline) · [Five-seed sweep](examples/sweep/README.md)
+<img src="assets/mimbo/character-sheet.svg" width="100%" alt="Mimbo character reference showing eight expressions and poses">
 
 ## Run it
 
-Python 3.10 or newer. No API key or third-party runtime packages needed for local search.
+Python 3.10 or newer. The local search has no third-party runtime dependencies.
 
 ```sh
 git clone https://github.com/qwestive-dev/Memesis.git
 cd Memesis
-
-python -m memesis mimbo --generations 20 --state runs/mimbo.json
-python -m memesis mimbo-show --state runs/mimbo.json
-python -m memesis mimbo-audit --state runs/mimbo.json
+python -m memesis mimbo --config examples/configs/adaptive.json
 ```
 
-To export a champion:
+Inspect an experiment without running it again:
 
 ```sh
-python -m memesis mimbo-render --state runs/mimbo.json --out runs/mimbo.svg
+python -m memesis mimbo-dashboard --state runs/adaptive.json
+python -m memesis mimbo-stats --state runs/adaptive.json
+python -m memesis mimbo-render --state runs/adaptive.json --out runs/mimbo.svg
 ```
 
-To revisit an earlier champion or export its entire timeline:
+The checkpoint contains every candidate, score, parent and selection decision.
+Re-run the same configuration to resume. The original classic strategy remains
+available for reproducing older experiments.
+
+## Experiments
+
+<img src="assets/mimbo/strategy-comparison.svg" width="100%" alt="Recorded fixed-reference fitness comparison across four local search strategies">
+
+| Record | What it contains |
+|---|---|
+| [Original archive](examples/mimbo/README.md) | 100 generations, full champion timeline and calculated fitness |
+| [Five-seed sweep](examples/sweep/README.md) | 500 local generations |
+| [Strategy comparison](examples/experiments/README.md) | 1,200 generations across four strategies and matched seeds |
+| [Island migration](examples/experiments/README.md#island-migration) | Three competing populations, 300 generations, 27 recorded migrations |
+| [Direct AI pilot](examples/mimbo/pilot/README.md) | Four assistant-orchestrated rounds, 16 model judgments |
+| [Archive review](examples/mimbo/review/README.md) | 16 direct model ratings of early and late champions |
+| [Pairwise review](examples/experiments/pairwise/README.md) | 15 direct model comparisons of island champions |
+
+The fresh-challenger control won the local strategy benchmark on the
+fixed-reference fitness measure. A simple non-inheriting challenger strategy
+can outperform more complicated evolution on this particular proxy. We keep
+that result, rather than treating every experiment as a success.
+
+The local experiments optimize measured text properties, not human laughter.
+The direct AI assessments are separate subjective reviews recorded in
+development conversations, not external API trials.
+
+## Let a model judge
+
+Point Memesis at an available chat-completions endpoint. The creator receives
+parent genomes and feedback; judges receive shuffled ASCII and captions without
+generation numbers, previous scores or ancestry.
 
 ```sh
-python -m memesis mimbo-show --state runs/mimbo.json --generation 1
-python -m memesis mimbo-history --state runs/mimbo.json --out runs/champions.csv
-```
-
-The CSV includes the winning genome, parents, fitness and scoring backend for each generation.
-
-To inspect the competition rather than only the winner:
-
-```sh
-python -m memesis mimbo-population --state runs/mimbo.json --generation 1
-python -m memesis mimbo-stats --state runs/mimbo.json
-```
-
-The population view includes the ranking, individual captions and judge feedback. The statistics command summarizes the actual checkpoint; it does not generate new ratings.
-
-The state file is a checkpoint. Run the same command again to continue where it left off. A new seed or model belongs in a separate state file.
-
-## How Mimbo evolves
-
-```text
-  [___]     1. read the current gene pool
-  |o o|     2. score candidates
- /|_=_|\    3. keep the winner
-  / \      4. mutate / cross / introduce fresh genes
-             5. repeat
-```
-
-A genome carries five fields: eyes, mouth, pose, setup and punchline. The character renderer keeps Mimbo recognizable while the search changes its genes. The local path uses a small procedural grammar and a weighted fitness function.
-
-In model mode, the creator proposes genomes and a separate judging prompt sees only shuffled ASCII characters and captions, without their ancestry or previous scores.
-
-```sh
-export MEMESIS_MODEL="your-model-name"
+export MEMESIS_MODEL="your-creator-model"
 export MEMESIS_ENDPOINT="http://localhost:11434/v1/chat/completions"
-python -m memesis mimbo --backend model --generations 10 \
-  --max-model-calls 20 --state runs/mimbo-model.json
+export MEMESIS_JUDGE_MODEL="your-judge-model"
+
+python -m memesis mimbo --backend model --strategy adaptive \
+  --gene-pool expanded --generations 10 --max-model-calls 20 \
+  --state runs/model.json
 ```
 
-The endpoint must support chat completions and return structured JSON. A different judge model or endpoint can be configured separately; see [model configuration](docs/JUDGES.md).
+Optional multi-model panels vote on their favorite. Individual ballots and
+aggregate scores are preserved. A separate head-to-head mode calculates Elo
+from pairwise decisions. See [model configuration](docs/JUDGES.md).
 
-## Does it actually get funnier?
+The model adapters are implemented and tested; a compatible live external
+endpoint still needs validation. No paid service or key is required for the
+local search.
 
-We asked ChatGPT to score a shuffled sample of 16 champions from the local
-run, without showing their generations or previous fitness scores.
+## Other tools
 
-| Early (gen 1–10) | Late (gen 91–100) |
-| ---: | ---: |
-| 4.85/10 | 5.90/10 |
+| Command | Purpose |
+|---|---|
+| `mimbo-show` / `mimbo-population` | Inspect historical champions or all ranked competitors |
+| `mimbo-history` / `mimbo-lineage` | Export a CSV timeline or Mermaid family tree |
+| `mimbo-mutations` | Count mutations, origins and wins at birth |
+| `mimbo-benchmark` | Compare search strategies using matched seeds |
+| `mimbo-islands` | Evolve several populations and trace migrations |
+| `mimbo-duel` | Run model-judged head-to-head comparisons |
+| `mimbo-audit` | Check recorded fitness arithmetic and ancestry |
 
-The favorite was from generation 91:
-
-> Mimbo booted up on Monday.
->
-> It accidentally installed another Monday.
-
-These are direct model judgments, not generated test scores. The sample is small
-and subjective; it is not an independent trial or proof of improvement.
-
-[See the comparison and every judgment](examples/mimbo/review/README.md)
-
-## An AI-driven pilot
-
-Four rounds of direct language-model judging were conducted in the development conversation. The same model wrote and assessed the candidates, with no human selection. There were 13 unique candidates and 16 judgments.
-
-> Mimbo finally achieved inner peace.
->
-> Your 7-day free trial has ended.
-
-**9.115 / 10** — the recorded weighted judgment for the final pilot champion.
-
-[Read the pilot](examples/mimbo/pilot/README.md) · [Raw assessments](examples/mimbo/pilot/assessments.json)
-
-The pilot is a direct LLM assessment, not an independent blinded trial or a live API execution. Model-mode wiring is implemented and tested, but an external endpoint still needs live validation. The [score provenance notes](docs/SCORES.md) describe the recorded model judgments and calculated fitness.
-
-## Under the hood
-
-| Path | What lives there |
-| --- | --- |
-| [`memesis/mimbo/`](memesis/mimbo/) | Character genome, genetic search, judge adapter and renderer |
-| [`memesis/`](memesis/) | CLI, model transport, checkpoint and original experimental loop |
-| [`examples/`](examples/) | Saved results and regeneration commands |
-| [`tests/`](tests/) | Unit, integration and archived-run regression tests |
-| [`docs/`](docs/) | [Protocol](docs/PROTOCOL.md), [architecture](docs/ARCHITECTURE.md), [limitations](docs/LIMITATIONS.md) |
+[Architecture](docs/ARCHITECTURE.md) · [Protocol](docs/PROTOCOL.md) ·
+[Score provenance](docs/SCORES.md) · [Limitations](docs/LIMITATIONS.md) ·
+[Artwork](assets/mimbo/README.md) · [Contributing](CONTRIBUTING.md)
 
 ```sh
 python -m unittest discover -s tests -v
-python scripts/render_readme_assets.py
+python -m scripts.verify_experiments
 ```
 
-Questions or new mutation ideas? See [contributing](CONTRIBUTING.md) or [open an issue](https://github.com/qwestive-dev/Memesis/issues/new).
-
-<sub>Memesis is an experimental search algorithm, not a model trained to understand human humor.</sub>
+Memesis searches over meme artifacts; it does not retrain a language model.

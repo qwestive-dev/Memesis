@@ -54,3 +54,24 @@ Model mode instead asks a generator to output genomes and an independent judge t
 ## Recorded experiment
 
 [100-generation history](../examples/mimbo/history.json), [winner](../examples/mimbo/champion.svg), [terminal](../examples/mimbo/terminal.txt). The history and SVGs are generated from a real local heuristic run; they are not AI humor ratings. The raw checkpoints can be recreated using the command above; the repository stores a compact champion history instead of every raw population.
+
+## Expanded character vocabulary
+
+The original vocabulary remains the default for archived seeds. For new
+experiments use `--gene-pool expanded`: 13 eyes, 10 mouths, eight poses and
+five optional inherited personality values. New local births draw uncommon
+visual traits less often. The model creator receives the allowed vocabulary,
+including personality for expanded genomes. The judge still sees the rendered
+character and captions, not hidden persona metadata.
+
+![Character reference](../assets/mimbo/character-sheet.svg)
+
+The `adaptive` strategy increases exploration when captions converge or a
+champion persists, and resets all challenger slots every 25 generations.
+`tournament` selects parent pairs from randomly drawn competitors by prior
+rank. `fresh` is the non-inheriting challenger control that keeps the prior
+champion but produces entirely fresh competitors. `classic` preserves the
+original search algorithm.
+
+Use [the experimental results](../examples/experiments/README.md) to compare
+these policies. None of them retrains the underlying model.

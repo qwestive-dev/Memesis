@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — competing populations
+- Add opt-in adaptive, tournament and fresh-challenger strategies and expanded genomes.
+- Track heritable personality, diversity resets, island migrations and mutation outcomes.
+- Add multi-model ballots, pairwise Elo and provider-reported usage.
+- Publish 1,500 local generations of matched policy and island experiments and 15 direct pairwise model judgments.
+- Add terminal dashboard, JSON configuration, ancestry export, profile art and reproducible visualizations.
+- Verify experiment records and artwork in CI.
+- External live model validation remains a research milestone.
+
 ## 0.3.5 — experiment inspection
 - Inspect every ranked competitor and its evaluation.
 - Summarize caption diversity, visual diversity and champion turnover.
