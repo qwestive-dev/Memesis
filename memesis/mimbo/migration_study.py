@@ -12,6 +12,8 @@ from ..state import save
 
 def compare_migration(seeds: list[int], count: int, generations: int,
                       population: int, interval: int, out: Path) -> dict:
+    if not 2 <= count <= 8 or not 2 <= generations <= 500 or not 4 <= population <= 12:
+        raise ValueError("Choose 2–8 islands, 2–500 generations, and 4–12 candidates")
     if not 1 <= len(seeds) <= 20 or len({seed+i for seed in seeds for i in range(count)}) != len(seeds)*count:
         raise ValueError("Choose 1–20 nonoverlapping groups of seeds")
     if not 2 <= interval < generations:
