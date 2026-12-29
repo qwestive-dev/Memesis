@@ -15,6 +15,7 @@ from .graph import export_graph
 from .render import render_svg
 from .terminal import dashboard
 from .sweep import sweep
+from .mimbo.cli import add_commands, handle
 from .report import summary, lineage, export, source_label
 
 def parser() -> argparse.ArgumentParser:
@@ -39,11 +40,14 @@ def parser() -> argparse.ArgumentParser:
         cmd.add_argument("--state", type=Path, required=True)
         if name in ("export", "csv", "graph", "render"):
             cmd.add_argument("--out", type=Path, required=True)
+    add_commands(sub)
     return p
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
+        if args.command.startswith("mimbo"):
+            return handle(args)
         if args.command == "sweep":
             print(json.dumps(sweep(args.seeds,args.generations,args.population,args.out),indent=2))
         elif args.command == "run":
