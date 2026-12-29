@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — Mimbo
+- Original Mimbo ASCII mascot and character identity.
+- Heritable visual and caption genome, actual local genetic search and computed fitness.
+- Blind model-backed visual/caption judging, optional model endpoint.
+- 100-generation reproducible Mimbo archive.
+- New engine, audit, render and command-line tests.
+
 ## 0.2.0 — experiment tooling
 - ASCII specimen renderer and terminal dashboard.
 - Independent creator/judge models and request budget.
