@@ -205,7 +205,7 @@ function downloadMeme() {
 
 async function start() {
   try {
-    const response = await fetch("./data.json");
+    const response = await fetch("./records.json");
     if (!response.ok) throw new Error("Archive request failed");
     data = await response.json();
     if (!data.history.length) throw new Error("Archive is empty");

@@ -17,8 +17,8 @@ class SiteBuildTests(unittest.TestCase):
             self.assertEqual(data["statistics"]["candidates"], 701)
             self.assertEqual(len(data["worlds"]), 3)
             self.assertTrue(all(len(row["genome_id"]) == 64 for row in data["history"]))
-            self.assertEqual(json.loads((out / "data.json").read_text()), data)
-            for name in ("index.html", "style.css", "app.js", ".nojekyll"):
+            self.assertEqual(json.loads((out / "records.json").read_text()), data)
+            for name in ("index.html", "lab.css", "lab.js", ".nojekyll"):
                 self.assertTrue((out / name).is_file())
 
     def test_committed_static_payload_and_public_copy(self):
@@ -26,8 +26,8 @@ class SiteBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             build(out)
-            self.assertEqual((out / "data.json").read_bytes(), (committed / "data.json").read_bytes())
-            for filename in ("index.html", "app.js", "style.css"):
+            self.assertEqual((out / "records.json").read_bytes(), (committed / "records.json").read_bytes())
+            for filename in ("index.html", "lab.js", "lab.css"):
                 self.assertNotIn("github", (out / filename).read_text().casefold())
             page = (out / "index.html").read_text()
             self.assertIn("4rHDzksmiLC7Lr9T1uxim9bmFHz7d5Y4wNMWe67zpump", page)

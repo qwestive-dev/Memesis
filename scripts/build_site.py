@@ -49,11 +49,11 @@ def build(out: Path) -> dict:
         "score_source": archive["fitness_explanation"],
     }
     out.mkdir(parents=True, exist_ok=True)
-    for filename in ("index.html", "style.css", "app.js"):
+    for filename in ("index.html", "lab.css", "lab.js"):
         source, destination = ROOT / "site" / filename, out / filename
         if source.resolve() != destination.resolve():
             shutil.copyfile(source, destination)
-    (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    (out / "records.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (out / ".nojekyll").touch()
     return data
 

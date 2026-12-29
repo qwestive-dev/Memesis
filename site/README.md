@@ -1,7 +1,7 @@
 # Memesis website
 
 A dependency-free HTML, CSS and JavaScript experiment viewer. The committed
-`data.json` is generated from the seed-99 archive, DNA ledger and Multiverse
+`records.json` is generated from the seed-99 archive, DNA ledger and Multiverse
 records. Refresh it after changing the archived data:
 
 ```sh
