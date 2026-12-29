@@ -5,6 +5,7 @@ import math
 from .fitness import evaluate
 from .genome import Genome
 from ..types import Evaluation
+from .panel import audit_panel, rank_evaluations
 
 
 def audit(state: dict) -> list[str]:
@@ -62,7 +63,9 @@ def audit(state: dict) -> list[str]:
                     if score != round(recorded.total * 10, 4):
                         raise ValueError("Model evaluation total does not match components")
 
-            ranking = sorted(candidates, key=lambda key: (-scores[key]["score"], key))
+            if state["backend"] == "model":
+                audit_panel(scores)
+            ranking = rank_evaluations(scores)
             if ranking != generation["ranking"] or ranking[0] != generation["champion"]:
                 raise ValueError("Winner or ranking mismatch")
             previous = generation["champion"]

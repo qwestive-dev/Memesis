@@ -7,6 +7,7 @@ from .fitness import evaluate
 from .genome import DEFAULT, Genome
 from .grammar import fresh, mutate, expanded_fresh, expanded_mutate, controlled_mutate
 from .policy import Policy, settings, parents_for_policy
+from .panel import rank_evaluations
 from .model_backend import MimboModels
 
 
@@ -242,7 +243,7 @@ def next_generation(state: dict, models: MimboModels | None = None) -> dict:
             raise ValueError("Incomplete blind judge batch")
         evaluations = {aliases[key]: value for key, value in scores.items()}
 
-    ranking = sorted(evaluations, key=lambda key: (-evaluations[key]["score"], key))
+    ranking = rank_evaluations(evaluations)
     generation = {
         "number": number,
         "candidates": population,

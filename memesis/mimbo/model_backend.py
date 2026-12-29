@@ -1,6 +1,7 @@
 """Model adapters for Mimbo. The judge sees the rendered character, not its genes."""
 
-from .genome import TRAITS, Genome
+from .genome import TRAITS, CLASSIC_TRAITS, PERSONAS, Genome
+from .panel import aggregate
 from ..model import ModelBackend
 from ..split import SplitBackend
 from ..types import Evaluation
@@ -23,23 +24,60 @@ These are estimates of humor, not measurements of human preferences."""
 
 
 class MimboModels:
-    def __init__(self, backend: ModelBackend | SplitBackend):
+    def __init__(self, backend: ModelBackend | SplitBackend,
+                 extra_judges: list[ModelBackend] | None = None, gene_pool: str = "classic"):
         if isinstance(backend, SplitBackend):
             self.creator = backend.creator
             self.evaluator = backend.evaluator
         else:
             self.creator = self.evaluator = backend
+        self.judges = [self.evaluator, *(extra_judges or [])]
+        names = [judge.model for judge in self.judges]
+        if len(names) > 5 or len(set(names)) != len(names):
+            raise ValueError("Choose up to five distinct judge model names")
         self.identity = backend.model
+        if extra_judges:
+            self.identity += " | panel:" + ",".join(names)
+        self.gene_pool = gene_pool
+        self.calls_per_generation = 1 + len(self.judges)
 
     def generate(self, slots: list[dict]) -> list[Genome]:
-        result = self.creator._call(CREATE, {"allowed_traits": TRAITS, "slots": slots}, .9)
+        traits = CLASSIC_TRAITS if self.gene_pool == "classic" else {**TRAITS, "persona": PERSONAS}
+        prompt = CREATE
+        if self.gene_pool == "expanded":
+            prompt += "\nInclude a persona from the allowed list; inherit it from a parent unless mutating it."
+        result = self.creator._call(prompt, {"allowed_traits": traits, "slots": slots}, .9)
         raw = result.get("genomes")
         if not isinstance(raw, list) or len(raw) != len(slots):
             raise ValueError("Model must return one genome per slot")
-        return [Genome.parse(genome) for genome in raw]
+        genomes = [Genome.parse(genome) for genome in raw]
+        for genome in genomes:
+            if self.gene_pool == "classic":
+                if genome.persona is not None or any(getattr(genome, key) not in allowed for key, allowed in CLASSIC_TRAITS.items()):
+                    raise ValueError("Model used a trait outside the classic gene pool")
+            elif genome.persona is None:
+                raise ValueError("Expanded genomes require a persona")
+        return genomes
 
     def judge(self, blinded: list[dict]) -> dict[str, dict]:
-        result = self.evaluator._call(JUDGE, {"candidates": blinded}, .2)
+        if len(self.judges) == 1:
+            return self._judge_one(self.judges[0], blinded)
+        ballots = {candidate["id"]: [] for candidate in blinded}
+        for index, judge in enumerate(self.judges):
+            # Rotate the already shuffled batch for different judging positions.
+            offset = index % len(blinded)
+            ordered = blinded[offset:] + blinded[:offset]
+            scores = self._judge_one(judge, ordered)
+            winner = min(scores, key=lambda key: (-scores[key]["score"], key))
+            for key, entry in scores.items():
+                ballots[key].append({
+                    "model": judge.model, "scores": entry["components"],
+                    "reason": entry["reason"], "voted": key == winner,
+                })
+        return {key: aggregate(value) for key, value in ballots.items()}
+
+    def _judge_one(self, judge, blinded: list[dict]) -> dict[str, dict]:
+        result = judge._call(JUDGE, {"candidates": blinded}, .2)
         entries = result.get("evaluations")
         if not isinstance(entries, list):
             raise ValueError("Missing model evaluations")

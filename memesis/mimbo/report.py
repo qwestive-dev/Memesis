@@ -33,6 +33,8 @@ def report(state: dict, number: int | None = None) -> str:
     genes = candidate["genome"]
     components = ", ".join(f"{key}: {value}" for key, value in evaluation["components"].items())
     parents = ", ".join(candidate["parents"]) or "none"
+    if genes.get("persona"):
+        components += f" | persona: {genes['persona']}"
     lines = [
         "MIMBO / MEMESIS",
         label(state),
@@ -105,6 +107,8 @@ def history_csv(state: dict, path: Path) -> None:
     """Export one champion per generation, including repeated incumbents."""
     fields = ("generation", "champion", "birth", "origin", "parents",
               "fitness", "backend", "eyes", "mouth", "pose", "setup", "punchline")
+    if any("persona" in c["genome"] for g in state["generations"] for c in g["candidates"]):
+        fields += ("persona",)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)

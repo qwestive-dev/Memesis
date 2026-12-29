@@ -1,8 +1,10 @@
 from argparse import Namespace
 import json
+import os
 from pathlib import Path
 
-from ..split import configured_backend
+from ..split import configured_backend, SplitBackend
+from ..model import ModelBackend
 from ..state import load, save
 from .audit import audit
 from .engine import new_experiment, next_generation
@@ -43,9 +45,15 @@ def add_commands(sub) -> None:
 def _run(args: Namespace) -> int:
     if not 1 <= args.generations <= 1000:
         raise ValueError("Mimbo generations must be 1–1000")
-    if args.backend == "model" and args.generations * 2 > args.max_model_calls:
-        raise ValueError("Model request budget exceeded")
-    models = MimboModels(configured_backend()) if args.backend == "model" else None
+    models = None
+    if args.backend == "model":
+        extra_names = [name.strip() for name in os.getenv("MEMESIS_PANEL_MODELS", "").split(",") if name.strip()]
+        if args.generations * (2 + len(extra_names)) > args.max_model_calls:
+            raise ValueError("Model request budget exceeded")
+        backend = configured_backend()
+        primary = backend.evaluator if isinstance(backend, SplitBackend) else backend
+        extras = [ModelBackend(primary.endpoint, name, primary.api_key, primary.timeout) for name in extra_names]
+        models = MimboModels(backend, extras, args.gene_pool)
     expected = new_experiment(
         args.seed, args.population, args.backend, models.identity if models else None,
         Policy(args.strategy, args.gene_pool)
