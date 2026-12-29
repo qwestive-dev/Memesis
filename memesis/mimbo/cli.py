@@ -10,6 +10,7 @@ from .audit import audit
 from .engine import new_experiment, next_generation
 from .model_backend import MimboModels
 from .matches import sample_champions, run_matches
+from .islands import run_islands
 from .policy import Policy, STRATEGIES, GENE_POOLS
 from .report import history_csv, population_report, report, svg
 from .statistics import summarize
@@ -26,6 +27,14 @@ def add_commands(sub) -> None:
     run.add_argument("--progress", action="store_true", help="Print a checkpoint line per generation")
     run.add_argument("--generations", type=int, default=20)
     run.add_argument("--max-model-calls", type=int, default=40)
+
+    islands = sub.add_parser("mimbo-islands", help="Run multiple evolving populations with migration")
+    islands.add_argument("--seed", type=int, default=42)
+    islands.add_argument("--islands", type=int, default=3)
+    islands.add_argument("--population", type=int, default=8)
+    islands.add_argument("--generations", type=int, default=30)
+    islands.add_argument("--interval", type=int, default=10)
+    islands.add_argument("--out", type=Path, required=True)
 
     for name, help_text in (
         ("mimbo-show", "Inspect a generation’s champion"),
@@ -85,6 +94,10 @@ def _run(args: Namespace) -> int:
 def handle(args: Namespace) -> int:
     if args.command == "mimbo":
         return _run(args)
+    if args.command == "mimbo-islands":
+        print(json.dumps(run_islands(args.seed, args.islands, args.generations,
+                                     args.population, args.interval, args.out), indent=2))
+        return 0
     state = load(args.state)
     if state.get("kind") != "mimbo":
         raise ValueError("Not a Mimbo experiment state")

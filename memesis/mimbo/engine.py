@@ -194,7 +194,8 @@ def _blind_batch(
     return batch, aliases
 
 
-def next_generation(state: dict, models: MimboModels | None = None) -> dict:
+def next_generation(state: dict, models: MimboModels | None = None,
+                    migrant: tuple[int, Candidate] | None = None) -> dict:
     if state.get("kind") != "mimbo":
         raise ValueError("Not a Mimbo experiment")
     if (models is None) != (state["backend"] == "heuristic"):
@@ -223,13 +224,26 @@ def next_generation(state: dict, models: MimboModels | None = None) -> dict:
         genomes = _spawn_variant(slots, rng, policy, decision, population)
     else:
         genomes = _spawn_local(slots, rng)
+    migration = None
+    if migrant is not None:
+        if models is not None or not variant or number == 1:
+            raise ValueError("Migration requires a local variant search and an existing generation")
+        source, candidate = migrant
+        incoming = Genome.parse(candidate["genome"])
+        # Replace only a fresh challenger, never an incumbent or its child.
+        if incoming not in genomes and all(incoming != Genome.parse(c["genome"]) for c in population):
+            index = max(i for i, slot in enumerate(slots) if slot["kind"] == "fresh")
+            genomes[index] = incoming
+            migration = index + 1, {"source_island": source, "source_id": candidate["id"],
+                                    "source_generation": number - 1}
     if len(genomes) != len(slots):
         raise ValueError("Generator returned the wrong number of children")
     for index, (genome, slot) in enumerate(zip(genomes, slots), 1):
-        population.append(record(
-            genome, number, index, slot["kind"],
-            [parent["id"] for parent in slot["parents"]],
-        ))
+        child = record(genome, number, index, slot["kind"],
+                       [parent["id"] for parent in slot["parents"]])
+        if migration is not None and migration[0] == index:
+            child["migration"] = migration[1]
+        population.append(child)
 
     if models is None:
         archive = _champion_archive(history)
