@@ -1,80 +1,198 @@
-"""Genuine genome evolution and selectable local or model-based evaluation."""
+"""Advance the Mimbo population by one generation."""
+
 from random import Random
+from typing import TypedDict
+
+from .fitness import evaluate
 from .genome import DEFAULT, Genome
 from .grammar import fresh, mutate
-from .fitness import evaluate
+from .model_backend import MimboModels
 
-def new_experiment(seed=42,population=8,mode="heuristic",model=None):
-    if mode not in ("heuristic","model") or not 4<=population<=12:
-        raise ValueError("Mimbo population must be 4–12; mode must be heuristic or model")
-    return {"kind":"mimbo","schema_version":1,"seed":seed,"population":population,
-            "backend":mode,"model":model,"generations":[]}
 
-def record(genome,generation,index,origin,parents=()):
-    return {"id":f"mimbo-{generation:05d}-{index:02d}","birth":generation,
-            "genome":genome.to_dict(),"ascii":genome.phenotype(),"origin":origin,"parents":list(parents)}
+class Candidate(TypedDict):
+    id: str
+    birth: int
+    genome: dict[str, str]
+    ascii: str
+    origin: str
+    parents: list[str]
 
-def next_generation(state,models=None):
-    if state.get("kind")!="mimbo":
-        raise ValueError("Not a Mimbo experiment state")
-    if (models is None)!=(state["backend"]=="heuristic"):
-        raise ValueError("Backend does not match experiment")
-    if models is not None and models.identity!=state["model"]:
-        raise ValueError("Model identity changed")
-    n=len(state["generations"])+1
-    rng=Random(state["seed"]+n*100003)
-    size=state["population"]
-    previous=state["generations"][-1] if n>1 else None
-    population=[]
-    slots=[]
+
+class Slot(TypedDict):
+    kind: str
+    parents: list[Candidate]
+
+
+def new_experiment(
+    seed: int = 42,
+    population: int = 8,
+    mode: str = "heuristic",
+    model: str | None = None,
+) -> dict:
+    if not 4 <= population <= 12:
+        raise ValueError("Population must be between 4 and 12")
+    if mode not in ("heuristic", "model"):
+        raise ValueError("Unknown Mimbo backend")
+
+    return {
+        "kind": "mimbo",
+        "schema_version": 1,
+        "seed": seed,
+        "population": population,
+        "backend": mode,
+        "model": model,
+        "generations": [],
+    }
+
+
+def record(
+    genome: Genome,
+    generation: int,
+    index: int,
+    origin: str,
+    parents: tuple[str, ...] | list[str] = (),
+) -> Candidate:
+    return {
+        "id": f"mimbo-{generation:05d}-{index:02d}",
+        "birth": generation,
+        "genome": genome.to_dict(),
+        "ascii": genome.phenotype(),
+        "origin": origin,
+        "parents": list(parents),
+    }
+
+
+def _plan_population(
+    previous: dict | None, generation: int, size: int
+) -> tuple[list[Candidate], list[Slot]]:
     if previous is None:
-        population=[record(DEFAULT,n,0,"founder")]
-        slots=[{"kind":"fresh","parents":[]} for _ in range(size-1)]
+        founder = record(DEFAULT, generation, 0, "founder")
+        return [founder], [{"kind": "fresh", "parents": []} for _ in range(size - 1)]
+
+    by_id = {candidate["id"]: candidate for candidate in previous["candidates"]}
+    winner, runner_up = (by_id[key] for key in previous["ranking"][:2])
+
+    # Keep one incumbent and reserve two slots for gene mixing and exploration.
+    # The remaining slots explore small changes to last round's winner.
+    slots: list[Slot] = [
+        {"kind": "mutation", "parents": [winner]} for _ in range(size - 3)
+    ]
+    slots.append({"kind": "crossover", "parents": [winner, runner_up]})
+    slots.append({"kind": "fresh", "parents": []})
+    return [winner], slots
+
+
+def _spawn_local(slots: list[Slot], rng: Random) -> list[Genome]:
+    children = []
+    for slot in slots:
+        parents = [Genome.parse(parent["genome"]) for parent in slot["parents"]]
+        if not parents:
+            child = fresh(rng)
+        elif len(parents) == 1:
+            child = mutate(parents[0], rng)
+        else:
+            child = parents[0].cross(parents[1], rng)
+        children.append(child)
+    return children
+
+
+def _spawn_model(
+    slots: list[Slot], previous: dict | None, models: MimboModels
+) -> list[Genome]:
+    request = []
+    for slot in slots:
+        parents = slot["parents"]
+        feedback = [] if previous is None else [
+            previous["evaluations"][parent["id"]] for parent in parents
+        ]
+        request.append({
+            "kind": slot["kind"],
+            "parents": [parent["genome"] for parent in parents],
+            "feedback": feedback,
+        })
+    return models.generate(request)
+
+
+def _champion_archive(history: list[dict]) -> list[str]:
+    out = []
+    for generation in history:
+        winner_id = generation["ranking"][0]
+        winner = next(c for c in generation["candidates"] if c["id"] == winner_id)
+        out.append(Genome.parse(winner["genome"]).text())
+    return out
+
+
+def _blind_batch(
+    population: list[Candidate], rng: Random
+) -> tuple[list[dict], dict[str, str]]:
+    shuffled = list(population)
+    rng.shuffle(shuffled)
+
+    # These IDs belong to the judge's batch, not the family tree. In particular,
+    # they don't tell the judge which candidate was the incumbent.
+    aliases = {}
+    batch = []
+    for index, candidate in enumerate(shuffled, 1):
+        alias = f"c{index}"
+        aliases[alias] = candidate["id"]
+        batch.append({
+            "id": alias,
+            "ascii": candidate["ascii"],
+            "setup": candidate["genome"]["setup"],
+            "punchline": candidate["genome"]["punchline"],
+        })
+    return batch, aliases
+
+
+def next_generation(state: dict, models: MimboModels | None = None) -> dict:
+    if state.get("kind") != "mimbo":
+        raise ValueError("Not a Mimbo experiment")
+    if (models is None) != (state["backend"] == "heuristic"):
+        raise ValueError("Backend does not match experiment")
+    if models is not None and models.identity != state["model"]:
+        raise ValueError("Model identity changed")
+
+    history = state["generations"]
+    number = len(history) + 1
+    # Derive a fresh seed from the round number so resuming does not require
+    # saving Python's RNG state.
+    rng = Random(state["seed"] + number * 100003)
+    previous = history[-1] if history else None
+    population, slots = _plan_population(previous, number, state["population"])
+
+    genomes = (
+        _spawn_local(slots, rng)
+        if models is None
+        else _spawn_model(slots, previous, models)
+    )
+    if len(genomes) != len(slots):
+        raise ValueError("Generator returned the wrong number of children")
+    for index, (genome, slot) in enumerate(zip(genomes, slots), 1):
+        population.append(record(
+            genome, number, index, slot["kind"],
+            [parent["id"] for parent in slot["parents"]],
+        ))
+
+    if models is None:
+        archive = _champion_archive(history)
+        evaluations = {
+            candidate["id"]: evaluate(Genome.parse(candidate["genome"]), archive)
+            for candidate in population
+        }
     else:
-        lookup={item["id"]:item for item in previous["candidates"]}
-        winner=lookup[previous["ranking"][0]]
-        second=lookup[previous["ranking"][1]]
-        population=[winner]
-        for i in range(size-1):
-            if i==size-2:
-                slots.append({"kind":"fresh","parents":[]})
-            elif i==size-3:
-                slots.append({"kind":"crossover","parents":[winner,second]})
-            else:
-                slots.append({"kind":"mutation","parents":[winner]})
-    if models:
-        request=[{"kind":s["kind"],"parents":[p["genome"] for p in s["parents"]],
-                  "feedback":[previous["evaluations"][p["id"]] for p in s["parents"]] if previous else []}
-                 for s in slots]
-        genomes=models.generate(request)
-    else:
-        genomes=[]
-        for slot in slots:
-            parents=[Genome.parse(p["genome"]) for p in slot["parents"]]
-            g=(fresh(rng) if not parents else mutate(parents[0],rng) if len(parents)==1
-               else parents[0].cross(parents[1],rng))
-            genomes.append(g)
-    for i,(g,slot) in enumerate(zip(genomes,slots),1):
-        population.append(record(g,n,i,slot["kind"],[p["id"] for p in slot["parents"]]))
-    if len(population)!=size:
-        raise ValueError("Invalid population size")
-    archive=[]
-    for gen in state["generations"]:
-        winner=next(x for x in gen["candidates"] if x["id"]==gen["ranking"][0])
-        archive.append(Genome.parse(winner["genome"]).text())
-    if models:
-        shuffled=list(population)
-        rng.shuffle(shuffled)
-        lookup={f"c{i+1}":x["id"] for i,x in enumerate(shuffled)}
-        blinded=[{"id":f"c{i+1}","ascii":x["ascii"],"setup":x["genome"]["setup"],
-                  "punchline":x["genome"]["punchline"]} for i,x in enumerate(shuffled)]
-        scored=models.judge(blinded)
-        if set(scored)!=set(lookup):
+        batch, aliases = _blind_batch(population, rng)
+        scores = models.judge(batch)
+        if set(scores) != set(aliases):
             raise ValueError("Incomplete blind judge batch")
-        evaluations={lookup[k]:v for k,v in scored.items()}
-    else:
-        evaluations={c["id"]:evaluate(Genome.parse(c["genome"]),archive) for c in population}
-    ranking=sorted(evaluations,key=lambda k:(-evaluations[k]["score"],k))
-    generation={"number":n,"candidates":population,"evaluations":evaluations,"ranking":ranking,
-                "champion":ranking[0],"previous":previous["champion"] if previous else None}
-    return {**state,"generations":[*state["generations"],generation]}
+        evaluations = {aliases[key]: value for key, value in scores.items()}
+
+    ranking = sorted(evaluations, key=lambda key: (-evaluations[key]["score"], key))
+    generation = {
+        "number": number,
+        "candidates": population,
+        "evaluations": evaluations,
+        "ranking": ranking,
+        "champion": ranking[0],
+        "previous": previous["champion"] if previous else None,
+    }
+    return {**state, "generations": [*history, generation]}
