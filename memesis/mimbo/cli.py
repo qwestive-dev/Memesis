@@ -19,6 +19,7 @@ from .config import apply_config
 from .policy import Policy, STRATEGIES, GENE_POOLS
 from .report import compact_dashboard, history_csv, population_report, report, svg
 from .statistics import summarize
+from .diversity import diversity_profile
 
 
 def add_commands(sub) -> None:
@@ -63,6 +64,7 @@ def add_commands(sub) -> None:
         ("mimbo-render", "Export a champion as SVG"),
         ("mimbo-history", "Export the champion timeline as CSV"),
         ("mimbo-stats", "Summarize the recorded experiment"),
+        ("mimbo-diversity", "Measure gene diversity and trait frequencies"),
         ("mimbo-population", "Inspect every competitor in a generation"),
         ("mimbo-duel", "Run model-judged round robin and Elo ratings"),
         ("mimbo-lineage", "Export an individual family tree"),
@@ -162,6 +164,8 @@ def handle(args: Namespace) -> int:
             raise ValueError("Export path must differ from checkpoint")
         mermaid(state, args.out, args.candidate)
         print(f"Exported {args.out}")
+    elif args.command == "mimbo-diversity":
+        print(json.dumps(diversity_profile(state), indent=2))
     elif args.command == "mimbo-stats":
         print(json.dumps(summarize(state), indent=2))
     elif args.command == "mimbo-audit":
