@@ -1,4 +1,5 @@
 from argparse import Namespace
+import json
 from pathlib import Path
 
 from ..split import configured_backend
@@ -7,6 +8,7 @@ from .audit import audit
 from .engine import new_experiment, next_generation
 from .model_backend import MimboModels
 from .report import history_csv, report, svg
+from .statistics import summarize
 
 
 def add_commands(sub) -> None:
@@ -23,6 +25,7 @@ def add_commands(sub) -> None:
         ("mimbo-audit", "Check the family tree and stored scores"),
         ("mimbo-render", "Export a champion as SVG"),
         ("mimbo-history", "Export the champion timeline as CSV"),
+        ("mimbo-stats", "Summarize the recorded experiment"),
     ):
         command = sub.add_parser(name, help=help_text)
         command.add_argument("--state", type=Path, required=True)
@@ -64,6 +67,8 @@ def handle(args: Namespace) -> int:
 
     if args.command == "mimbo-show":
         print(report(state, args.generation))
+    elif args.command == "mimbo-stats":
+        print(json.dumps(summarize(state), indent=2))
     elif args.command == "mimbo-audit":
         errors = audit(state)
         print("\n".join(errors) if errors else "Mimbo audit passed.")
