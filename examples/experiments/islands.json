@@ -1,0 +1,58 @@
+{
+  "kind": "mimbo-islands",
+  "interval": 10,
+  "rows": [
+    {
+      "island": 0,
+      "seed": 97,
+      "migrations": 9,
+      "migration_wins_at_birth": 2,
+      "backend": "heuristic",
+      "model": null,
+      "generations": 100,
+      "candidates_created": 701,
+      "distinct_phenotypes": 379,
+      "distinct_captions": 280,
+      "unique_champions": 100,
+      "champion_changes": 99,
+      "current_streak": 1,
+      "mean_champion_fitness": 80.7822,
+      "latest_champion_fitness": 81.2988
+    },
+    {
+      "island": 1,
+      "seed": 98,
+      "migrations": 9,
+      "migration_wins_at_birth": 2,
+      "backend": "heuristic",
+      "model": null,
+      "generations": 100,
+      "candidates_created": 701,
+      "distinct_phenotypes": 405,
+      "distinct_captions": 276,
+      "unique_champions": 100,
+      "champion_changes": 99,
+      "current_streak": 1,
+      "mean_champion_fitness": 81.1301,
+      "latest_champion_fitness": 77.7352
+    },
+    {
+      "island": 2,
+      "seed": 99,
+      "migrations": 9,
+      "migration_wins_at_birth": 1,
+      "backend": "heuristic",
+      "model": null,
+      "generations": 100,
+      "candidates_created": 701,
+      "distinct_phenotypes": 385,
+      "distinct_captions": 291,
+      "unique_champions": 100,
+      "champion_changes": 99,
+      "current_streak": 1,
+      "mean_champion_fitness": 81.1063,
+      "latest_champion_fitness": 78.7836
+    }
+  ],
+  "score_source": "calculated local fitness"
+}
