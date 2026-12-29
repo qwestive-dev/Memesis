@@ -8,6 +8,7 @@ from itertools import combinations
 
 from memesis.mimbo.benchmark import run_benchmark
 from memesis.mimbo.islands import run_islands
+from memesis.mimbo.migration_study import compare_migration
 from memesis.mimbo.matches import verify_round_robin
 from memesis.state import load
 
@@ -27,6 +28,9 @@ def verify():
         islands = run_islands(97,3,100,8,10,target/"islands")
         if islands != read("islands.json"):
             raise ValueError("Island summary changed")
+        study = compare_migration([97,197,297,397],3,60,8,10,target/"migration")
+        if study != read("migration.json"):
+            raise ValueError("Matched migration summary changed")
         rng = Random(909)
         chosen = []
         for i in range(3):
@@ -53,7 +57,7 @@ def verify():
         if result["provenance"]["batch_sha256"] != digest:
             raise ValueError("Pairwise batch digest mismatch")
         verify_round_robin(batch, result)
-    print("Policy summaries, island migrants and pairwise ratings reproduced.")
+    print("Policy summaries, island migrants, matched migration study and pairwise ratings reproduced.")
 
 
 if __name__ == "__main__":
