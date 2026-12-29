@@ -9,6 +9,7 @@ from urllib.error import HTTPError, URLError
 from .backend import validate_candidates
 from .prompts import GENERATOR, JUDGE, payload
 from .types import Evaluation
+from .mimbo_schema import structured_output
 
 class NoRedirect(HTTPRedirectHandler):
     """Do not forward authorization tokens to redirect destinations."""
@@ -87,6 +88,10 @@ class ModelBackend:
             if self.model in ("openai/gpt-oss-20b", "openai/gpt-oss-120b"):
                 body["reasoning_effort"] = "low"
                 body["include_reasoning"] = False
+                structured = structured_output(data)
+                if structured is not None:
+                    body["response_format"], instructions = structured
+                    body["messages"][0]["content"] += "\n" + instructions
         return body
 
     def _call(self, system: str, data: dict, temperature: float) -> dict:

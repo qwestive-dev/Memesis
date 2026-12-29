@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Constrain Groq GPT-OSS creator and judge responses to exact slot and candidate ID schemas; preserve strict validation for other providers.
 - Add privacy-safe API failure categories and use Groq's current completion-token parameter.
 - Add bounded, manually dispatched external model trials with an auditable response ledger and publication of verified complete runs.
 - Add a seeded browser evolution lab with automatic selection, live population inspection and JSON/PNG exports.

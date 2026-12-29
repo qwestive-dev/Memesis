@@ -5,6 +5,7 @@ from .panel import aggregate
 from ..model import ModelBackend
 from ..split import SplitBackend
 from ..types import Evaluation
+from ..mimbo_schema import slot_keys
 
 CREATE = """Create memes about Mimbo, the same little ASCII robot each generation.
 Return JSON only, in the form {"genomes":[{"eyes":"...","mouth":"...","pose":"...",
@@ -53,8 +54,14 @@ class MimboModels:
         prompt = CREATE
         if self.gene_pool == "expanded":
             prompt += "\nInclude a persona from the allowed list; inherit it from a parent unless mutating it."
+        prompt += f"\nReturn exactly {len(slots)} genomes, in slot order. Do not include the incumbent unless it is a requested slot."
         result = self.creator._call(prompt, {"allowed_traits": traits, "slots": slots}, .9)
         raw = result.get("genomes")
+        if isinstance(raw, dict):
+            keys = slot_keys(len(slots))
+            if set(raw) != set(keys):
+                raise ValueError("Model returned missing or unknown genome slots")
+            raw = [raw[key] for key in keys]
         if not isinstance(raw, list) or len(raw) != len(slots):
             raise ValueError("Model must return one genome per slot")
         genomes = [Genome.parse(genome) for genome in raw]
@@ -86,6 +93,10 @@ class MimboModels:
     def _judge_one(self, judge, blinded: list[dict]) -> dict[str, dict]:
         result = judge._call(JUDGE, {"candidates": blinded}, .2)
         entries = result.get("evaluations")
+        if isinstance(entries, dict):
+            if any(not isinstance(value, dict) or "id" in value for value in entries.values()):
+                raise ValueError("Invalid keyed model evaluations")
+            entries = [{"id": key, **value} for key, value in entries.items()]
         if not isinstance(entries, list):
             raise ValueError("Missing model evaluations")
 
