@@ -1,0 +1,206 @@
+{
+  "provenance": {
+    "kind": "direct_llm_assessment",
+    "judge": "ChatGPT (development conversation)",
+    "date": "2026-12-28",
+    "generation_metadata_in_batch": false,
+    "external_api_run": false,
+    "human_votes": 0,
+    "batch_sha256": "95d2382fbcc0c8230bc321d5016e967309916f72335784a9a20d36644a080901"
+  },
+  "rubric": "Score each meme on humor, originality, relatability, shareability and clarity, 0\u201310 each. Evaluate setup, punchline and ASCII together. Do not infer generation.",
+  "assessments": [
+    {
+      "id": "R01",
+      "scores": {
+        "humor": 3.5,
+        "originality": 4.5,
+        "relatability": 5,
+        "shareability": 3.5,
+        "clarity": 4
+      },
+      "reason": "The loading bar is a familiar frustration, but a reply has no clear relation to the task.",
+      "total": 4.0
+    },
+    {
+      "id": "R02",
+      "scores": {
+        "humor": 3,
+        "originality": 4,
+        "relatability": 5,
+        "shareability": 4,
+        "clarity": 3
+      },
+      "reason": "The fridge and browser tabs are separate jokes rather than a coherent setup and payoff.",
+      "total": 3.7
+    },
+    {
+      "id": "R03",
+      "scores": {
+        "humor": 5,
+        "originality": 6.5,
+        "relatability": 5,
+        "shareability": 5,
+        "clarity": 5
+      },
+      "reason": "Filing disappointment like a document is an amusing visual, though the privacy-policy connection is loose.",
+      "total": 5.375
+    },
+    {
+      "id": "R04",
+      "scores": {
+        "humor": 6.5,
+        "originality": 7,
+        "relatability": 7.5,
+        "shareability": 6.5,
+        "clarity": 7
+      },
+      "reason": "The calendar going into hiding nicely exaggerates the familiar five-minute-task lie.",
+      "total": 6.8
+    },
+    {
+      "id": "R05",
+      "scores": {
+        "humor": 6.5,
+        "originality": 7,
+        "relatability": 7,
+        "shareability": 6.5,
+        "clarity": 7.5
+      },
+      "reason": "A productivity app demanding care inverts the helper relationship; the raised arms support it.",
+      "total": 6.75
+    },
+    {
+      "id": "R06",
+      "scores": {
+        "humor": 8,
+        "originality": 7.5,
+        "relatability": 8.5,
+        "shareability": 8,
+        "clarity": 9
+      },
+      "reason": "Installing another Monday is economical, robot-specific and instantly understandable.",
+      "total": 8.0
+    },
+    {
+      "id": "R07",
+      "scores": {
+        "humor": 5.5,
+        "originality": 6.5,
+        "relatability": 6,
+        "shareability": 5.5,
+        "clarity": 5.5
+      },
+      "reason": "The unpaid notification is an original image, but the Monday setup barely earns the punchline.",
+      "total": 5.825
+    },
+    {
+      "id": "R08",
+      "scores": {
+        "humor": 3.5,
+        "originality": 5.5,
+        "relatability": 5,
+        "shareability": 4,
+        "clarity": 3.5
+      },
+      "reason": "A printer resigning is funny in isolation but unrelated to optimizing happiness.",
+      "total": 4.3
+    },
+    {
+      "id": "R09",
+      "scores": {
+        "humor": 5,
+        "originality": 5.5,
+        "relatability": 6,
+        "shareability": 5,
+        "clarity": 5
+      },
+      "reason": "The mock status report is recognizable but the group-chat setup does little work.",
+      "total": 5.275
+    },
+    {
+      "id": "R10",
+      "scores": {
+        "humor": 4.5,
+        "originality": 5.5,
+        "relatability": 7,
+        "shareability": 5,
+        "clarity": 5.5
+      },
+      "reason": "Going outside unavailable captures internet life, but the group-chat context is vague.",
+      "total": 5.25
+    },
+    {
+      "id": "R11",
+      "scores": {
+        "humor": 4.5,
+        "originality": 5,
+        "relatability": 6,
+        "shareability": 4.5,
+        "clarity": 5
+      },
+      "reason": "A printer resigning from a small task is a mildly amusing escalation without a specific link.",
+      "total": 4.875
+    },
+    {
+      "id": "R12",
+      "scores": {
+        "humor": 3.5,
+        "originality": 5.5,
+        "relatability": 7,
+        "shareability": 4,
+        "clarity": 3.5
+      },
+      "reason": "Urgent relaxation has genuine irony, but it feels attached to the wrong setup.",
+      "total": 4.6
+    },
+    {
+      "id": "R13",
+      "scores": {
+        "humor": 6,
+        "originality": 6,
+        "relatability": 6.5,
+        "shareability": 6,
+        "clarity": 6.5
+      },
+      "reason": "A broken software update is familiar; digital minimalism gives it a reasonable ironic angle.",
+      "total": 6.1
+    },
+    {
+      "id": "R14",
+      "scores": {
+        "humor": 4.5,
+        "originality": 6.5,
+        "relatability": 5,
+        "shareability": 4.5,
+        "clarity": 4
+      },
+      "reason": "A toaster meeting is pleasantly odd, but neither setup nor wording establishes the intended comparison.",
+      "total": 5.05
+    },
+    {
+      "id": "R15",
+      "scores": {
+        "humor": 5.5,
+        "originality": 6,
+        "relatability": 7,
+        "shareability": 5.5,
+        "clarity": 6
+      },
+      "reason": "A Monday error asking for emotional support makes sense as workplace anthropomorphism.",
+      "total": 5.875
+    },
+    {
+      "id": "R16",
+      "scores": {
+        "humor": 3.5,
+        "originality": 5.5,
+        "relatability": 5,
+        "shareability": 3.5,
+        "clarity": 3.5
+      },
+      "reason": "The privacy policy does not set up the error message, so its otherwise amusing reversal lands weakly.",
+      "total": 4.225
+    }
+  ]
+}

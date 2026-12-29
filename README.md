@@ -4,7 +4,7 @@
 
 <div align="center">
 
-[Run it](#run-it) · [Evolution archive](examples/mimbo/README.md) · [AI pilot](examples/mimbo/pilot/README.md) · [How it works](docs/MIMBO.md)
+[Run it](#run-it) · [Evolution archive](examples/mimbo/README.md) · [AI judgments](examples/mimbo/review/README.md) · [How it works](docs/MIMBO.md)
 
 </div>
 
@@ -69,7 +69,27 @@ python -m memesis mimbo --backend model --generations 10 \
 
 The endpoint must support chat completions and return structured JSON. A different judge model or endpoint can be configured separately; see [model configuration](docs/JUDGES.md).
 
-## The AI pilot
+## Does it actually get funnier?
+
+We asked ChatGPT to score a shuffled sample of 16 champions from the local
+run, without showing their generations or previous fitness scores.
+
+| Early (gen 1–10) | Late (gen 91–100) |
+| ---: | ---: |
+| 4.85/10 | 5.90/10 |
+
+The favorite was from generation 91:
+
+> Mimbo booted up on Monday.
+>
+> It accidentally installed another Monday.
+
+These are direct model judgments, not generated test scores. The sample is small
+and subjective; it is not an independent trial or proof of improvement.
+
+[See the comparison and every judgment](examples/mimbo/review/README.md)
+
+## An AI-driven pilot
 
 Four rounds of direct language-model judging were conducted in the development conversation. The same model wrote and assessed the candidates, with no human selection. There were 13 unique candidates and 16 judgments.
 
@@ -81,7 +101,7 @@ Four rounds of direct language-model judging were conducted in the development c
 
 [Read the pilot](examples/mimbo/pilot/README.md) · [Raw assessments](examples/mimbo/pilot/assessments.json)
 
-The pilot is a direct LLM assessment, not an independent blinded trial or a live API execution. Model-mode wiring is implemented and tested, but an external endpoint still needs live validation. Legacy fixture runs use synthetic test scores; [the score provenance notes](docs/SCORES.md) explain all three types of evidence.
+The pilot is a direct LLM assessment, not an independent blinded trial or a live API execution. Model-mode wiring is implemented and tested, but an external endpoint still needs live validation. The [score provenance notes](docs/SCORES.md) distinguish the research results from older software test fixtures.
 
 ## Under the hood
 
