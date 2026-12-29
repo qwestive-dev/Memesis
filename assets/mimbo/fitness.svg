@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440">
+<rect width="1200" height="440" rx="12" fill="#101310"/>
+<text x="38" y="42" font-family="DejaVu Sans Mono, monospace" font-size="21" fill="#eaf0e6" font-weight="bold" xml:space="preserve">mimbo / recorded champion fitness</text>
+<text x="38" y="69" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#9ba99a" xml:space="preserve">seed 99 / calculated local fitness, not humor ratings</text>
+<path d="M84 374.0H1139" stroke="#343d32"/>
+<text x="70" y="378.0" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">0</text>
+<path d="M84 306.5H1139" stroke="#343d32"/>
+<text x="70" y="310.5" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">25</text>
+<path d="M84 239.0H1139" stroke="#343d32"/>
+<text x="70" y="243.0" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">50</text>
+<path d="M84 171.5H1139" stroke="#343d32"/>
+<text x="70" y="175.5" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">75</text>
+<path d="M84 104.0H1139" stroke="#343d32"/>
+<text x="70" y="108.0" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">100</text>
+<polyline points="84.00,112.07 94.66,124.07 105.31,132.78 115.97,132.15 126.63,133.54 137.28,143.67 147.94,124.94 158.60,123.08 169.25,138.09 179.91,140.81 190.57,163.82 201.22,125.81 211.88,160.00 222.54,144.77 233.19,128.35 243.85,146.94 254.51,137.62 265.16,142.12 275.82,147.71 286.47,133.11 297.13,156.45 307.79,162.24 318.44,161.26 329.10,159.64 339.76,158.88 350.41,155.94 361.07,159.95 371.73,156.33 382.38,150.31 393.04,153.73 403.70,150.33 414.35,153.56 425.01,155.56 435.67,163.18 446.32,158.23 456.98,160.38 467.64,166.24 478.29,152.58 488.95,154.49 499.61,154.69 510.26,164.91 520.92,161.20 531.58,157.38 542.23,162.34 552.89,161.93 563.55,158.99 574.20,165.33 584.86,162.61 595.52,161.39 606.17,158.20 616.83,160.74 627.48,202.67 638.14,163.09 648.80,158.85 659.45,159.02 670.11,159.19 680.77,154.33 691.42,154.49 702.08,154.73 712.74,164.34 723.39,161.12 734.05,161.28 744.71,161.20 755.36,161.31 766.02,154.87 776.68,157.44 787.33,160.11 797.99,154.49 808.65,161.82 819.30,151.56 829.96,155.69 840.62,157.98 851.27,160.27 861.93,158.66 872.59,163.61 883.24,163.52 893.90,163.38 904.56,166.26 915.21,165.24 925.87,165.91 936.53,157.55 947.18,160.06 957.84,162.30 968.49,159.59 979.15,162.19 989.81,163.49 1000.46,163.74 1011.12,166.16 1021.78,164.85 1032.43,162.05 1043.09,169.58 1053.75,161.61 1064.40,166.45 1075.06,164.25 1085.72,162.13 1096.37,164.71 1107.03,163.44 1117.69,166.52 1128.34,163.72 1139.00,162.98" fill="none" stroke="#caff70" stroke-width="2.5"/>
+<text x="84.0" y="400" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">1</text>
+<text x="339.75757575757575" y="400" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">25</text>
+<text x="606.1717171717172" y="400" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">50</text>
+<text x="872.5858585858585" y="400" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">75</text>
+<text x="1139.0" y="400" font-family="DejaVu Sans Mono, monospace" font-size="12" fill="#9ba99a" text-anchor="middle" xml:space="preserve">100</text>
+<text x="612" y="425" font-family="DejaVu Sans Mono, monospace" font-size="13" fill="#9ba99a" text-anchor="middle" xml:space="preserve">generation</text>
+</svg>
