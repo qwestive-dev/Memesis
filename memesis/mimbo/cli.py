@@ -11,6 +11,7 @@ from .engine import new_experiment, next_generation
 from .model_backend import MimboModels
 from .matches import sample_champions, run_matches
 from .islands import run_islands
+from .benchmark import run_benchmark
 from .policy import Policy, STRATEGIES, GENE_POOLS
 from .report import history_csv, population_report, report, svg
 from .statistics import summarize
@@ -27,6 +28,12 @@ def add_commands(sub) -> None:
     run.add_argument("--progress", action="store_true", help="Print a checkpoint line per generation")
     run.add_argument("--generations", type=int, default=20)
     run.add_argument("--max-model-calls", type=int, default=40)
+
+    bench = sub.add_parser("mimbo-benchmark", help="Compare search strategies against a common reference")
+    bench.add_argument("--seeds", type=int, nargs="+", default=[11, 22, 33])
+    bench.add_argument("--generations", type=int, default=100)
+    bench.add_argument("--population", type=int, default=8)
+    bench.add_argument("--out", type=Path, required=True)
 
     islands = sub.add_parser("mimbo-islands", help="Run multiple evolving populations with migration")
     islands.add_argument("--seed", type=int, default=42)
@@ -94,6 +101,9 @@ def _run(args: Namespace) -> int:
 def handle(args: Namespace) -> int:
     if args.command == "mimbo":
         return _run(args)
+    if args.command == "mimbo-benchmark":
+        print(json.dumps(run_benchmark(args.seeds, args.generations, args.population, args.out), indent=2))
+        return 0
     if args.command == "mimbo-islands":
         print(json.dumps(run_islands(args.seed, args.islands, args.generations,
                                      args.population, args.interval, args.out), indent=2))
