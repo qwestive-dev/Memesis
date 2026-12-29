@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add a static experiment viewer with a generation replay, DNA inspection, and Multiverse champions.
 - Add Mimbo DNA: stable genome and birth fingerprints, parent gene comparisons and SVG identity cards.
 - Publish the recorded Multiverse showcase and a machine-readable champion identity ledger.
 - Compare migrating and isolated rings with matched seeds, and publish the 1,440-generation study.
