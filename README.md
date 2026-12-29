@@ -50,6 +50,16 @@ The checkpoint contains every candidate, score, parent and selection decision.
 Re-run the same configuration to resume. The original classic strategy remains
 available for reproducing older experiments.
 
+Verify a standalone local run from scratch:
+
+```sh
+python -m memesis mimbo-replay --state runs/adaptive.json
+```
+
+This checks every candidate, evaluation and selection against a fresh run
+using the recorded seed and settings. It does not contact a model provider.
+Migrated populations and model-backed checkpoints are not supported.
+
 ## Mimbo Multiverse
 
 Three worlds evolve in parallel, passing champions between lineages. [See their recorded champions](examples/multiverse/README.md) or start your own:
@@ -133,6 +143,7 @@ local search.
 | `mimbo-migration-study` | Compare migrating and isolated rings under matched conditions |
 | `mimbo-duel` | Run model-judged head-to-head comparisons |
 | `mimbo-audit` | Check recorded fitness arithmetic and ancestry |
+| `mimbo-replay` | Regenerate a standalone local run and compare every generation |
 
 [Architecture](docs/ARCHITECTURE.md) · [Protocol](docs/PROTOCOL.md) ·
 [Score provenance](docs/SCORES.md) · [Limitations](docs/LIMITATIONS.md) ·

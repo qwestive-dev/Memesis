@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add deterministic checkpoint replay to verify every local generation from its original seed and search settings.
 - Refine the website with a searchable champion archive, DNA inspector, PNG export, copyable address and a static Vercel-ready bundle.
 - Add a static experiment viewer with a generation replay, DNA inspection, and Multiverse champions.
 - Add Mimbo DNA: stable genome and birth fingerprints, parent gene comparisons and SVG identity cards.

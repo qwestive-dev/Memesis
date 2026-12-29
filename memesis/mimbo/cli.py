@@ -8,6 +8,7 @@ from ..split import configured_backend, SplitBackend
 from ..model import ModelBackend
 from ..state import load, save
 from .audit import audit
+from .replay import verify_replay
 from .engine import new_experiment, next_generation
 from .model_backend import MimboModels
 from .matches import sample_champions, run_matches
@@ -82,6 +83,7 @@ def add_commands(sub) -> None:
     for name, help_text in (
         ("mimbo-show", "Inspect a generation’s champion"),
         ("mimbo-audit", "Check the family tree and stored scores"),
+        ("mimbo-replay", "Reproduce a local checkpoint from its seed"),
         ("mimbo-render", "Export a champion as SVG"),
         ("mimbo-gallery", "Export a chronological champion contact sheet"),
         ("mimbo-history", "Export the champion timeline as CSV"),
@@ -220,6 +222,9 @@ def handle(args: Namespace) -> int:
         print(json.dumps(diversity_profile(state), indent=2))
     elif args.command == "mimbo-stats":
         print(json.dumps(summarize(state), indent=2))
+    elif args.command == "mimbo-replay":
+        count = verify_replay(state)
+        print(f"Replay verified: {count} generations match exactly.")
     elif args.command == "mimbo-audit":
         errors = audit(state)
         print("\n".join(errors) if errors else "Mimbo audit passed.")
