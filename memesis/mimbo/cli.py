@@ -22,6 +22,8 @@ from .report import compact_dashboard, history_csv, population_report, report, s
 from .statistics import summarize
 from .diversity import diversity_profile
 from .gallery import gallery_svg
+from .dna import dna_index, dna_profile
+from .dna_card import dna_svg
 
 
 def add_commands(sub) -> None:
@@ -64,6 +66,18 @@ def add_commands(sub) -> None:
     migration.add_argument("--generations", type=int, default=60)
     migration.add_argument("--interval", type=int, default=10)
     migration.add_argument("--out", type=Path, required=True)
+
+    dna = sub.add_parser("mimbo-dna", help="Inspect a candidate genome and birth fingerprint")
+    dna.add_argument("--state", type=Path, required=True)
+    pick = dna.add_mutually_exclusive_group()
+    pick.add_argument("--candidate", help="Candidate ID (default: latest champion)")
+    pick.add_argument("--generation", type=int, help="Champion at this generation")
+    dna.add_argument("--out", type=Path, help="Export the full profile as JSON")
+    dna.add_argument("--card", type=Path, help="Export a genome card as SVG")
+
+    registry = sub.add_parser("mimbo-dna-index", help="Export every recorded birth and champion fingerprint")
+    registry.add_argument("--state", type=Path, required=True)
+    registry.add_argument("--out", type=Path, required=True)
 
     for name, help_text in (
         ("mimbo-show", "Inspect a generation’s champion"),
@@ -157,7 +171,29 @@ def handle(args: Namespace) -> int:
     if state.get("kind") != "mimbo":
         raise ValueError("Not a Mimbo experiment state")
 
-    if args.command == "mimbo-show":
+    if args.command == "mimbo-dna-index":
+        if args.out.resolve() == args.state.resolve():
+            raise ValueError("Export path must differ from checkpoint")
+        index = dna_index(state)
+        save(args.out, index)
+        print(f"{index['births']} births / {index['distinct_genomes']} distinct genomes")
+    elif args.command == "mimbo-dna":
+        paths = [p.resolve() for p in (args.state, args.out, args.card) if p is not None]
+        if len(paths) != len(set(paths)):
+            raise ValueError("Choose distinct checkpoint and export paths")
+        index = dna_index(state)
+        key = args.candidate
+        if args.generation is not None:
+            if not 1 <= args.generation <= len(index["champions"]):
+                raise ValueError("Generation is not in the checkpoint")
+            key = index["champions"][args.generation - 1]["id"]
+        profile = dna_profile(index, key)
+        if args.out:
+            save(args.out, profile)
+        if args.card:
+            dna_svg(profile, args.card)
+        print(json.dumps(profile, indent=2, ensure_ascii=False))
+    elif args.command == "mimbo-show":
         print(report(state, args.generation))
     elif args.command == "mimbo-dashboard":
         print(compact_dashboard(state, args.generation, color=sys.stdout.isatty()))
