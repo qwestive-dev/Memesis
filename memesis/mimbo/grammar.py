@@ -82,3 +82,12 @@ def expanded_mutate(parent: Genome, rng: random.Random, strength: int) -> Genome
     for gene in rng.sample(list(vocabulary), min(strength, len(vocabulary))):
         data[gene] = rng.choice([value for value in vocabulary[gene] if value != data[gene]])
     return Genome.parse(data)
+
+
+def controlled_mutate(parent: Genome, rng: random.Random, strength: int) -> Genome:
+    data = parent.to_dict()
+    vocabulary = {"eyes": EYES, "mouth": MOUTHS, "pose": POSES,
+                  "setup": SETUPS, "punchline": PUNCHLINES}
+    for gene in rng.sample(list(vocabulary), min(strength, len(vocabulary))):
+        data[gene] = rng.choice([value for value in vocabulary[gene] if value != data[gene]])
+    return Genome.parse(data)

@@ -7,6 +7,7 @@ from ..state import load, save
 from .audit import audit
 from .engine import new_experiment, next_generation
 from .model_backend import MimboModels
+from .policy import Policy, STRATEGIES, GENE_POOLS
 from .report import history_csv, population_report, report, svg
 from .statistics import summarize
 
@@ -17,6 +18,9 @@ def add_commands(sub) -> None:
     run.add_argument("--backend", choices=("heuristic", "model"), default="heuristic")
     run.add_argument("--seed", type=int, default=42)
     run.add_argument("--population", type=int, default=8)
+    run.add_argument("--strategy", choices=STRATEGIES, default="classic")
+    run.add_argument("--gene-pool", choices=GENE_POOLS, default="classic")
+    run.add_argument("--progress", action="store_true", help="Print a checkpoint line per generation")
     run.add_argument("--generations", type=int, default=20)
     run.add_argument("--max-model-calls", type=int, default=40)
 
@@ -43,11 +47,12 @@ def _run(args: Namespace) -> int:
         raise ValueError("Model request budget exceeded")
     models = MimboModels(configured_backend()) if args.backend == "model" else None
     expected = new_experiment(
-        args.seed, args.population, args.backend, models.identity if models else None
+        args.seed, args.population, args.backend, models.identity if models else None,
+        Policy(args.strategy, args.gene_pool)
     )
     state = load(args.state) if args.state.exists() else expected
-    for key in ("kind", "seed", "population", "backend", "model"):
-        if state.get(key) != expected[key]:
+    for key in ("kind", "seed", "population", "backend", "model", "policy"):
+        if state.get(key) != expected.get(key):
             raise ValueError(f"State {key} is incompatible")
 
     # Checkpoint after every successful round. A failed model call should not
@@ -55,6 +60,10 @@ def _run(args: Namespace) -> int:
     for _ in range(args.generations):
         state = next_generation(state, models)
         save(args.state, state)
+        if args.progress:
+            generation = state["generations"][-1]
+            score = generation["evaluations"][generation["champion"]]["score"]
+            print(f"GEN {generation['number']:05d} | {generation['champion']} | {score:.2f}/100", flush=True)
     print(report(state))
     return 0
 

@@ -5,7 +5,8 @@ from typing import TypedDict
 
 from .fitness import evaluate
 from .genome import DEFAULT, Genome
-from .grammar import fresh, mutate
+from .grammar import fresh, mutate, expanded_fresh, expanded_mutate, controlled_mutate
+from .policy import Policy, settings, parents_for_policy
 from .model_backend import MimboModels
 
 
@@ -28,13 +29,14 @@ def new_experiment(
     population: int = 8,
     mode: str = "heuristic",
     model: str | None = None,
+    policy: Policy | None = None,
 ) -> dict:
     if not 4 <= population <= 12:
         raise ValueError("Population must be between 4 and 12")
     if mode not in ("heuristic", "model"):
         raise ValueError("Unknown Mimbo backend")
 
-    return {
+    state = {
         "kind": "mimbo",
         "schema_version": 1,
         "seed": seed,
@@ -43,6 +45,9 @@ def new_experiment(
         "model": model,
         "generations": [],
     }
+    if policy is not None and policy != Policy():
+        state["policy"] = policy.to_dict()
+    return state
 
 
 def record(
@@ -92,6 +97,50 @@ def _spawn_local(slots: list[Slot], rng: Random) -> list[Genome]:
             child = mutate(parents[0], rng)
         else:
             child = parents[0].cross(parents[1], rng)
+        children.append(child)
+    return children
+
+
+def _plan_variant(history: list[dict], number: int, size: int, policy: Policy,
+                  rng: Random, decision: dict) -> tuple[list[Candidate], list[Slot]]:
+    if not history:
+        return _plan_population(None, number, size)
+    previous = history[-1]
+    incumbent = next(c for c in previous["candidates"] if c["id"] == previous["champion"])
+    parents = parents_for_policy(previous, rng, policy)
+    count_fresh = decision["fresh_slots"]
+    count_mutations = max(0, size - 2 - count_fresh)
+    slots = [{"kind": "mutation", "parents": [parents[0]]} for _ in range(count_mutations)]
+    if size - 1 - count_fresh > count_mutations:
+        slots.append({"kind": "crossover", "parents": parents})
+    slots.extend({"kind": "fresh", "parents": []} for _ in range(count_fresh))
+    return [incumbent], slots
+
+
+def _spawn_variant(slots: list[Slot], rng: Random, policy: Policy, decision: dict,
+                   incumbents: list[Candidate]) -> list[Genome]:
+    expanded = policy.gene_pool == "expanded"
+    seen = {Genome.parse(c["genome"]) for c in incumbents}
+    children = []
+    for slot in slots:
+        parents = [Genome.parse(parent["genome"]) for parent in slot["parents"]]
+        for _ in range(30):
+            if not parents:
+                child = expanded_fresh(rng) if expanded else fresh(rng)
+            elif len(parents) == 1:
+                change = expanded_mutate if expanded else controlled_mutate
+                child = change(parents[0], rng, decision["mutation_strength"])
+            else:
+                child = parents[0].cross(parents[1], rng)
+                # Crossover can replay an existing parent; try a small repair.
+                if child in seen:
+                    change = expanded_mutate if expanded else controlled_mutate
+                    child = change(child, rng, 1)
+            if child not in seen:
+                break
+        else:
+            raise ValueError("Could not generate a distinct genome after 30 attempts")
+        seen.add(child)
         children.append(child)
     return children
 
@@ -158,13 +207,20 @@ def next_generation(state: dict, models: MimboModels | None = None) -> dict:
     # saving Python's RNG state.
     rng = Random(state["seed"] + number * 100003)
     previous = history[-1] if history else None
-    population, slots = _plan_population(previous, number, state["population"])
+    policy = Policy.from_state(state)
+    variant = policy != Policy()
+    decision = settings(history, policy, state["population"])
+    if variant:
+        population, slots = _plan_variant(history, number, state["population"], policy, rng, decision)
+    else:
+        population, slots = _plan_population(previous, number, state["population"])
 
-    genomes = (
-        _spawn_local(slots, rng)
-        if models is None
-        else _spawn_model(slots, previous, models)
-    )
+    if models is not None:
+        genomes = _spawn_model(slots, previous, models)
+    elif variant:
+        genomes = _spawn_variant(slots, rng, policy, decision, population)
+    else:
+        genomes = _spawn_local(slots, rng)
     if len(genomes) != len(slots):
         raise ValueError("Generator returned the wrong number of children")
     for index, (genome, slot) in enumerate(zip(genomes, slots), 1):
@@ -195,4 +251,6 @@ def next_generation(state: dict, models: MimboModels | None = None) -> dict:
         "champion": ranking[0],
         "previous": previous["champion"] if previous else None,
     }
+    if variant:
+        generation["search_decision"] = decision
     return {**state, "generations": [*history, generation]}
