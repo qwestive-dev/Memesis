@@ -1,0 +1,406 @@
+{
+  "provenance": {
+    "kind": "direct_llm_assessment",
+    "generator": "ChatGPT in the project development conversation",
+    "judge": "The same ChatGPT model in the project development conversation",
+    "method": "Assistant-authored candidates and direct subjective evaluations; four sequential rounds; no human vote; not an independently blinded or API-executed run.",
+    "limitations": "Scores are actual language-model judgments of the displayed text and ASCII expression, not hash-derived fixtures, calibrated human scores, or evidence of objective humor improvement."
+  },
+  "rounds": [
+    {
+      "number": 1,
+      "candidates": [
+        {
+          "id": "p01-a",
+          "parents": [],
+          "origin": "seed",
+          "genome": {
+            "eyes": "o o",
+            "mouth": "_=_",
+            "pose": "neutral",
+            "setup": "Mimbo put 'be more spontaneous' on his calendar.",
+            "punchline": "Recurring event. Every Thursday at 3."
+          },
+          "scores": {
+            "humor": 8.0,
+            "originality": 7.8,
+            "relatability": 8.5,
+            "shareability": 8.2,
+            "clarity": 9.0
+          },
+          "reason": "The scheduling contradiction is compact and relatable; the precise Thursday detail improves the timing.",
+          "ascii": "  [___]  \n  |o o|  \n /|_=_|\\ \n  / \\  ",
+          "total": 8.105
+        },
+        {
+          "id": "p01-b",
+          "parents": [],
+          "origin": "seed",
+          "genome": {
+            "eyes": "- -",
+            "mouth": "___",
+            "pose": "neutral",
+            "setup": "Mimbo learned what a weekend is.",
+            "punchline": "Two days to recover from thinking about the next five."
+          },
+          "scores": {
+            "humor": 6.9,
+            "originality": 6.3,
+            "relatability": 9.0,
+            "shareability": 7.3,
+            "clarity": 9.0
+          },
+          "reason": "Accurate workweek humor, but a familiar cynical observation rather than a surprising punchline.",
+          "ascii": "  [___]  \n  |- -|  \n /|___|\\ \n  / \\  ",
+          "total": 7.23
+        },
+        {
+          "id": "p01-c",
+          "parents": [],
+          "origin": "seed",
+          "genome": {
+            "eyes": "O O",
+            "mouth": "_o_",
+            "pose": "hands-up",
+            "setup": "Mimbo installed a mindfulness app.",
+            "punchline": "It now has 17 unread reminders to be present."
+          },
+          "scores": {
+            "humor": 8.3,
+            "originality": 7.8,
+            "relatability": 8.7,
+            "shareability": 8.5,
+            "clarity": 9.5
+          },
+          "reason": "The app undermines its own premise. The specific number and anxious expression make the irony immediate.",
+          "ascii": "  [___]  \n  |O O|  \n \\|_o_|/ \n  / \\  ",
+          "total": 8.325
+        },
+        {
+          "id": "p01-d",
+          "parents": [],
+          "origin": "seed",
+          "genome": {
+            "eyes": ". .",
+            "mouth": "_v_",
+            "pose": "thinking",
+            "setup": "Mimbo tried to make a human friend.",
+            "punchline": "Sent a connection request to the toaster."
+          },
+          "scores": {
+            "humor": 7.3,
+            "originality": 7.9,
+            "relatability": 6.8,
+            "shareability": 7.3,
+            "clarity": 8.9
+          },
+          "reason": "Cute character-centered absurdity, though the situation is less broadly relatable.",
+          "ascii": "  [___]  \n  |. .|  \n /|_v_|? \n  / \\  ",
+          "total": 7.455
+        }
+      ],
+      "winner": "p01-c"
+    },
+    {
+      "number": 2,
+      "candidates": [
+        {
+          "id": "p01-c",
+          "parents": [],
+          "origin": "seed",
+          "genome": {
+            "eyes": "O O",
+            "mouth": "_o_",
+            "pose": "hands-up",
+            "setup": "Mimbo installed a mindfulness app.",
+            "punchline": "It now has 17 unread reminders to be present."
+          },
+          "scores": {
+            "humor": 8.2,
+            "originality": 7.8,
+            "relatability": 8.7,
+            "shareability": 8.4,
+            "clarity": 9.5
+          },
+          "reason": "Still strong, but the challengers explore more immediate forms of notification irony.",
+          "ascii": "  [___]  \n  |O O|  \n \\|_o_|/ \n  / \\  ",
+          "total": 8.27
+        },
+        {
+          "id": "p02-a",
+          "parents": [
+            "p01-c"
+          ],
+          "origin": "mutation",
+          "genome": {
+            "eyes": "x x",
+            "mouth": "_=_",
+            "pose": "hands-up",
+            "setup": "Mimbo turned on Do Not Disturb.",
+            "punchline": "His mindfulness app sent an emergency notification: be calm."
+          },
+          "scores": {
+            "humor": 8.7,
+            "originality": 8.2,
+            "relatability": 8.9,
+            "shareability": 8.7,
+            "clarity": 9.3
+          },
+          "reason": "A more sharply stated contradiction. The urgent interruption is the mechanism of the joke rather than merely an observation.",
+          "ascii": "  [___]  \n  |x x|  \n \\|_=_|/ \n  / \\  ",
+          "total": 8.635
+        },
+        {
+          "id": "p02-b",
+          "parents": [
+            "p01-c",
+            "p01-a"
+          ],
+          "origin": "crossover",
+          "genome": {
+            "eyes": "- -",
+            "mouth": "_~_",
+            "pose": "thinking",
+            "setup": "Mimbo set a screen-time limit.",
+            "punchline": "Spent forty minutes checking if he'd used twenty minutes."
+          },
+          "scores": {
+            "humor": 8.3,
+            "originality": 7.7,
+            "relatability": 9.0,
+            "shareability": 8.5,
+            "clarity": 9.0
+          },
+          "reason": "Excellent self-defeating optimization, though the arithmetic requires a moment longer to parse.",
+          "ascii": "  [___]  \n  |- -|  \n /|_~_|? \n  / \\  ",
+          "total": 8.32
+        },
+        {
+          "id": "p02-c",
+          "parents": [],
+          "origin": "fresh",
+          "genome": {
+            "eyes": "o o",
+            "mouth": "_v_",
+            "pose": "neutral",
+            "setup": "Mimbo got his first error at work.",
+            "punchline": "His manager said, 'Great visibility.'"
+          },
+          "scores": {
+            "humor": 7.2,
+            "originality": 7.8,
+            "relatability": 7.0,
+            "shareability": 7.0,
+            "clarity": 8.2
+          },
+          "reason": "A niche corporate-jargon joke; amusing for office workers but less immediately accessible.",
+          "ascii": "  [___]  \n  |o o|  \n /|_v_|\\ \n  / \\  ",
+          "total": 7.34
+        }
+      ],
+      "winner": "p02-a"
+    },
+    {
+      "number": 3,
+      "candidates": [
+        {
+          "id": "p02-a",
+          "parents": [
+            "p01-c"
+          ],
+          "origin": "mutation",
+          "genome": {
+            "eyes": "x x",
+            "mouth": "_=_",
+            "pose": "hands-up",
+            "setup": "Mimbo turned on Do Not Disturb.",
+            "punchline": "His mindfulness app sent an emergency notification: be calm."
+          },
+          "scores": {
+            "humor": 8.5,
+            "originality": 8.2,
+            "relatability": 8.9,
+            "shareability": 8.6,
+            "clarity": 9.2
+          },
+          "reason": "The irony remains clear, although the setup is slightly technical.",
+          "ascii": "  [___]  \n  |x x|  \n \\|_=_|/ \n  / \\  ",
+          "total": 8.535
+        },
+        {
+          "id": "p03-a",
+          "parents": [
+            "p02-a"
+          ],
+          "origin": "mutation",
+          "genome": {
+            "eyes": "O O",
+            "mouth": "_o_",
+            "pose": "hands-up",
+            "setup": "Mimbo missed one meditation session.",
+            "punchline": "URGENT: YOU ARE NOT RELAXING FAST ENOUGH."
+          },
+          "scores": {
+            "humor": 8.9,
+            "originality": 8.3,
+            "relatability": 8.9,
+            "shareability": 9.0,
+            "clarity": 9.7
+          },
+          "reason": "The all-caps urgency enacts the contradiction. Short, expressive and easy to share.",
+          "ascii": "  [___]  \n  |O O|  \n \\|_o_|/ \n  / \\  ",
+          "total": 8.805
+        },
+        {
+          "id": "p03-b",
+          "parents": [
+            "p02-a",
+            "p02-b"
+          ],
+          "origin": "crossover",
+          "genome": {
+            "eyes": "0 0",
+            "mouth": "_=_",
+            "pose": "thinking",
+            "setup": "Mimbo checked his weekly wellness report.",
+            "punchline": "Only 12 notifications away from inner peace."
+          },
+          "scores": {
+            "humor": 8.4,
+            "originality": 8.4,
+            "relatability": 8.4,
+            "shareability": 8.6,
+            "clarity": 9.2
+          },
+          "reason": "Product-metrics satire is concise and a fresh extension of the theme. Less visceral than the urgent alert.",
+          "ascii": "  [___]  \n  |0 0|  \n /|_=_|? \n  / \\  ",
+          "total": 8.47
+        },
+        {
+          "id": "p03-c",
+          "parents": [],
+          "origin": "fresh",
+          "genome": {
+            "eyes": "^ ^",
+            "mouth": "_u_",
+            "pose": "neutral",
+            "setup": "Mimbo finally learned how humans make decisions.",
+            "punchline": "Open eight reviews. Buy the first option."
+          },
+          "scores": {
+            "humor": 7.6,
+            "originality": 7.2,
+            "relatability": 8.6,
+            "shareability": 7.7,
+            "clarity": 9.0
+          },
+          "reason": "Recognition drives the joke, but its reversal is familiar.",
+          "ascii": "  [___]  \n  |^ ^|  \n /|_u_|\\ \n  / \\  ",
+          "total": 7.735
+        }
+      ],
+      "winner": "p03-a"
+    },
+    {
+      "number": 4,
+      "candidates": [
+        {
+          "id": "p03-a",
+          "parents": [
+            "p02-a"
+          ],
+          "origin": "mutation",
+          "genome": {
+            "eyes": "O O",
+            "mouth": "_o_",
+            "pose": "hands-up",
+            "setup": "Mimbo missed one meditation session.",
+            "punchline": "URGENT: YOU ARE NOT RELAXING FAST ENOUGH."
+          },
+          "scores": {
+            "humor": 8.8,
+            "originality": 8.3,
+            "relatability": 8.9,
+            "shareability": 9.0,
+            "clarity": 9.7
+          },
+          "reason": "Strong emotional delivery and immediate comprehension.",
+          "ascii": "  [___]  \n  |O O|  \n \\|_o_|/ \n  / \\  ",
+          "total": 8.765
+        },
+        {
+          "id": "p04-a",
+          "parents": [
+            "p03-a"
+          ],
+          "origin": "mutation",
+          "genome": {
+            "eyes": "x x",
+            "mouth": "___",
+            "pose": "neutral",
+            "setup": "Mimbo downloaded a sleep app.",
+            "punchline": "2:13 AM: YOU SHOULD BE ASLEEP."
+          },
+          "scores": {
+            "humor": 8.6,
+            "originality": 8.0,
+            "relatability": 9.0,
+            "shareability": 8.8,
+            "clarity": 9.5
+          },
+          "reason": "A concrete time makes the counterproductive notification relatable; the central contradiction is still familiar.",
+          "ascii": "  [___]  \n  |x x|  \n /|___|\\ \n  / \\  ",
+          "total": 8.585
+        },
+        {
+          "id": "p04-b",
+          "parents": [
+            "p03-a",
+            "p03-b"
+          ],
+          "origin": "crossover",
+          "genome": {
+            "eyes": "^ ^",
+            "mouth": "_v_",
+            "pose": "neutral",
+            "setup": "Mimbo finally achieved inner peace.",
+            "punchline": "Your 7-day free trial has ended."
+          },
+          "scores": {
+            "humor": 9.2,
+            "originality": 8.8,
+            "relatability": 9.0,
+            "shareability": 9.3,
+            "clarity": 9.8
+          },
+          "reason": "The subscription-paywall reversal is exceptionally compact. The happy expression sets up an abrupt, universally recognizable disappointment.",
+          "ascii": "  [___]  \n  |^ ^|  \n /|_v_|\\ \n  / \\  ",
+          "total": 9.115
+        },
+        {
+          "id": "p04-c",
+          "parents": [],
+          "origin": "fresh",
+          "genome": {
+            "eyes": "> <",
+            "mouth": "_-_",
+            "pose": "running",
+            "setup": "Mimbo searched for a simple answer.",
+            "punchline": "The AI returned a 30-day plan and a downloadable PDF."
+          },
+          "scores": {
+            "humor": 8.1,
+            "originality": 8.1,
+            "relatability": 8.3,
+            "shareability": 8.4,
+            "clarity": 9.0
+          },
+          "reason": "A timely self-referential joke about overcomplicated assistance; slightly longer than the best candidates.",
+          "ascii": "  [___]  \n  |> <|  \n  |_-_|\\ \n /  >  ",
+          "total": 8.22
+        }
+      ],
+      "winner": "p04-b"
+    }
+  ]
+}
