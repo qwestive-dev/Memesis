@@ -1,22 +1,28 @@
 # Memesis website
 
-A small read-only experiment viewer, built from the original seed-99
-archive and the three recorded Multiverse champions. It uses plain HTML,
-CSS and JavaScript. No server-side application or credentials.
-
-Preview locally from the repository root:
+A dependency-free HTML, CSS and JavaScript experiment viewer. The committed
+`data.json` is generated from the seed-99 archive, DNA ledger and Multiverse
+records. Refresh it after changing the archived data:
 
 ```sh
-python -m scripts.build_site
-python -m http.server 8000 --directory runs/site
+python -m scripts.build_site --out site
+python -m http.server 8000 --directory site
 ```
 
-Open http://localhost:8000. The builder validates the archive and DNA
-identity ledger before assembling a single JSON payload.
+## Vercel
 
-GitHub Pages is configured through `.github/workflows/pages.yml`. Select
-**GitHub Actions** as the publishing source in repository Settings → Pages.
-The workflow rebuilds the static site when its source or archive changes.
+Import `qwestive-dev/Memesis` as a new project, select branch `main`, then set:
 
-This viewer shows recorded fitness and replay, not a continuous online
+- Root Directory: `site`
+- Framework Preset: Other
+- Build Command: override and leave empty (no build)
+- Output Directory: `.` (or default)
+- Environment variables: none
+
+The directory already contains the deployable site. The static publisher
+does not require Python, Node.js dependencies, or a model API key.
+Host the generated files only (not the entire repository).
+
+The existing Pages workflow also builds the static site on changes.
+This viewer displays recorded data instead of running a continuous online
 evolution process.

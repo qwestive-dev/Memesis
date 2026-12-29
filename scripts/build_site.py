@@ -32,7 +32,11 @@ def build(out: Path) -> dict:
     for world, dna in zip(multiverse["champions"], worlds):
         if (world["world"], world["seed"], world["id"]) != (dna["world"], dna["seed"], dna["id"]):
             raise ValueError("Multiverse and DNA world records differ")
-        world_rows.append({**world, "genome_id": dna["genome_id"], "birth_id": dna["birth_id"]})
+        profile = read(f"examples/dna/world-{world['world']}.json")["candidate"]
+        if profile["birth_id"] != dna["birth_id"]:
+            raise ValueError("Multiverse genome profile differs from identity ledger")
+        world_rows.append({**world, "genome_id": dna["genome_id"], "birth_id": dna["birth_id"],
+                           "parents": [parent["id"] for parent in profile["parents"]]})
     data = {
         "statistics": {
             "generations": archive["generations"],
@@ -46,7 +50,9 @@ def build(out: Path) -> dict:
     }
     out.mkdir(parents=True, exist_ok=True)
     for filename in ("index.html", "style.css", "app.js"):
-        shutil.copyfile(ROOT / "site" / filename, out / filename)
+        source, destination = ROOT / "site" / filename, out / filename
+        if source.resolve() != destination.resolve():
+            shutil.copyfile(source, destination)
     (out / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (out / ".nojekyll").touch()
     return data

@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.build_site import build
+from scripts.build_site import ROOT, build
 
 
 class SiteBuildTests(unittest.TestCase):
@@ -20,3 +20,16 @@ class SiteBuildTests(unittest.TestCase):
             self.assertEqual(json.loads((out / "data.json").read_text()), data)
             for name in ("index.html", "style.css", "app.js", ".nojekyll"):
                 self.assertTrue((out / name).is_file())
+
+    def test_committed_static_payload_and_public_copy(self):
+        committed = ROOT / "site"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(out)
+            self.assertEqual((out / "data.json").read_bytes(), (committed / "data.json").read_bytes())
+            for filename in ("index.html", "app.js", "style.css"):
+                self.assertNotIn("github", (out / filename).read_text().casefold())
+            page = (out / "index.html").read_text()
+            self.assertIn("4rHDzksmiLC7Lr9T1uxim9bmFHz7d5Y4wNMWe67zpump", page)
+            self.assertIn('id="archive-search"', page)
+            self.assertIn('id="dna-dialog"', page)

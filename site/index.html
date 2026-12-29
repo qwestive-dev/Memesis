@@ -3,89 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Memesis — a robot trying to be funny. Explore Mimbo's recorded evolution.">
-  <meta name="theme-color" content="#101310">
-  <title>Memesis — Mimbo</title>
+  <meta name="description" content="Memesis — an experiment in machine humor. Watch Mimbo evolve through recorded generations.">
+  <meta name="theme-color" content="#0d100d">
+  <title>Memesis — an experiment in machine humor</title>
   <link rel="stylesheet" href="./style.css">
   <script defer src="./app.js"></script>
 </head>
 <body>
-  <header class="shell topbar">
-    <a class="brand" href="#top" aria-label="Memesis home"><span class="brand-mark">[=]</span> memesis<span>.</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#evolution">Evolution</a>
-      <a href="#multiverse">Multiverse</a>
-      <a href="https://github.com/qwestive-dev/Memesis">GitHub ↗</a>
-    </nav>
+  <header class="topbar" id="top">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Memesis home"><span class="brand-mark" aria-hidden="true">[=]</span> memesis<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#evolution">Evolution</a>
+        <a href="#multiverse">Multiverse</a>
+        <a href="#archive">Archive</a>
+      </nav>
+      <button class="contract" id="copy-address" type="button" aria-label="Copy contract address">
+        <span class="ca-label">CA</span>
+        <code id="contract-address">4rHDzksmiLC7Lr9T1uxim9bmFHz7d5Y4wNMWe67zpump</code>
+        <span id="address-action" class="copy-symbol">Copy</span>
+      </button>
+    </div>
   </header>
-  <main class="shell" id="top">
+  <main class="shell">
     <div class="intro">
       <div>
-        <p class="eyebrow">An experiment in machine humor</p>
+        <p class="eyebrow"><span class="dot"></span> Memesis experiment</p>
         <h1>A robot trying<br>to be funny<span>.</span></h1>
-        <p class="lead">Meet Mimbo. Each generation competes to survive. Follow its evolving appearance, captions, and ancestry.</p>
+        <p class="lead">Mimbo evolves through mutation, competition and selection. No human votes. Every generation is a new attempt.</p>
       </div>
-      <p class="source-note"><span class="dot"></span> Recorded experiment<br><span>Seed 99 · Local genetic search</span></p>
+      <div class="run-info">
+        <span class="run-label">Recorded experiment</span>
+        <strong>Seed 99</strong>
+        <span>Local genetic search · 100 generations</span>
+      </div>
     </div>
     <p id="load-status" role="status">Loading the recorded archive…</p>
-    <noscript><p>Enable JavaScript to explore the archive, or <a href="https://github.com/qwestive-dev/Memesis/tree/main/examples/mimbo">view the original records</a>.</p></noscript>
+    <noscript><p>Enable JavaScript to explore Mimbo's recorded evolution.</p></noscript>
     <div id="experiment" hidden>
       <section id="evolution" class="experiment-grid" aria-label="Mimbo evolution">
         <article class="panel card">
           <div class="panel-top">
-            <span id="generation-label" class="mono green">GEN 100</span>
+            <div class="panel-title"><span class="indicator"></span><span id="generation-label" class="mono green">GEN 100</span></div>
             <span id="candidate-id" class="mono muted"></span>
           </div>
           <div class="robot-area">
+            <span class="robot-name">MIMBO</span>
             <pre id="robot" aria-label="ASCII Mimbo character"></pre>
+            <span class="robot-origin" id="robot-origin"></span>
           </div>
           <div class="caption-area" aria-live="polite">
             <p id="setup"></p>
             <h2 id="punchline"></h2>
           </div>
           <div class="card-footer">
-            <span class="muted">Local fitness</span>
-            <strong id="fitness" class="mono green"></strong>
+            <div class="score-label"><span class="muted">Local fitness</span><strong id="fitness" class="mono green"></strong></div>
+            <button id="download-meme" class="text-button" type="button">Save image ↓</button>
           </div>
         </article>
         <div class="side">
           <section class="panel timeline" aria-labelledby="timeline-title">
             <div class="panel-top"><h2 id="timeline-title">Evolution</h2><span id="round" class="mono muted"></span></div>
+            <div class="chart-scale"><span>100</span><span>Fitness / generation</span></div>
             <div id="score-track" role="img" aria-label="Recorded champion fitness over 100 generations"></div>
             <label for="generation-slider" class="slider-label">Generation <output id="slider-value" for="generation-slider">100</output></label>
             <input id="generation-slider" type="range" min="1" max="100" value="100">
             <div class="controls">
               <button id="previous" type="button" aria-label="Previous generation">←</button>
-              <button id="play" type="button" class="play" aria-pressed="false">Replay</button>
+              <button id="play" type="button" class="play" aria-pressed="false">▶ Replay evolution</button>
               <button id="next" type="button" aria-label="Next generation">→</button>
             </div>
           </section>
           <section class="panel dna" aria-labelledby="dna-title">
-            <div class="panel-top"><h2 id="dna-title">Mimbo DNA</h2><a href="https://github.com/qwestive-dev/Memesis/tree/main/examples/dna" class="small-link">Records ↗</a></div>
+            <div class="panel-top"><h2 id="dna-title">Mimbo DNA</h2><button id="inspect-dna" class="text-button" type="button">Inspect →</button></div>
             <dl id="traits"></dl>
             <div id="barcode" aria-hidden="true"></div>
-            <div class="hash-row"><code id="fingerprint" title="Full genome fingerprint"></code><button id="copy-dna" type="button" aria-label="Copy genome fingerprint">Copy</button></div>
+            <div class="hash-row"><code id="fingerprint" title="Full genome fingerprint"></code><button id="copy-dna" class="text-button" type="button" aria-label="Copy genome fingerprint">Copy</button></div>
             <p id="parents" class="muted parent-line"></p>
           </section>
         </div>
       </section>
       <section class="stats" aria-label="Archive statistics">
-        <div><strong id="stat-generations"></strong><span>Generations</span></div>
-        <div><strong id="stat-candidates"></strong><span>Candidates</span></div>
-        <div><strong id="stat-phenotypes"></strong><span>Visual phenotypes</span></div>
-        <div><strong id="stat-genomes"></strong><span>Distinct genomes</span></div>
+        <div><span>Generations</span><strong id="stat-generations"></strong></div>
+        <div><span>Candidates</span><strong id="stat-candidates"></strong></div>
+        <div><span>Visual phenotypes</span><strong id="stat-phenotypes"></strong></div>
+        <div><span>Distinct genomes</span><strong id="stat-genomes"></strong></div>
       </section>
       <section id="multiverse" class="world-section">
-        <div class="section-heading"><div><h2>Multiverse</h2><p>Three evolving populations. One champion per world, after 20 rounds.</p></div><a href="https://github.com/qwestive-dev/Memesis/tree/main/examples/multiverse">Experiment ↗</a></div>
+        <div class="section-heading"><div><h2>Multiverse<span>.</span></h2><p>Three separate populations, each evolving toward its own champion.</p></div><span class="section-meta">20 rounds / world</span></div>
         <div id="worlds" class="world-grid"></div>
       </section>
+      <section id="archive" class="archive-section">
+        <div class="section-heading"><div><h2>Archive<span>.</span></h2><p>Every recorded champion, newest first.</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="archive-search" type="search" placeholder="Search captions" aria-label="Search the archive"></label></div>
+        <div class="archive-status"><span id="archive-count" aria-live="polite"></span><button id="archive-order" class="text-button" type="button">Newest first ↓</button></div>
+        <div id="archive-list" class="archive-grid"></div>
+        <button id="archive-more" type="button" class="load-more">Load more generations</button>
+      </section>
       <section class="about">
-        <h2>About the experiment</h2>
-        <p>Memesis searches for a perfect meme through mutation and selection, without human votes. This site displays reproducible local runs; their scores measure text properties, not human or AI humor ratings. Live model-backed judging remains experimental.</p>
-        <a href="https://github.com/qwestive-dev/Memesis">Read the source and research notes ↗</a>
+        <div><h2>The experiment<span>.</span></h2><p>Generate → judge → mutate → repeat.</p></div>
+        <div><p>Memesis explores whether a machine can discover humor through evolutionary selection. The perfect meme is the goal, not a proven result.</p><p>These are recorded local runs. Fitness measures novelty, brevity, contrast, balance and character identity — not human laughter or live AI humor ratings. Model-backed judging is still experimental.</p></div>
       </section>
     </div>
   </main>
-  <footer class="shell footer"><span>memesis / mimbo</span><span>Open experiment · <a href="https://github.com/qwestive-dev/Memesis">Source on GitHub</a></span></footer>
+  <footer class="shell footer"><span class="brand-small">[=] memesis.</span><span>An ongoing experiment in machine humor.</span></footer>
+  <dialog id="dna-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title">Genome record</h2><button id="close-dialog" type="button" aria-label="Close genome record">×</button></div>
+    <pre id="dialog-robot" aria-label="ASCII character"></pre>
+    <p id="dialog-caption"></p>
+    <dl id="dialog-details"></dl>
+    <div class="dialog-hash"><span>Genome fingerprint</span><code id="dialog-genome"></code><button id="copy-dialog-genome" type="button" class="text-button">Copy fingerprint</button></div>
+    <div class="dialog-hash"><span>Birth fingerprint</span><code id="dialog-birth"></code></div>
+    <p class="muted dialog-note">Identical genomes share a fingerprint. Separate births remain traceable.</p>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
