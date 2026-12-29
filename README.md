@@ -4,7 +4,7 @@
 
 <div align="center">
 
-[Website source](site/README.md) · [Run it](#run-it) · [Experiments](#experiments) · [Mimbo](docs/MIMBO.md) · [Judging](docs/JUDGES.md)
+[Website](https://qwestive-dev.github.io/Memesis/) · [Website source](site/README.md) · [Run it](#run-it) · [Experiments](#experiments) · [Mimbo](docs/MIMBO.md) · [Judging](docs/JUDGES.md)
 
 </div>
 
