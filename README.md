@@ -121,6 +121,10 @@ over. Hosted requests are paced and short rate-limit retries are bounded.
 An opt-in six-hour schedule extends a verified lineage in two-generation batches,
 with a 100-generation cap and automatic publication. The static website checks
 for newly published records when visitors load it.
+The [Mimbo social agent](docs/SOCIAL.md) generates review-only posts from
+verified evolution records, inherited personality and evolutionary memory.
+It has no X publishing credentials or automatic posting.
+
 Hosted trials also support [personality development](docs/PERSONALITY.md):
 the creator receives a history of inherited personas, observed scores and
 champion streaks. A verified character card can inform a separate social

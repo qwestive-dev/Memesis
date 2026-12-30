@@ -1,0 +1,78 @@
+name: Mimbo social drafts
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Generate a draft or record a manually published post
+        type: choice
+        options: [draft, record]
+        default: draft
+      kind:
+        description: Post format (draft only)
+        type: choice
+        options: [observation, diary, meme]
+        default: observation
+      posted_text:
+        description: Exact public post text (record only; never enter secrets)
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: mimbo-social
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main' && inputs.action == 'draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate review-only draft
+        env:
+          MEMESIS_API_KEY: ${{ secrets.MEMESIS_API_KEY }}
+          MEMESIS_MODEL: ${{ vars.MEMESIS_MODEL || 'openai/gpt-oss-20b' }}
+          MEMESIS_ENDPOINT: https://api.groq.com/openai/v1/chat/completions
+          MEMESIS_MAX_OUTPUT_TOKENS: "1200"
+          ROOT: ${{ vars.MEMESIS_AUTONOMOUS_ROOT || '52667472897-1' }}
+          KIND: ${{ inputs.kind }}
+        run: python -m scripts.social_draft draft --root "$ROOT" --kind "$KIND" --out runs/social
+      - name: Upload draft for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: mimbo-draft
+          path: runs/social
+          if-no-files-found: error
+      - name: Write summary
+        run: |
+          echo '## Mimbo draft — not posted' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Download mimbo-draft, review post.txt and draft.json, then post manually if appropriate.' >> "$GITHUB_STEP_SUMMARY"
+  record:
+    if: github.ref == 'refs/heads/main' && inputs.action == 'record'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record already-published post
+        env:
+          POSTED_TEXT: ${{ inputs.posted_text }}
+        run: |
+          python -m scripts.social_draft record --text="$POSTED_TEXT"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add social/history.json
+          git commit -m 'Record reviewed Mimbo social post'
+          git push origin HEAD:main
