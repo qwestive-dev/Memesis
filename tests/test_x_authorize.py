@@ -23,3 +23,15 @@ class XAuthorizationTests(unittest.TestCase):
         for path in ("/callback?code=abc&state=wrong", "/other?code=abc&state=valid",
                      "/callback?code=abc&code=def&state=valid", "/callback?error=denied&state=valid"):
             self.assertIsNone(callback_code(path, "valid"))
+
+    def test_diagnostics_redact_provider_body(self):
+        from io import BytesIO
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        from urllib.request import Request
+        from scripts.x_authorize import fetch_json, AuthorizationError
+        error = HTTPError("https://example.test/?secret=private", 401, "private",
+                          {}, BytesIO(b'{"error":"invalid_client","error_description":"private"}'))
+        with patch("scripts.x_authorize.urlopen", side_effect=error):
+            with self.assertRaisesRegex(AuthorizationError, r"^Token exchange: HTTP 401 \(invalid_client\)\.$"):
+                fetch_json(Request("https://example.test"), "Token exchange")
