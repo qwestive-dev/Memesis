@@ -106,7 +106,7 @@ def record_post(path, text, now=None):
     save(path, [*history, {"text": text, "recorded_at": now.isoformat()}])
 
 
-def draft(record, history, backend, kind, now=None):
+def draft(record, history, backend, kind, now=None, *, memory_context=None):
     count = verify(record)
     if record["execution"] != "external HTTPS endpoint":
         raise ValueError("Social drafts require a verified external model trial")
@@ -118,9 +118,18 @@ def draft(record, history, backend, kind, now=None):
     card = character_card(generations)
     data = {"kind": kind, "character": card, "evolutionary_memory": recall(generations),
             "recent_recorded_posts": [row["text"] for row in history[-12:]]}
+    if memory_context is not None:
+        if memory_context.get("source_digest") != record["content_sha256"]:
+            raise ValueError("Memory context does not match verified lineage")
+        data["structured_memory_v2"] = memory_context
     backend.trace = []
     backend.transport_budget = RequestBudget(2, interval=65, retries=0)
-    prompt = PROMPT
+    base_prompt = PROMPT
+    if memory_context is not None:
+        base_prompt += ("\nUse structured_memory_v2 as additional historical feedback. "
+                        "If a topic is specified, prefer it when appropriate. "
+                        "Do not state internal scores or claim that model ratings are human feedback.")
+    prompt = base_prompt
     for attempt in range(2):
         answer = backend._call(prompt, data, .8 if attempt == 0 else .3)
         if backend.api_key and backend.api_key in json.dumps(answer):
@@ -135,7 +144,7 @@ def draft(record, history, backend, kind, now=None):
             if attempt:
                 raise
             # Do not include rejected text in the next prompt or workflow logs.
-            prompt = (PROMPT + "\nPrevious draft failed validation: " + str(exc) +
+            prompt = (base_prompt + "\nPrevious draft failed validation: " + str(exc) +
                       ". Write a completely different plain sentence with no links, "
                       "mentions, hashtags, cashtags, tags or formatting.")
             print("Draft validation rejected one response; trying once more.", flush=True)
@@ -152,6 +161,9 @@ def draft(record, history, backend, kind, now=None):
         "http_attempts": backend.transport_budget.attempts,
         "provider_receipt": backend.trace[-1]["response_sha256"] if backend.trace else None,
     }
+    if memory_context is not None:
+        result["memory_version"] = 2
+        result["memory_source_digest"] = memory_context["source_digest"]
     if backend.api_key and backend.api_key in json.dumps(result):
         raise ValueError("Refusing to export credentials")
     return result

@@ -1,0 +1,359 @@
+{
+  "version": 2,
+  "source_digest": "1a9b2012afd8174b088d69259093cc4ac6ca104f07c7a5fca775edaec68aabc7",
+  "generations": 9,
+  "observations": 46,
+  "working": [
+    {
+      "generation": 7,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 62.5,
+      "champion": true
+    },
+    {
+      "generation": 8,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 69.5,
+      "champion": true
+    },
+    {
+      "generation": 9,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "social",
+        "emotion"
+      ],
+      "score": 57.5,
+      "champion": true
+    }
+  ],
+  "episodic": [
+    {
+      "generation": 5,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 50.0,
+      "champion": false
+    },
+    {
+      "generation": 5,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 50.0,
+      "champion": false
+    },
+    {
+      "generation": 5,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 40.5,
+      "champion": false
+    },
+    {
+      "generation": 5,
+      "persona": "curious",
+      "topics": [
+        "social"
+      ],
+      "score": 45.0,
+      "champion": false
+    },
+    {
+      "generation": 6,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 66.0,
+      "champion": false
+    },
+    {
+      "generation": 6,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals",
+        "sleep"
+      ],
+      "score": 55.0,
+      "champion": false
+    },
+    {
+      "generation": 6,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 62.0,
+      "champion": false
+    },
+    {
+      "generation": 6,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 70.0,
+      "champion": true
+    },
+    {
+      "generation": 6,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 59.5,
+      "champion": false
+    },
+    {
+      "generation": 7,
+      "persona": "curious",
+      "topics": [
+        "animals",
+        "social"
+      ],
+      "score": 42.0,
+      "champion": false
+    },
+    {
+      "generation": 7,
+      "persona": "curious",
+      "topics": [
+        "animals",
+        "social"
+      ],
+      "score": 50.0,
+      "champion": false
+    },
+    {
+      "generation": 7,
+      "persona": "curious",
+      "topics": [
+        "computing",
+        "animals",
+        "social"
+      ],
+      "score": 50.0,
+      "champion": false
+    },
+    {
+      "generation": 7,
+      "persona": "curious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 54.5,
+      "champion": false
+    },
+    {
+      "generation": 7,
+      "persona": "curious",
+      "topics": [
+        "animals",
+        "social"
+      ],
+      "score": 51.5,
+      "champion": false
+    },
+    {
+      "generation": 8,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 60.0,
+      "champion": false
+    },
+    {
+      "generation": 8,
+      "persona": "curious",
+      "topics": [
+        "social"
+      ],
+      "score": 60.0,
+      "champion": false
+    },
+    {
+      "generation": 8,
+      "persona": "deadpan",
+      "topics": [
+        "social"
+      ],
+      "score": 50.0,
+      "champion": false
+    },
+    {
+      "generation": 8,
+      "persona": "overconfident",
+      "topics": [
+        "computing",
+        "social"
+      ],
+      "score": 44.5,
+      "champion": false
+    },
+    {
+      "generation": 8,
+      "persona": "sleepy",
+      "topics": [
+        "sleep",
+        "work",
+        "social"
+      ],
+      "score": 51.0,
+      "champion": false
+    },
+    {
+      "generation": 9,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 52.0,
+      "champion": false
+    },
+    {
+      "generation": 9,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals"
+      ],
+      "score": 52.0,
+      "champion": false
+    },
+    {
+      "generation": 9,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals",
+        "social"
+      ],
+      "score": 51.5,
+      "champion": false
+    },
+    {
+      "generation": 9,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "social",
+        "emotion"
+      ],
+      "score": 57.5,
+      "champion": true
+    },
+    {
+      "generation": 9,
+      "persona": "anxious",
+      "topics": [
+        "computing",
+        "animals",
+        "social"
+      ],
+      "score": 53.5,
+      "champion": false
+    }
+  ],
+  "semantic": [
+    {
+      "kind": "persona",
+      "label": "anxious",
+      "observations": 22,
+      "mean_judge_score": 55.545
+    },
+    {
+      "kind": "persona",
+      "label": "curious",
+      "observations": 10,
+      "mean_judge_score": 52.3
+    },
+    {
+      "kind": "persona",
+      "label": "deadpan",
+      "observations": 3,
+      "mean_judge_score": 51.833
+    },
+    {
+      "kind": "persona",
+      "label": "overconfident",
+      "observations": 3,
+      "mean_judge_score": 46.667
+    },
+    {
+      "kind": "persona",
+      "label": "sleepy",
+      "observations": 7,
+      "mean_judge_score": 53.643
+    },
+    {
+      "kind": "persona",
+      "label": "unclassified",
+      "observations": 1,
+      "mean_judge_score": 61.0
+    },
+    {
+      "kind": "topic",
+      "label": "animals",
+      "observations": 25,
+      "mean_judge_score": 54.82
+    },
+    {
+      "kind": "topic",
+      "label": "computing",
+      "observations": 26,
+      "mean_judge_score": 55.231
+    },
+    {
+      "kind": "topic",
+      "label": "emotion",
+      "observations": 1,
+      "mean_judge_score": 57.5
+    },
+    {
+      "kind": "topic",
+      "label": "sleep",
+      "observations": 2,
+      "mean_judge_score": 53.0
+    },
+    {
+      "kind": "topic",
+      "label": "social",
+      "observations": 27,
+      "mean_judge_score": 52.704
+    },
+    {
+      "kind": "topic",
+      "label": "work",
+      "observations": 1,
+      "mean_judge_score": 51.0
+    }
+  ],
+  "consolidated_episodes": 22
+}

@@ -1,0 +1,76 @@
+name: Mimbo memory lab
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [memory-only, model-check]
+        default: memory-only
+      topic:
+        type: choice
+        options: [all, computing, animals, food, sleep, work, social, emotion]
+        default: all
+permissions:
+  contents: read
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and inspect verified memory
+        env:
+          TOPIC: ${{ inputs.topic }}
+        run: |
+          args=()
+          if [[ "$TOPIC" != all ]]; then args+=(--topic "$TOPIC"); fi
+          python -m scripts.memory_lab "${args[@]}"
+          python -m unittest discover -s tests -p test_memory_v2.py -v
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          m = json.load(open("runs/memory-lab/memory.json"))
+          r = json.load(open("runs/memory-lab/recall.json"))
+          print("## Memory v2 — verified archive snapshot")
+          print(f"- Generations: {m['generations']}")
+          print(f"- Unique candidate births observed: {m['observations']}")
+          print(f"- Retained episodes: {len(m['episodic'])}")
+          print(f"- Older episodes consolidated: {m['consolidated_episodes']}")
+          print(f"- Matching retained episodes: {r['matched_episodes']}")
+          print("Snapshot step uses no API calls. No X publishing in either mode. Historical model scores are not measured human humor.")
+          PY
+      - name: Optional hosted model check
+        if: inputs.mode == 'model-check'
+        env:
+          TOPIC: ${{ inputs.topic }}
+          MEMESIS_API_KEY: ${{ secrets.MEMESIS_API_KEY }}
+          MEMESIS_MODEL: openai/gpt-oss-20b
+          MEMESIS_ENDPOINT: https://api.groq.com/openai/v1/chat/completions
+          MEMESIS_MAX_OUTPUT_TOKENS: '1200'
+        run: |
+          args=()
+          if [[ "$TOPIC" != all ]]; then args+=(--topic "$TOPIC"); fi
+          python -m scripts.memory_lab "${args[@]}" --draft
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          d = json.load(open("runs/memory-lab/draft.json"))
+          receipt = {k: d[k] for k in ("status", "model", "usage", "http_attempts", "provider_receipt", "memory_version", "memory_source_digest")}
+          Path("runs/memory-lab/model-receipt.json").write_text(json.dumps(receipt, indent=2))
+          print("## Hosted model check")
+          print(f"- Model: {receipt['model']}")
+          print(f"- Requests: {receipt['usage']['requests']}")
+          print(f"- Memory version: {receipt['memory_version']}")
+          print("Draft generated but not published or included in the public artifact.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mimbo-memory-v2
+          path: |
+            runs/memory-lab/memory.json
+            runs/memory-lab/recall.json
+            runs/memory-lab/model-receipt.json
