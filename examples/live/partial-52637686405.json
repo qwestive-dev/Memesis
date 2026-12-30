@@ -1,0 +1,158 @@
+{
+  "run_id": "52637686405",
+  "attempt": "1",
+  "finished_at": "2026-12-29T23:33:25.490530+00:00",
+  "status": "incomplete",
+  "verification": "checkpoint integrity checked; replay not verified",
+  "creator": "openai/gpt-oss-20b",
+  "judge": "openai/gpt-oss-120b",
+  "planned_generations": 2,
+  "response_count": 3,
+  "content_sha256": "f8cd4ec55de765da8962b5e9abccbb667dbfae7e042fdc222b95524b40fe1bdb",
+  "rounds": [
+    {
+      "number": 1,
+      "champion": "mimbo-00001-01",
+      "candidates": [
+        {
+          "id": "mimbo-00001-01",
+          "ascii": "  [___]  \n  |o o|  \n /|_=_|? \n  / \\  ",
+          "genes": {
+            "eyes": "o o",
+            "mouth": "_=_",
+            "pose": "thinking",
+            "setup": "Why did Mimbo bring a ladder to the data center?",
+            "punchline": "Because it heard the cloud was on a higher level!",
+            "persona": "curious"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 67.0,
+          "components": {
+            "humor": 7.0,
+            "originality": 6.0,
+            "relatability": 6.0,
+            "shareability": 7.0,
+            "clarity": 9.0
+          },
+          "reason": "The ladder‑cloud wordplay is simple, clear, and relatable to anyone familiar with cloud computing; the ASCII is cute, boosting shareability."
+        },
+        {
+          "id": "mimbo-00001-00",
+          "ascii": "  [___]  \n  |o o|  \n /|_=_|\\ \n  / \\  ",
+          "genes": {
+            "eyes": "o o",
+            "mouth": "_=_",
+            "pose": "neutral",
+            "setup": "Mimbo tries to understand humans.",
+            "punchline": "It has 47 open tabs and one unanswered question."
+          },
+          "parents": [],
+          "origin": "founder",
+          "score": 61.5,
+          "components": {
+            "humor": 6.0,
+            "originality": 6.0,
+            "relatability": 6.0,
+            "shareability": 6.0,
+            "clarity": 9.0
+          },
+          "reason": "The 47 tabs metaphor captures a common human‑AI misunderstanding in a clear, humorous way; the ASCII supports the joke, making it reasonably shareable."
+        },
+        {
+          "id": "mimbo-00001-03",
+          "ascii": "  [___]  \n  |x x|  \n \\|_~_|/ \n  / \\  ",
+          "genes": {
+            "eyes": "x x",
+            "mouth": "_~_",
+            "pose": "hands-up",
+            "setup": "Mimbo asked the Wi-Fi why it was so slow.",
+            "punchline": "It replied, \"Sorry, I'm buffering my feelings!\"",
+            "persona": "anxious"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 60.5,
+          "components": {
+            "humor": 6.0,
+            "originality": 5.0,
+            "relatability": 7.0,
+            "shareability": 6.0,
+            "clarity": 9.0
+          },
+          "reason": "The \"buffering feelings\" line is relatable to anyone frustrated with Wi‑Fi, clear and mildly funny; the ASCII adds personality, though the pun isn’t highly novel."
+        },
+        {
+          "id": "mimbo-00001-05",
+          "ascii": "  [___]  \n  |O O|  \n  |_v_|  \n  / \\  ",
+          "genes": {
+            "eyes": "O O",
+            "mouth": "_v_",
+            "pose": "slumped",
+            "setup": "Mimbo fell asleep while scanning for updates.",
+            "punchline": "When it woke up, it found out it had a new firmware: \"Snooze 3.0!\"",
+            "persona": "sleepy"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 57.0,
+          "components": {
+            "humor": 6.0,
+            "originality": 5.0,
+            "relatability": 5.0,
+            "shareability": 6.0,
+            "clarity": 8.0
+          },
+          "reason": "The firmware pun is mildly funny and clear; the ASCII adds charm but the joke is a common snooze trope, limiting originality and shareability."
+        },
+        {
+          "id": "mimbo-00001-02",
+          "ascii": "  [___]  \n  |- -|  \n ?|_o_|? \n  / \\  ",
+          "genes": {
+            "eyes": "- -",
+            "mouth": "_o_",
+            "pose": "shrug",
+            "setup": "Mimbo tried to debug its own joke, but it kept printing zeros.",
+            "punchline": "Turns out, it was just a null value of humor.",
+            "persona": "deadpan"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 52.5,
+          "components": {
+            "humor": 5.0,
+            "originality": 6.0,
+            "relatability": 4.0,
+            "shareability": 5.0,
+            "clarity": 8.0
+          },
+          "reason": "The null‑value punchline is a decent programmer joke, clear and original enough, though only relatable to a technical audience, reducing broader appeal."
+        },
+        {
+          "id": "mimbo-00001-04",
+          "ascii": "  [___]  \n  |> <|  \n /|_w_|->\n  / \\  ",
+          "genes": {
+            "eyes": "> <",
+            "mouth": "_w_",
+            "pose": "pointing",
+            "setup": "Mimbo told the router it could beat any ping test.",
+            "punchline": "Now it only does it in the mirror.",
+            "persona": "overconfident"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 50.0,
+          "components": {
+            "humor": 5.0,
+            "originality": 5.0,
+            "relatability": 4.0,
+            "shareability": 5.0,
+            "clarity": 8.0
+          },
+          "reason": "The mirror‑ping joke is a bit forced; the concept is understandable but not especially original or widely relatable, limiting its humor and share potential."
+        }
+      ]
+    }
+  ],
+  "note": "Generation 2 rejected: model must return one genome per slot. The checkpoint was saved before the error."
+}

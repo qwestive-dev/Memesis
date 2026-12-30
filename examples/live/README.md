@@ -2,13 +2,16 @@
 
 This directory is reserved for completed external model runs, executed by the
 [manual live trial workflow](../../.github/workflows/live-trial.yml).
-No run is included until a provider has actually responded and the complete
-ledger has passed verification.
+Complete ledgers are included only after replay verification. The historical
+`partial-52637686405.json` is a separately labeled public projection from the
+first external run artifact: its checkpoint and digest were checked, but
+the run stopped in generation two before full replay verification. It includes
+only the public results rather than request bodies or provider metadata.
 
 Each `run-*.json` contains the model names, GitHub run identifiers, model request
 bodies and parsed responses (without authorization headers), hashes of provider response
 IDs if supplied, reported token usage, all candidates, scores, lineages and
-selection decisions. Failed trials remain partial artifacts, not published results.
+selection decisions. Failed trials are not published as completed ledgers.
 
 Verify an archived ledger locally without another API call:
 

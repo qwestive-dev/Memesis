@@ -7,6 +7,7 @@ from pathlib import Path
 
 from memesis.mimbo.genome import TRAITS, PERSONAS
 from memesis.mimbo.grammar import SETUPS, PUNCHLINES
+from scripts.model_archive import load_trials
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -50,11 +51,12 @@ def build(out: Path) -> dict:
         "history": history,
         "worlds": world_rows,
         "score_source": archive["fitness_explanation"],
+        "model_trials": load_trials(ROOT),
         "browser_genes": {key: list(values) for key, values in
                           {**TRAITS, "setup": SETUPS, "punchline": PUNCHLINES, "persona": PERSONAS}.items()},
     }
     out.mkdir(parents=True, exist_ok=True)
-    for filename in ("index.html", "lab.css", "evolution.js", "live.js", "lab.js"):
+    for filename in ("index.html", "lab.css", "evolution.js", "live.js", "model-trials.js", "lab.js"):
         source, destination = ROOT / "site" / filename, out / filename
         if source.resolve() != destination.resolve():
             shutil.copyfile(source, destination)

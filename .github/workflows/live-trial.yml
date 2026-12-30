@@ -97,6 +97,7 @@ jobs:
           cp evidence/trial.json "$target"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$target"
+          python -m scripts.build_site --out site
+          git add "$target" site/records.json
           git commit -m "Record verified live model trial ${GITHUB_RUN_ID}"
           git push origin HEAD:main

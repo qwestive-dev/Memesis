@@ -18,8 +18,23 @@ class SiteBuildTests(unittest.TestCase):
             self.assertEqual(len(data["worlds"]), 3)
             self.assertTrue(all(len(row["genome_id"]) == 64 for row in data["history"]))
             self.assertEqual(json.loads((out / "records.json").read_text()), data)
-            for name in ("index.html", "lab.css", "evolution.js", "live.js", "lab.js", ".nojekyll"):
+            for name in ("index.html", "lab.css", "evolution.js", "live.js", "model-trials.js", "lab.js", ".nojekyll"):
                 self.assertTrue((out / name).is_file())
+
+    def test_model_archive_preserves_partial_status_and_ranking(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            trials = build(Path(tmp))["model_trials"]
+            first = next(row for row in trials if row["run_id"] == "52637686405")
+            self.assertEqual(first["status"], "incomplete")
+            self.assertEqual(first["planned_generations"], 2)
+            self.assertEqual(len(first["rounds"]), 1)
+            row = first["rounds"][0]
+            self.assertEqual(row["champion"], "mimbo-00001-01")
+            self.assertEqual(len(row["candidates"]), 6)
+            self.assertEqual(row["candidates"][0]["score"], 67)
+            self.assertEqual(row["candidates"][0]["components"]["clarity"], 9)
+            self.assertNotIn("calls", first)
+            self.assertNotIn("replay verified", first["verification"])
 
     def test_committed_static_payload_and_public_copy(self):
         committed = ROOT / "site"

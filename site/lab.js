@@ -159,7 +159,7 @@ function downloadMeme() {
   exportMeme(data.history[current]);
 }
 
-function exportMeme(row, live = false) {
+function exportMeme(row, live = false, model = false) {
   const canvas = create("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) { toast("Image export is unavailable"); return; }
@@ -186,7 +186,7 @@ function exportMeme(row, live = false) {
   ctx.fillStyle = "#101310"; ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.strokeStyle = "#343d32"; ctx.lineWidth = 2; ctx.strokeRect(25,25,950,canvas.height-50);
   ctx.fillStyle = "#caff70"; ctx.font = "bold 26px monospace"; ctx.fillText("memesis / mimbo", 50, 72);
-  ctx.fillStyle = "#9ca89a"; ctx.font = "18px monospace"; ctx.fillText("GEN " + generation(row.generation) + " / " + score(row.fitness) + " local fitness", 50, 103);
+  ctx.fillStyle = "#9ca89a"; ctx.font = "18px monospace"; ctx.fillText("GEN " + generation(row.generation) + " / " + score(row.fitness) + (model ? " model fitness" : " local fitness"), 50, 103);
   ctx.textAlign = "center"; ctx.font = "bold 57px monospace"; ctx.fillStyle = "#caff70";
   row.ascii.split("\n").forEach((line, i) => ctx.fillText(line, 500, 175 + i * 68));
   ctx.beginPath(); ctx.moveTo(50,435); ctx.lineTo(950,435); ctx.stroke();
@@ -195,12 +195,12 @@ function exportMeme(row, live = false) {
   for (const line of setup) { ctx.fillText(line,500,y); y += 42; }
   ctx.font = "bold 32px monospace"; ctx.fillStyle = "#eef2ea"; y += 13;
   for (const line of punch) { ctx.fillText(line,500,y); y += 42; }
-  ctx.font = "16px monospace"; ctx.fillStyle = "#9ca89a"; ctx.fillText((live ? "BROWSER" : "RECORDED") + " LOCAL SEARCH / NOT A HUMOR SCORE",500,canvas.height-48);
+  ctx.font = "16px monospace"; ctx.fillStyle = "#9ca89a"; ctx.fillText(model ? "RECORDED MODEL JUDGMENT / NOT HUMAN HUMOR" : (live ? "BROWSER" : "RECORDED") + " LOCAL SEARCH / NOT A HUMOR SCORE",500,canvas.height-48);
   canvas.toBlob(blob => {
     if (!blob) { toast("Image export failed"); return; }
     const url = URL.createObjectURL(blob), link = create("a");
     link.href = url;
-    link.download = (live ? "mimbo-browser-gen-" : "mimbo-gen-") + generation(row.generation) + ".png";
+    link.download = (model ? "mimbo-model-gen-" : live ? "mimbo-browser-gen-" : "mimbo-gen-") + generation(row.generation) + ".png";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast("Meme image saved");
@@ -209,7 +209,7 @@ function exportMeme(row, live = false) {
 
 async function start() {
   try {
-    const response = await fetch("./records.json?v=3");
+    const response = await fetch("./records.json?v=4");
     if (!response.ok) throw new Error("Archive request failed");
     data = await response.json();
     if (!data.history.length) throw new Error("Archive is empty");
@@ -242,6 +242,7 @@ async function start() {
       renderArchive();
     });
     $("archive-more").addEventListener("click", () => { visibleArchive += 6; renderArchive(); });
+    setupModelTrials(data.model_trials || []);
     setupLive(data.browser_genes);
     render(data.history.length - 1);
     renderArchive();

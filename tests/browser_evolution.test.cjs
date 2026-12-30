@@ -79,3 +79,39 @@ test("lab controls wire a seeded run, stepping, pausing and exporting", () => {
   assert.equal(image.live, true);
   el("live-export").click();
 });
+
+test("external trial explorer preserves real rankings, state and export labels", () => {
+  const fs = require("node:fs"), vm = require("node:vm");
+  class Element {
+    constructor(tag) { this.tag = tag; this.children = []; this.listeners = {}; this.classList = {toggle() {}}; }
+    addEventListener(name, handler) { this.listeners[name] = handler; }
+    setAttribute(key, value) { this[key] = value; }
+    replaceChildren(...children) { this.children = children; if (this.tag === "select") this.value = children[0]?.value ?? ""; }
+    append(...children) { this.children.push(...children); }
+    click() { this.listeners.click?.(); }
+  }
+  const elements = new Map(), el = id => {
+    if (!elements.has(id)) elements.set(id, new Element(["model-run","model-round"].includes(id) ? "select" : "div"));
+    return elements.get(id);
+  };
+  let exported;
+  const context = vm.createContext({
+    $: el, create(tag, text) { const e = new Element(tag); e.textContent = text; return e; },
+    score: n => n.toFixed(2), generation: n => String(n).padStart(3,"0"),
+    exportMeme(row, live, model) { exported = {row, live, model}; }
+  });
+  vm.runInContext(fs.readFileSync(require.resolve("../site/model-trials.js"),"utf8"),context);
+  const setup = vm.runInContext("setupModelTrials",context);
+  const partial = require("../site/records.json").model_trials.find(t => t.run_id === "52637686405");
+  setup([partial]);
+  assert.equal(el("model-score").textContent,"67.00 / 100");
+  assert.equal(el("model-status").textContent,"1/2 generations · incomplete");
+  assert.equal(el("model-population").children.length,6);
+  assert.equal(el("model-components").children.length,5);
+  el("model-population").children[1].click();
+  assert.equal(el("model-score").textContent,"61.50 / 100");
+  el("model-image").click();
+  assert.equal(exported.row.fitness,61.5);
+  assert.equal(exported.model,true);
+  assert.equal(exported.live,false);
+});

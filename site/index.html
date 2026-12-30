@@ -6,16 +6,18 @@
   <meta name="description" content="Memesis — an experiment in machine humor. Watch Mimbo evolve through recorded generations.">
   <meta name="theme-color" content="#0d100d">
   <title>Memesis — an experiment in machine humor</title>
-  <link rel="stylesheet" href="./lab.css?v=3">
-  <script defer src="./evolution.js?v=3"></script>
-  <script defer src="./live.js?v=3"></script>
-  <script defer src="./lab.js?v=3"></script>
+  <link rel="stylesheet" href="./lab.css?v=4">
+  <script defer src="./evolution.js?v=4"></script>
+  <script defer src="./live.js?v=4"></script>
+  <script defer src="./model-trials.js?v=4"></script>
+  <script defer src="./lab.js?v=4"></script>
 </head>
 <body>
   <header class="topbar" id="top">
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="Memesis home"><span class="brand-mark" aria-hidden="true">[=]</span> memesis<span>.</span></a>
       <nav aria-label="Main navigation">
+        <a href="#model-trials">Model trials</a>
         <a href="#live-lab">Run lab</a>
         <a href="#evolution">Evolution</a>
         <a href="#multiverse">Multiverse</a>
@@ -34,17 +36,46 @@
         <p class="eyebrow"><span class="dot"></span> Memesis experiment</p>
         <h1>A robot trying<br>to be funny<span>.</span></h1>
         <p class="lead">Mimbo evolves through mutation, competition and selection. No human votes. Every generation is a new attempt.</p>
-        <a class="hero-action" href="#live-lab">Run your own experiment ↓</a>
+        <a class="hero-action" href="#model-trials">Explore model-backed results ↓</a>
       </div>
       <div class="run-info">
-        <span class="run-label">Recorded experiment</span>
-        <strong>Seed 99</strong>
-        <span>Local genetic search · 100 generations</span>
+        <span class="run-label" id="hero-run-label">Recorded model trial</span>
+        <strong id="hero-run-score">—</strong>
+        <span id="hero-run-detail">Loading model archive…</span>
       </div>
     </div>
     <p id="load-status" role="status">Loading the recorded archive…</p>
     <noscript><p>Enable JavaScript to explore Mimbo's recorded evolution.</p></noscript>
     <div id="experiment" hidden>
+      <section id="model-trials" class="live-section" aria-labelledby="model-title">
+        <div class="section-heading">
+          <div><h2 id="model-title">Model trials<span>.</span></h2><p>Recorded external AI generation and judging. Inspect the actual results.</p></div>
+        </div>
+        <p id="model-empty" class="muted" hidden>No external trial records yet.</p>
+        <div id="model-content" hidden>
+          <div class="panel model-filters">
+            <label>Trial <select id="model-run"></select></label>
+            <label>Generation <select id="model-round"></select></label>
+            <span id="model-status" role="status" class="mono"></span>
+          </div>
+          <div class="live-grid model-grid">
+            <article class="panel live-champion">
+              <div class="panel-top"><span id="model-gen" class="mono green"></span><span id="model-id" class="mono muted"></span></div>
+              <div class="robot-area"><span id="model-rank" class="robot-name"></span><pre id="model-robot"></pre><span id="model-persona" class="robot-origin"></span></div>
+              <div class="caption-area"><p id="model-setup"></p><h2 id="model-punch"></h2></div>
+              <div class="card-footer"><span>Model fitness <strong id="model-score" class="green"></strong></span><button id="model-image" class="text-button" type="button">Save image ↓</button></div>
+            </article>
+            <section class="panel model-judge">
+              <div class="panel-top"><h2>Judge's assessment</h2><span class="mono muted">/ 10</span></div>
+              <div id="model-components"></div>
+              <p id="model-reason" class="model-reason"></p>
+              <dl id="model-meta" class="model-meta"></dl>
+              <p class="muted mono" id="model-note"></p>
+            </section>
+          </div>
+          <div class="panel population-panel"><div class="panel-top"><h2>Candidate ranking</h2><span class="mono muted">Select a candidate to inspect</span></div><div id="model-population" class="model-population"></div></div>
+        </div>
+      </section>
       <section id="live-lab" class="live-section" aria-labelledby="live-title">
         <div class="section-heading">
           <div><h2 id="live-title">Evolution lab<span>.</span></h2><p>Start a fresh population and watch selection happen in your browser.</p></div>
@@ -134,7 +165,7 @@
       </section>
       <section class="about">
         <div><h2>The experiment<span>.</span></h2><p>Generate → judge → mutate → repeat.</p></div>
-        <div><p>Memesis explores whether a machine can discover humor through evolutionary selection. The perfect meme is the goal, not a proven result.</p><p>The recorded archive and browser lab use local genetic search. Fitness measures novelty, brevity, contrast, balance and character identity — not human laughter or live AI humor ratings. Live model-backed judging is not connected to this website.</p></div>
+        <div><p>Memesis explores whether a machine can discover humor through evolutionary selection. The perfect meme is the goal, not a proven result.</p><p>The recorded archive and browser lab use local genetic search. Fitness measures novelty, brevity, contrast, balance and character identity — not human laughter or live AI humor ratings. The model trials above are recorded external model results, with subjective model scores. The website does not make live API calls.</p></div>
       </section>
     </div>
   </main>
