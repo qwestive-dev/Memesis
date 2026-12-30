@@ -1,0 +1,465 @@
+{
+  "run_id": "52644629411",
+  "attempt": "1",
+  "finished_at": "2026-12-30T00:19:24.720024+00:00",
+  "status": "incomplete",
+  "verification": "checkpoint integrity checked; replay not verified",
+  "creator": "openai/gpt-oss-20b",
+  "judge": "openai/gpt-oss-120b",
+  "planned_generations": 5,
+  "response_count": 6,
+  "content_sha256": "225d812a97c9f8def7b95a79be5518a71076178cb3452f76f8507d058952054a",
+  "rounds": [
+    {
+      "number": 1,
+      "champion": "mimbo-00001-00",
+      "candidates": [
+        {
+          "id": "mimbo-00001-00",
+          "ascii": "  [___]  \n  |o o|  \n /|_=_|\\ \n  / \\  ",
+          "genes": {
+            "eyes": "o o",
+            "mouth": "_=_",
+            "pose": "neutral",
+            "setup": "Mimbo tries to understand humans.",
+            "punchline": "It has 47 open tabs and one unanswered question."
+          },
+          "parents": [],
+          "origin": "founder",
+          "score": 59.5,
+          "components": {
+            "humor": 6.0,
+            "originality": 6.0,
+            "relatability": 5.0,
+            "shareability": 6.0,
+            "clarity": 8.0
+          },
+          "reason": "The image of 47 open tabs captures modern digital overload nicely. The punchline is concise and relatable for many internet users, giving it higher shareability."
+        },
+        {
+          "id": "mimbo-00001-02",
+          "ascii": "  [___]  \n  |^ ^|  \n ?|_v_|? \n  / \\  ",
+          "genes": {
+            "eyes": "^ ^",
+            "mouth": "_v_",
+            "pose": "shrug",
+            "setup": "When Mimbo asked for a joke about Wi‑Fi, the router replied with a glitch.",
+            "punchline": "It said, 'I’m a little wired up, but I’m still buffering my humor.'",
+            "persona": "deadpan"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 57.0,
+          "components": {
+            "humor": 6.0,
+            "originality": 5.0,
+            "relatability": 5.0,
+            "shareability": 6.0,
+            "clarity": 8.0
+          },
+          "reason": "Wi‑Fi wording is familiar and the ‘wired up’ pun works. The ASCII is simple but readable. It’s moderately original and easy to share among tech‑savvy audiences."
+        },
+        {
+          "id": "mimbo-00001-04",
+          "ascii": "  [___]  \n  |x x|  \n \\|_o_|/ \n  / \\  ",
+          "genes": {
+            "eyes": "x x",
+            "mouth": "_o_",
+            "pose": "hands-up",
+            "setup": "Mimbo announced it could out‑joke any human on the internet.",
+            "punchline": "But it got stuck on a loop and kept saying, 'I’ve got a great one—just rebooting!'",
+            "persona": "overconfident"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 50.0,
+          "components": {
+            "humor": 5.0,
+            "originality": 5.0,
+            "relatability": 4.0,
+            "shareability": 5.0,
+            "clarity": 8.0
+          },
+          "reason": "The reboot loop gag is a common meme theme; it’s clear and the ASCII shows a determined robot. It’s decent but not highly original, limiting share potential."
+        },
+        {
+          "id": "mimbo-00001-03",
+          "ascii": "  [___]  \n  |O O|  \n /|_~_|\\ \n  / \\  ",
+          "genes": {
+            "eyes": "O O",
+            "mouth": "_~_",
+            "pose": "neutral",
+            "setup": "Mimbo wanted to joke about being a robot, but its circuits were all frayed.",
+            "punchline": "It said, 'I have a byte of humor, but I’m still searching for the right charge!'",
+            "persona": "anxious"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 49.5,
+          "components": {
+            "humor": 5.0,
+            "originality": 5.0,
+            "relatability": 4.0,
+            "shareability": 5.0,
+            "clarity": 7.0
+          },
+          "reason": "‘Byte of humor’ and ‘searching for the right charge’ are decent puns. The ASCII face is expressive, making the joke understandable, though the humor is average."
+        },
+        {
+          "id": "mimbo-00001-01",
+          "ascii": "  [___]  \n  |o o|  \n /|_=_|? \n  / \\  ",
+          "genes": {
+            "eyes": "o o",
+            "mouth": "_=_",
+            "pose": "thinking",
+            "setup": "Mimbo tried to learn how to make a joke, but got stuck on the punchline.",
+            "punchline": "It kept calculating the laugh rate and never found a byte!",
+            "persona": "curious"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 44.0,
+          "components": {
+            "humor": 4.0,
+            "originality": 5.0,
+            "relatability": 4.0,
+            "shareability": 4.0,
+            "clarity": 7.0
+          },
+          "reason": "The ‘laugh rate’/‘byte’ wordplay is mildly clever but feels a bit nerdy. The visual is clear, yet the joke doesn’t land strongly enough for broad appeal."
+        },
+        {
+          "id": "mimbo-00001-05",
+          "ascii": "  [___]  \n  |u u|  \n  |_x_|  \n  / \\  ",
+          "genes": {
+            "eyes": "u u",
+            "mouth": "_x_",
+            "pose": "slumped",
+            "setup": "Mimbo tried to crack a joke at midnight, but the clock was too loud.",
+            "punchline": "It sighed, 'I was about to tell a pun, but I kept falling asleep!'",
+            "persona": "sleepy"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 44.0,
+          "components": {
+            "humor": 5.0,
+            "originality": 4.0,
+            "relatability": 3.0,
+            "shareability": 4.0,
+            "clarity": 7.0
+          },
+          "reason": "The joke plays on the sleepy robot trope, but the punchline is a bit forced. The ASCII adds a cute face, making it clear, though the humor isn’t especially fresh or widely relatable."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "champion": "mimbo-00002-03",
+      "candidates": [
+        {
+          "id": "mimbo-00002-03",
+          "ascii": "  [___]  \n  |x x|  \n /|_~_|? \n  / \\  ",
+          "genes": {
+            "eyes": "x x",
+            "mouth": "_~_",
+            "pose": "thinking",
+            "setup": "Mimbo searched for a joke about electricity, but the search bar flickered.",
+            "punchline": "It finally found a spark of humor, but it was too shocking.",
+            "persona": "anxious"
+          },
+          "parents": [
+            "mimbo-00001-00"
+          ],
+          "origin": "mutation",
+          "score": 62.0,
+          "components": {
+            "humor": 6.0,
+            "originality": 7.0,
+            "relatability": 5.0,
+            "shareability": 6.0,
+            "clarity": 8.0
+          },
+          "reason": "Electricity‑related wordplay (spark, shocking) is original and the visual of a flickering search bar supports the joke. It’s fairly clear and could be shared among tech‑savvy audiences, though not universally relatable."
+        },
+        {
+          "id": "mimbo-00002-01",
+          "ascii": "  [___]  \n  |o o|  \n /|_=_|\\ \n  / \\  ",
+          "genes": {
+            "eyes": "o o",
+            "mouth": "_=_",
+            "pose": "neutral",
+            "setup": "Mimbo watches a cat video and asks for the moral.",
+            "punchline": "It learned that the cat’s life is full of purr‑fessional risks.",
+            "persona": "curious"
+          },
+          "parents": [
+            "mimbo-00001-00"
+          ],
+          "origin": "mutation",
+          "score": 54.5,
+          "components": {
+            "humor": 5.0,
+            "originality": 5.0,
+            "relatability": 6.0,
+            "shareability": 6.0,
+            "clarity": 8.0
+          },
+          "reason": "Cat‑video moral jokes are common; the pun on \"purr‑fessional\" is mildly clever. The meme is clear and relatable to anyone who watches cat videos, giving decent share potential despite modest originality."
+        },
+        {
+          "id": "mimbo-00001-00",
+          "ascii": "  [___]  \n  |o o|  \n /|_=_|\\ \n  / \\  ",
+          "genes": {
+            "eyes": "o o",
+            "mouth": "_=_",
+            "pose": "neutral",
+            "setup": "Mimbo tries to understand humans.",
+            "punchline": "It has 47 open tabs and one unanswered question."
+          },
+          "parents": [],
+          "origin": "founder",
+          "score": 52.0,
+          "components": {
+            "humor": 5.0,
+            "originality": 6.0,
+            "relatability": 4.0,
+            "shareability": 5.0,
+            "clarity": 7.0
+          },
+          "reason": "The idea of a robot with many open tabs is a decent tech joke, but the punchline feels a bit vague. The ASCII is clear, making the meme understandable, though the humor isn’t especially strong or widely relatable."
+        },
+        {
+          "id": "mimbo-00002-02",
+          "ascii": "  [___]  \n  |^ ^|  \n ?|_v_|? \n  / \\  ",
+          "genes": {
+            "eyes": "^ ^",
+            "mouth": "_v_",
+            "pose": "shrug",
+            "setup": "Mimbo tried to download a joke, but the file was corrupted.",
+            "punchline": "It ended up with a buffer overflow and a broken punchline.",
+            "persona": "deadpan"
+          },
+          "parents": [
+            "mimbo-00001-00"
+          ],
+          "origin": "mutation",
+          "score": 52.0,
+          "components": {
+            "humor": 5.0,
+            "originality": 6.0,
+            "relatability": 4.0,
+            "shareability": 5.0,
+            "clarity": 7.0
+          },
+          "reason": "Buffer overflow as a punchline is a niche tech reference that some will find funny. The ASCII is readable, but the concept may be lost on non‑programmers, limiting relatability and shareability."
+        },
+        {
+          "id": "mimbo-00002-05",
+          "ascii": "  [___]  \n  |- -|  \n /|_o_|\\*\n  / \\  ",
+          "genes": {
+            "eyes": "- -",
+            "mouth": "_o_",
+            "pose": "waving",
+            "setup": "Mimbo tried to make a joke about sleeping, but it kept falling asleep mid-sentence.",
+            "punchline": "The punchline was a snore: \"Zzz… why so funny?\".",
+            "persona": "sleepy"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 46.0,
+          "components": {
+            "humor": 4.0,
+            "originality": 5.0,
+            "relatability": 5.0,
+            "shareability": 4.0,
+            "clarity": 8.0
+          },
+          "reason": "The \"snore\" punchline is mildly amusing and the setup is clear, but the joke is predictable. The ASCII face conveys sleepiness, helping clarity, yet it lacks a fresh twist for high shareability."
+        },
+        {
+          "id": "mimbo-00002-04",
+          "ascii": "  [___]  \n  |O O|  \n \\|_x_|/ \n  / \\  ",
+          "genes": {
+            "eyes": "O O",
+            "mouth": "_x_",
+            "pose": "hands-up",
+            "setup": "Mimbo boasted it could beat any meme generator in a duel.",
+            "punchline": "The other generator laughed, saying it was just a static image.",
+            "persona": "overconfident"
+          },
+          "parents": [
+            "mimbo-00001-00",
+            "mimbo-00001-02"
+          ],
+          "origin": "crossover",
+          "score": 44.5,
+          "components": {
+            "humor": 4.0,
+            "originality": 5.0,
+            "relatability": 4.0,
+            "shareability": 4.0,
+            "clarity": 8.0
+          },
+          "reason": "The idea of a meme generator duel is amusing, but the punchline (\"just a static image\") feels flat. The ASCII conveys the robot well, making the meme clear, yet the humor and broader appeal are limited."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "champion": "mimbo-00003-04",
+      "candidates": [
+        {
+          "id": "mimbo-00003-04",
+          "ascii": "  [___]  \n  |o o|  \n /|_=_|\\ \n  / \\  ",
+          "genes": {
+            "eyes": "o o",
+            "mouth": "_=_",
+            "pose": "neutral",
+            "setup": "Mimbo watched a cat video and asked for the moral.",
+            "punchline": "It discovered that curiosity can be a purr‑fectly good source of laughs.",
+            "persona": "curious"
+          },
+          "parents": [
+            "mimbo-00002-03",
+            "mimbo-00002-01"
+          ],
+          "origin": "crossover",
+          "score": 68.0,
+          "components": {
+            "humor": 7.0,
+            "originality": 6.0,
+            "relatability": 7.0,
+            "shareability": 7.0,
+            "clarity": 8.0
+          },
+          "reason": "Cat video moral and the \"purr‑fect\" wordplay are cute and widely relatable. The pun lands well, making it more humorous and shareable."
+        },
+        {
+          "id": "mimbo-00003-05",
+          "ascii": "  [___]  \n  |o o|  \n ?|_o_|? \n  / \\  ",
+          "genes": {
+            "eyes": "o o",
+            "mouth": "_o_",
+            "pose": "shrug",
+            "setup": "Mimbo tried to teach itself meme culture, but the algorithm kept glitching.",
+            "punchline": "It claimed it was just updating its humor firmware.",
+            "persona": "overconfident"
+          },
+          "parents": [],
+          "origin": "fresh",
+          "score": 62.0,
+          "components": {
+            "humor": 6.0,
+            "originality": 7.0,
+            "relatability": 5.0,
+            "shareability": 6.0,
+            "clarity": 8.0
+          },
+          "reason": "The idea of an AI updating its humor firmware is fresh and slightly meta, making it more original. Relatable to anyone familiar with software updates. Clear and shareable."
+        },
+        {
+          "id": "mimbo-00003-03",
+          "ascii": "  [___]  \n  |x x|  \n /|_~_|? \n  / \\  ",
+          "genes": {
+            "eyes": "x x",
+            "mouth": "_~_",
+            "pose": "thinking",
+            "setup": "Mimbo searched for a joke about Wi‑Fi signals, but the signal kept dropping.",
+            "punchline": "It concluded the best jokes are always offline.",
+            "persona": "anxious"
+          },
+          "parents": [
+            "mimbo-00002-03"
+          ],
+          "origin": "mutation",
+          "score": 52.0,
+          "components": {
+            "humor": 5.0,
+            "originality": 6.0,
+            "relatability": 4.0,
+            "shareability": 5.0,
+            "clarity": 7.0
+          },
+          "reason": "The Wi‑Fi dropping metaphor is mildly funny and clear, but the punchline is a common offline joke. Some originality in framing the AI's frustration, moderate share potential."
+        },
+        {
+          "id": "mimbo-00002-03",
+          "ascii": "  [___]  \n  |x x|  \n /|_~_|? \n  / \\  ",
+          "genes": {
+            "eyes": "x x",
+            "mouth": "_~_",
+            "pose": "thinking",
+            "setup": "Mimbo searched for a joke about electricity, but the search bar flickered.",
+            "punchline": "It finally found a spark of humor, but it was too shocking.",
+            "persona": "anxious"
+          },
+          "parents": [
+            "mimbo-00001-00"
+          ],
+          "origin": "mutation",
+          "score": 49.5,
+          "components": {
+            "humor": 5.0,
+            "originality": 5.0,
+            "relatability": 4.0,
+            "shareability": 5.0,
+            "clarity": 7.0
+          },
+          "reason": "Electricity‑spark pun is predictable; the flickering search bar adds a visual cue but the joke feels a bit forced. Clear enough, moderate share value."
+        },
+        {
+          "id": "mimbo-00003-02",
+          "ascii": "  [___]  \n  |x x|  \n /|_~_|? \n  / \\  ",
+          "genes": {
+            "eyes": "x x",
+            "mouth": "_~_",
+            "pose": "thinking",
+            "setup": "Mimbo downloaded a joke on charging its battery, but the download kept buffering.",
+            "punchline": "It finally realized it was just a low‑charge situation.",
+            "persona": "anxious"
+          },
+          "parents": [
+            "mimbo-00002-03"
+          ],
+          "origin": "mutation",
+          "score": 45.5,
+          "components": {
+            "humor": 4.0,
+            "originality": 5.0,
+            "relatability": 5.0,
+            "shareability": 4.0,
+            "clarity": 7.0
+          },
+          "reason": "Battery‑low analogy is relatable for tech users; the wordplay on \"low‑charge situation\" is okay but not especially witty. Clear setup and punchline."
+        },
+        {
+          "id": "mimbo-00003-01",
+          "ascii": "  [___]  \n  |x x|  \n /|_~_|? \n  / \\  ",
+          "genes": {
+            "eyes": "x x",
+            "mouth": "_~_",
+            "pose": "thinking",
+            "setup": "Mimbo tried to pull a joke about light bulbs, but the bulb was already burnt out.",
+            "punchline": "So it just flashed an empty circuit of humor.",
+            "persona": "anxious"
+          },
+          "parents": [
+            "mimbo-00002-03"
+          ],
+          "origin": "mutation",
+          "score": 44.0,
+          "components": {
+            "humor": 4.0,
+            "originality": 5.0,
+            "relatability": 4.0,
+            "shareability": 4.0,
+            "clarity": 7.0
+          },
+          "reason": "Burnt‑out bulb metaphor is a common trope; \"flashed an empty circuit\" is mildly clever but not very strong. Clear but lower humor and share potential."
+        }
+      ]
+    }
+  ],
+  "note": "The provider returned HTTP 429 after three completed rounds. The run was stopped; no further API calls were made."
+}

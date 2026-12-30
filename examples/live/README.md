@@ -7,6 +7,9 @@ Complete ledgers are included only after replay verification. The historical
 first external run artifact: its checkpoint and digest were checked, but
 the run stopped in generation two before full replay verification. It includes
 only the public results rather than request bodies or provider metadata.
+The later [partial run 52644629411](partial-52644629411.json) recorded three
+completed rounds (59.5, 62 and 68) before the provider returned HTTP 429.
+Its checkpoint and digest were checked; it is not a completed or replay-verified trial.
 
 The first complete archived run, [52644148009](run-52644148009-1.json),
 contains two generations and four recorded model responses.

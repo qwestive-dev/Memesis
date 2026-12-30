@@ -45,9 +45,13 @@ def project(record: dict, *, partial: bool = False) -> dict:
 
 
 def load_trials(root: Path) -> list:
-    # Historical incomplete run is a curated projection, not a replay-certified trial.
-    partial = root / "examples/live/partial-52637686405.json"
-    trials = [json.loads(partial.read_text(encoding="utf-8"))] if partial.exists() else []
+    # Incomplete runs are explicitly labeled curated projections, not replay-certified ledgers.
+    trials = []
+    for path in sorted((root / "examples/live").glob("partial-*.json")):
+        row = json.loads(path.read_text(encoding="utf-8"))
+        if row["status"] != "incomplete" or not row["rounds"] or row["verification"] != "checkpoint integrity checked; replay not verified":
+            raise ValueError("Invalid partial trial projection")
+        trials.append(row)
     for path in sorted((root / "examples/live").glob("run-*.json")):
         trials.append(project(json.loads(path.read_text(encoding="utf-8"))))
     return sorted(trials, key=lambda row: row["finished_at"], reverse=True)

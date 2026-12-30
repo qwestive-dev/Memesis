@@ -12,7 +12,7 @@ function setupModelTrials(trials) {
   trials = trials.filter(t => t.rounds.length);
   const latest = trials[0], latestRound = latest.rounds[latest.rounds.length - 1];
   $("hero-run-score").textContent = score(latestRound.candidates[0].score) + " / 100";
-  $("hero-run-detail").textContent = "Model fitness · " + latest.rounds.length + " completed gen" + (latest.rounds.length === 1 ? "" : "s");
+  $("hero-run-detail").textContent = "Model fitness · " + latest.rounds.length + " completed gen" + (latest.rounds.length === 1 ? "" : "s") + " · " + latest.status;
   $("model-content").hidden = false;
   let selected;
   run.replaceChildren(...trials.map((t, i) => {

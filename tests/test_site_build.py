@@ -46,6 +46,15 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(second["candidates"][0]["score"], 66)
         self.assertEqual(second["candidates"][0]["parents"], [first["champion"]])
 
+    def test_rate_limited_trial_is_labeled_incomplete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            trial = next(t for t in build(Path(tmp))["model_trials"] if t["run_id"] == "52644629411")
+        self.assertEqual(trial["status"], "incomplete")
+        self.assertEqual(trial["planned_generations"], 5)
+        self.assertEqual(trial["response_count"], 6)
+        self.assertEqual([r["candidates"][0]["score"] for r in trial["rounds"]], [59.5, 62, 68])
+        self.assertEqual(len(trial["rounds"][-1]["candidates"][0]["parents"]), 2)
+
     def test_committed_static_payload_and_public_copy(self):
         committed = ROOT / "site"
         with tempfile.TemporaryDirectory() as tmp:
