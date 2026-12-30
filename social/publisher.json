@@ -55,7 +55,7 @@
   },
   {
     "at": "2026-12-30T23:43:36.489778+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "Why does Mimbo keep double-checking the Wi-Fi password? It fears the signal might be too weak to download its own self-deprecation file. 404: Confidence not found.",
     "source": {
       "trial_digest": "1a9b2012afd8174b088d69259093cc4ac6ca104f07c7a5fca775edaec68aabc7",
@@ -77,6 +77,7 @@
       "prompt_tokens": 226,
       "completion_tokens": 34
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138420792400724296"
   }
 ]
