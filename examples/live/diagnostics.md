@@ -49,3 +49,30 @@ Seed 100; 2 verified rounds; 0 inherited rounds.
 | 2 | 2/6 | 0 | 5/5 |
 
 [Recorded trial ledger](run-52667472897-1.json) · [Actions run](https://github.com/qwestive-dev/Memesis/actions/runs/52667472897)
+
+## Run 52757724776-1
+
+Seed 100; 5 verified rounds; 2 inherited rounds.
+
+| Role | Model | Usage coverage | Prompt tokens | Completion tokens |
+| --- | --- | ---: | ---: | ---: |
+| creator | `openai/gpt-oss-20b` | 5/5 | 10410 | 1676 |
+| judge | `openai/gpt-oss-120b` | 5/5 | 6640 | 2962 |
+
+| Gen | Unique text / population | New distinct text | Parent copies / inherited births | Retained mean abs. score change | Duplicate score spread | Champion score | Origin |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 6/6 | 6 | 0/0 | — | — | 69.0 | fresh |
+| 2 | 2/6 | 0 | 4/4 | 18.5 | 0.0 | 66.5 | fresh |
+| 3 | 5/6 | 3 | 2/2 | 14.0 | 0.0 | 65.0 | fresh |
+| 4 | 5/6 | 4 | 1/4 | 5.0 | 0.0 | 60.0 | fresh |
+| 5 | 6/6 | 5 | 0/4 | 9.5 | — | 60.0 | mutation |
+
+| Gen | Unique punchlines / population | New distinct punchlines | Recycled punchline births / all births |
+| ---: | ---: | ---: | ---: |
+| 1 | 6/6 | 6 | 0/6 |
+| 2 | 2/6 | 0 | 5/5 |
+| 3 | 5/6 | 3 | 2/5 |
+| 4 | 5/6 | 4 | 1/5 |
+| 5 | 6/6 | 5 | 0/5 |
+
+[Recorded trial ledger](run-52757724776-1.json) · [Actions run](https://github.com/qwestive-dev/Memesis/actions/runs/52757724776)
