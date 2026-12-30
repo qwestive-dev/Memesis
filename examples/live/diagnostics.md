@@ -107,3 +107,38 @@ Seed 100; 7 verified rounds; 5 inherited rounds.
 | 7 | 6/6 | 5 | 0/5 |
 
 [Recorded trial ledger](run-52770158106-1.json) · [Actions run](https://github.com/qwestive-dev/Memesis/actions/runs/52770158106)
+
+## Run 52864087685-1
+
+Seed 100; 9 verified rounds; 7 inherited rounds.
+
+| Role | Model | Usage coverage | Prompt tokens | Completion tokens |
+| --- | --- | ---: | ---: | ---: |
+| creator | `openai/gpt-oss-20b` | 9/9 | 21546 | 3312 |
+| judge | `openai/gpt-oss-120b` | 9/9 | 11954 | 5299 |
+
+| Gen | Unique text / population | New distinct text | Parent copies / inherited births | Retained mean abs. score change | Duplicate score spread | Champion score | Origin |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 6/6 | 6 | 0/0 | — | — | 69.0 | fresh |
+| 2 | 2/6 | 0 | 4/4 | 18.5 | 0.0 | 66.5 | fresh |
+| 3 | 5/6 | 3 | 2/2 | 14.0 | 0.0 | 65.0 | fresh |
+| 4 | 5/6 | 4 | 1/4 | 5.0 | 0.0 | 60.0 | fresh |
+| 5 | 6/6 | 5 | 0/4 | 9.5 | — | 60.0 | mutation |
+| 6 | 6/6 | 5 | 0/4 | 2.0 | — | 70.0 | crossover |
+| 7 | 6/6 | 5 | 0/4 | 7.5 | — | 62.5 | crossover |
+| 8 | 6/6 | 5 | 0/4 | 7.0 | — | 69.5 | crossover |
+| 9 | 5/6 | 3 | 2/2 | 17.5 | 0.0 | 57.5 | fresh |
+
+| Gen | Unique punchlines / population | New distinct punchlines | Recycled punchline births / all births |
+| ---: | ---: | ---: | ---: |
+| 1 | 6/6 | 6 | 0/6 |
+| 2 | 2/6 | 0 | 5/5 |
+| 3 | 5/6 | 3 | 2/5 |
+| 4 | 5/6 | 4 | 1/5 |
+| 5 | 6/6 | 5 | 0/5 |
+| 6 | 6/6 | 5 | 0/5 |
+| 7 | 6/6 | 5 | 0/5 |
+| 8 | 6/6 | 5 | 0/5 |
+| 9 | 5/6 | 3 | 2/5 |
+
+[Recorded trial ledger](run-52864087685-1.json) · [Actions run](https://github.com/qwestive-dev/Memesis/actions/runs/52864087685)
