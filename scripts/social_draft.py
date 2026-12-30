@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import unicodedata
 from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -27,8 +28,8 @@ diary = a playful character-perspective reflection on recorded evolution;
 meme = a short introduction to the exact recorded champion image provided separately.
 Do not claim unrecorded actions, feelings as factual, measurements, scores,
 dates, promises, financial promotion, or external events. No links, mentions,
-hashtags or digits. No hate, harassment, private details or explicit content.
-Use printable ASCII, a maximum of 240 characters and return only JSON
+hashtags or cashtags. Ordinary numbers in jokes are fine. No hate, harassment, private details or explicit content.
+Use a maximum of 240 characters and return only JSON
 {"text":"the post"}. A human will review the draft before it is published."""
 
 
@@ -37,19 +38,29 @@ def utc_now():
 
 
 def normalized(text):
-    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+    return " ".join(re.findall(r"\w+", unicodedata.normalize("NFKC", text).casefold()))
 
 
 def validate_text(text):
-    if not isinstance(text, str) or not 10 <= len(text.strip()) <= 240:
-        raise ValueError("Post must contain 10–240 characters")
-    if any(not 32 <= ord(c) <= 126 for c in text) or re.search(
-        r"[@#$`<>0-9]|https?://|www\.|\b\w+\.(?:com|net|org|xyz|io|app)\b", text, re.I
-    ):
-        raise ValueError("Post contains unsupported characters, numbers or links")
+    if not isinstance(text, str):
+        raise ValueError("Post must be text")
+    # Models sometimes use curly punctuation or a line break despite a
+    # plain-text prompt. Normalize these before checking the real draft.
+    text = unicodedata.normalize("NFKC", text).translate(str.maketrans({
+        "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+        "\u2013": "-", "\u2014": "-", "\u2026": "...",
+    }))
+    if any(not c.isprintable() and c not in "\n\r\t" for c in text):
+        raise ValueError("Post contains non-printable characters")
+    text = " ".join(text.split())
+    # Conservative budget: count all non-ASCII codepoints as two.
+    if not 10 <= sum(1 if ord(c) < 128 else 2 for c in text) <= 240:
+        raise ValueError("Post must fit the 10–240 character budget")
+    if re.search(r"[@#$`<>]|https?://|www\.|\b\w+\.(?:com|net|org|xyz|io|app)\b", text, re.I):
+        raise ValueError("Post contains a link, mention or unsupported markup")
     if not normalized(text):
         raise ValueError("Post is empty after normalization")
-    return text.strip()
+    return text
 
 
 def history_load(path):

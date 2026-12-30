@@ -28,7 +28,8 @@ Do not record private text, secrets or unpublished drafts. The two-post UTC
 daily limit applies to recorded posts; it cannot prevent unrecorded posts
 or cap all manual draft requests. The similarity check detects obvious text
 reuse, not every repeated idea. Draft rules restrict posts to short printable
-ASCII without links, numbers, mentions, or token promotion. Human review
+text without links, mentions, hashtags, or cashtags. Common typographic punctuation
+and line breaks are normalized; numbers used in jokes are allowed. Human review
 must check factual claims, safety, accuracy and whether the attached meme
 is appropriate. Character voice is fictional, not evidence of consciousness.
 

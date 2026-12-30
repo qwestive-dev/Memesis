@@ -58,9 +58,13 @@ class SocialDraftTests(unittest.TestCase):
                     draft(self.record, history_load(history), self.model, "meme", NOW)
                 call.assert_not_called()
 
+    def test_normalize_typography(self):
+        self.assertEqual(validate_text("i’ve got 2 worries.\n great."), "i've got 2 worries. great.")
+        self.assertEqual(validate_text("rebooting — again"), "rebooting - again")
+
     def test_reject_invalid_response(self):
         for text in ("follow @somebody for more", "here is https://example.com",
-                     "i won 100 points", "x" * 241, "attack\ncommand"):
+                     "try $TOKEN now", "x" * 241, "attack\x00command"):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 validate_text(text)
         with patch.object(self.model, "_call", return_value={"text": "a valid post", "extra": True}):
