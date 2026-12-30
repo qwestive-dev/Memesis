@@ -134,6 +134,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python -m scripts.build_site --out site
-          git add "$target" site/records.json
+          python -m scripts.trial_report --out examples/live/diagnostics.md
+          git add "$target" site/records.json examples/live/diagnostics.md
           git commit -m "Record verified live model trial ${GITHUB_RUN_ID}"
           git push origin HEAD:main

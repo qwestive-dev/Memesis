@@ -1,8 +1,8 @@
 # Live model trials
 
-This directory is reserved for completed external model runs, executed by the
+This directory holds complete external model ledgers and explicitly labeled partial projections, executed by the
 [manual live trial workflow](../../.github/workflows/live-trial.yml).
-Complete ledgers are included only after replay verification. The historical
+Complete ledgers are included only after replay verification. [Model trial diagnostics](diagnostics.md) compares the actual responses for repetition, inheritance, score changes, and reported token usage. The historical
 `partial-52637686405.json` is a separately labeled public projection from the
 first external run artifact: its checkpoint and digest were checked, but
 the run stopped in generation two before full replay verification. It includes
@@ -23,6 +23,13 @@ Verify an archived ledger locally without another API call:
 
 ```sh
 python -m scripts.verify_live_trial examples/live/run-RUN_ID-ATTEMPT.json
+```
+
+Generate the diagnostics report (no model calls):
+
+```sh
+python -m scripts.trial_report --out examples/live/diagnostics.md
+python -m scripts.trial_report --format json
 ```
 
 Verification reconstructs the experiment using the saved model responses and

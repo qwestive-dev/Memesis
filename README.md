@@ -129,7 +129,7 @@ rated 64/100 to its mutation rated 66/100. The saved responses reproduce both
 generations in an offline replay. A subsequent five-generation request
 completed three rounds (59.5, 62, 68) before an HTTP 429 provider restriction
 stopped the run. Its partial checkpoint is archived separately. Neither trial
-proves objective improvement in humor. [Setup instructions](docs/LIVE_RUN.md) · [Live trial archive](examples/live/README.md).
+proves objective improvement in humor. [Setup instructions](docs/LIVE_RUN.md) · [Live trial archive](examples/live/README.md) · [AI trial diagnostics](examples/live/diagnostics.md).
 
 ## Let a model judge
 

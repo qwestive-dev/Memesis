@@ -1,0 +1,40 @@
+# Model trial diagnostics
+
+Computed from the saved, replay-verified external model responses. No additional API calls.
+Caption identity uses normalized setup and punchline text, not semantic similarity or visual identity.
+Identical text can receive different scores because ASCII appearance can vary.
+Changes in a retained candidate's score reflect a new judging context, not a mutation.
+Resumed ledgers include earlier rounds; totals across separate ledgers must not be added as independent observations.
+Only reported token counts are shown; missing usage is unknown, not zero-cost.
+
+## Run 52644148009-1
+
+Seed 99; 2 verified rounds; 0 inherited rounds.
+
+| Role | Model | Usage coverage | Prompt tokens | Completion tokens |
+| --- | --- | ---: | ---: | ---: |
+| creator | `openai/gpt-oss-20b` | 2/2 | 3800 | 655 |
+| judge | `openai/gpt-oss-120b` | 2/2 | 2642 | 1292 |
+
+| Gen | Unique text / population | New distinct text | Parent copies / inherited births | Retained mean abs. score change | Duplicate score spread | Champion score | Origin |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 6/6 | 6 | 0/0 | — | — | 64.0 | founder |
+| 2 | 6/6 | 4 | 1/4 | 10.0 | — | 66.0 | mutation |
+
+[Recorded trial ledger](run-52644148009-1.json) · [Actions run](https://github.com/qwestive-dev/Memesis/actions/runs/52644148009)
+
+## Run 52667472897-1
+
+Seed 100; 2 verified rounds; 0 inherited rounds.
+
+| Role | Model | Usage coverage | Prompt tokens | Completion tokens |
+| --- | --- | ---: | ---: | ---: |
+| creator | `openai/gpt-oss-20b` | 2/2 | 3851 | 657 |
+| judge | `openai/gpt-oss-120b` | 2/2 | 2643 | 1159 |
+
+| Gen | Unique text / population | New distinct text | Parent copies / inherited births | Retained mean abs. score change | Duplicate score spread | Champion score | Origin |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 6/6 | 6 | 0/0 | — | — | 69.0 | fresh |
+| 2 | 2/6 | 0 | 4/4 | 18.5 | 0.0 | 66.5 | fresh |
+
+[Recorded trial ledger](run-52667472897-1.json) · [Actions run](https://github.com/qwestive-dev/Memesis/actions/runs/52667472897)
