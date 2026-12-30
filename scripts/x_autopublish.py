@@ -37,7 +37,7 @@ def guard(ledger, stamp, limit):
     recent = [r for r in ledger if datetime.fromisoformat(r["at"]) > stamp - timedelta(days=1)]
     if len(recent) >= limit or (len(recent)+1)*RESERVE_CENTS > DAILY_CENTS:
         raise ValueError("Rolling daily budget or post limit reached")
-    if recent and stamp - datetime.fromisoformat(recent[-1]["at"]) < timedelta(minutes=30):
+    if recent and stamp - datetime.fromisoformat(recent[-1]["at"]) < timedelta(minutes=10):
         raise ValueError("Minimum posting interval has not elapsed")
 
 
