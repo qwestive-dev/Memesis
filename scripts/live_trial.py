@@ -29,7 +29,8 @@ def now():
 
 def run_trial(path: Path, generations: int, seed: int, population: int,
               require_external: bool = False, *, resume: Path | None = None,
-              pace_seconds: int = 0, retry_429: bool = False, memory: bool = False):
+              pace_seconds: int = 0, retry_429: bool = False, memory: bool = False,
+              personality: bool = False):
     if not 1 <= generations <= 20 or not 4 <= population <= 8:
         raise ValueError("Choose 1–20 generations and 4–8 candidates")
     if path.exists():
@@ -77,6 +78,7 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
     }
 
     memory_from = 1 if memory else None
+    personality_from = 1 if personality else None
     if resume is not None:
         # Import here to avoid a circular import during normal verification.
         from scripts.verify_live_trial import verify
@@ -90,6 +92,7 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
                 or previous["execution"] != record["execution"]):
             raise ValueError("Resume requires the same models, endpoints and output limit")
         memory_from = old_config.get("memory_from_generation", count + 1 if memory else None)
+        personality_from = old_config.get("personality_from_generation", count + 1 if personality else None)
         state = previous["checkpoint"]
         ledger.extend(previous["calls"])
         record["configuration"]["generations"] = count + generations
@@ -99,6 +102,9 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
 
     if memory_from is not None:
         record["configuration"]["memory_from_generation"] = memory_from
+
+    if personality_from is not None:
+        record["configuration"]["personality_from_generation"] = personality_from
 
     def checkpoint(status):
         record["transport"] = {"attempts_this_run": budget.attempts,
@@ -117,7 +123,10 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
     checkpoint("running")
     try:
         for _ in range(generations):
-            state = next_generation(state, models, memory=memory_from is not None and len(state["generations"]) + 1 >= memory_from)
+            number = len(state["generations"]) + 1
+            state = next_generation(state, models,
+                                    memory=memory_from is not None and number >= memory_from,
+                                    personality=personality_from is not None and number >= personality_from)
             issues = audit(state)
             if issues:
                 raise ValueError("Checkpoint audit failed: " + "; ".join(issues))
@@ -147,10 +156,12 @@ def main():
     parser.add_argument("--pace-seconds", type=int, default=0)
     parser.add_argument("--retry-429", action="store_true")
     parser.add_argument("--memory", action="store_true", help="Retrieve past model feedback")
+    parser.add_argument("--personality", action="store_true", help="Track and develop inherited persona")
     args = parser.parse_args()
     try:
         run_trial(args.out, args.generations, args.seed, args.population, args.require_external,
-                  resume=args.resume, pace_seconds=args.pace_seconds, retry_429=args.retry_429, memory=args.memory)
+                  resume=args.resume, pace_seconds=args.pace_seconds, retry_429=args.retry_429, memory=args.memory,
+                  personality=args.personality)
     except (ValueError, RuntimeError, OSError) as exc:
         print(f"Live trial stopped: {exc}", file=sys.stderr)
         return 1

@@ -10,6 +10,7 @@ from .policy import Policy, settings, parents_for_policy
 from .panel import rank_evaluations
 from .model_backend import MimboModels
 from .memory import VERSION as MEMORY_VERSION, recall
+from .personality import profile
 
 
 class Candidate(TypedDict):
@@ -148,7 +149,8 @@ def _spawn_variant(slots: list[Slot], rng: Random, policy: Policy, decision: dic
 
 
 def _spawn_model(
-    slots: list[Slot], previous: dict | None, models: MimboModels, memory: dict | None = None
+    slots: list[Slot], previous: dict | None, models: MimboModels, memory: dict | None = None,
+    personality: dict | None = None
 ) -> list[Genome]:
     request = []
     for slot in slots:
@@ -161,7 +163,12 @@ def _spawn_model(
             "parents": [parent["genome"] for parent in parents],
             "feedback": feedback,
         })
-    return models.generate(request, memory=memory) if memory is not None else models.generate(request)
+    context = {}
+    if memory is not None:
+        context["memory"] = memory
+    if personality is not None:
+        context["personality"] = personality
+    return models.generate(request, **context)
 
 
 def _champion_archive(history: list[dict]) -> list[str]:
@@ -196,13 +203,16 @@ def _blind_batch(
 
 
 def next_generation(state: dict, models: MimboModels | None = None,
-                    migrant: tuple[int, Candidate] | None = None, *, memory: bool = False) -> dict:
+                    migrant: tuple[int, Candidate] | None = None, *, memory: bool = False,
+                    personality: bool = False) -> dict:
     if state.get("kind") != "mimbo":
         raise ValueError("Not a Mimbo experiment")
     if (models is None) != (state["backend"] == "heuristic"):
         raise ValueError("Backend does not match experiment")
     if memory and models is None:
         raise ValueError("Evolutionary memory requires a model backend")
+    if personality and (models is None or models.gene_pool != "expanded"):
+        raise ValueError("Personality development requires expanded model genomes")
     if models is not None and models.identity != state["model"]:
         raise ValueError("Model identity changed")
 
@@ -222,7 +232,8 @@ def next_generation(state: dict, models: MimboModels | None = None,
 
     before = models.usage_snapshot() if models is not None else None
     if models is not None:
-        genomes = _spawn_model(slots, previous, models, recall(history) if memory else None)
+        genomes = _spawn_model(slots, previous, models, recall(history) if memory else None,
+                               profile(history) if personality else None)
     elif variant:
         genomes = _spawn_variant(slots, rng, policy, decision, population)
     else:
@@ -274,6 +285,8 @@ def next_generation(state: dict, models: MimboModels | None = None,
         generation["search_decision"] = decision
     if memory:
         generation["memory_version"] = MEMORY_VERSION
+    if personality:
+        generation["personality"] = profile([*history, generation])
     if before is not None:
         after = models.usage_snapshot()
         generation["model_usage"] = {key: after[key] - before[key] for key in before}

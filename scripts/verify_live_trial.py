@@ -68,6 +68,9 @@ def verify(record):
     memory_from = config.get("memory_from_generation")
     if memory_from is not None and (type(memory_from) is not int or not 1 <= memory_from <= count):
         raise ValueError("Invalid memory activation generation")
+    personality_from = config.get("personality_from_generation")
+    if personality_from is not None and (type(personality_from) is not int or not 1 <= personality_from <= count):
+        raise ValueError("Invalid personality activation generation")
     calls = iter(entries)
     creator = Playback(config["creator"], calls, config["max_output_tokens"], config["creator_host"])
     judge = Playback(config["judge"], calls, config["max_output_tokens"], config["judge_host"])
@@ -77,7 +80,8 @@ def verify(record):
                             Policy("adaptive", "expanded"))
     try:
         for number in range(1, count + 1):
-            result = next_generation(result, models, memory=memory_from is not None and number >= memory_from)
+            result = next_generation(result, models, memory=memory_from is not None and number >= memory_from,
+                                     personality=personality_from is not None and number >= personality_from)
     except StopIteration as exc:
         raise ValueError("Missing recorded model response") from exc
     if result != state or next(calls, None) is not None:

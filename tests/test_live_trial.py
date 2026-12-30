@@ -70,7 +70,7 @@ class LiveTrialTests(TestCase):
                 self.assertEqual(record["execution"], "local or mixed endpoint")
                 self.assertEqual(len(requests), 4)
                 self.assertEqual(verify(record), 2)
-                continued = run_trial(Path(tmp) / "continued.json", 2, 100, 6, resume=path, memory=True)
+                continued = run_trial(Path(tmp) / "continued.json", 2, 100, 6, resume=path, memory=True, personality=True)
                 self.assertEqual(verify(continued), 4)
                 self.assertEqual(continued["checkpoint"]["generations"][:2], record["checkpoint"]["generations"])
                 self.assertEqual(continued["calls"][:4], record["calls"])
@@ -81,6 +81,15 @@ class LiveTrialTests(TestCase):
                 judge_data = json.loads(continued["calls"][5]["request"]["messages"][1]["content"])
                 self.assertEqual(creator_data["historical_memory"]["rounds_observed"], 2)
                 self.assertNotIn("historical_memory", judge_data)
+                self.assertEqual(continued["configuration"]["personality_from_generation"], 3)
+                self.assertNotIn("personality", continued["checkpoint"]["generations"][1])
+                self.assertEqual(creator_data["personality_history"]["rounds_observed"], 2)
+                self.assertNotIn("personality_history", judge_data)
+                self.assertEqual(continued["checkpoint"]["generations"][2]["personality"]["rounds_observed"], 3)
+                bad_personality = copy.deepcopy(continued)
+                bad_personality["configuration"]["personality_from_generation"] = 4
+                with self.assertRaisesRegex(ValueError, "request differs"):
+                    verify(bad_personality)
                 bad_memory = copy.deepcopy(continued)
                 bad_memory["configuration"]["memory_from_generation"] = 4
                 with self.assertRaisesRegex(ValueError, "request differs"):
@@ -111,6 +120,7 @@ class LiveTrialTests(TestCase):
                                      resume=Path(tmp) / "continued.json")
                 self.assertEqual(verify(extended), 5)
                 self.assertEqual(extended["configuration"]["memory_from_generation"], 3)
+                self.assertEqual(extended["configuration"]["personality_from_generation"], 3)
                 self.assertEqual(len(requests), 10)
                 self.assertNotIn("secret-never-in-ledger", path.read_text())
                 self.assertEqual(len(record["calls"][0]["provider_response_id_sha256"]), 64)

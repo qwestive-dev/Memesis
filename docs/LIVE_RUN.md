@@ -106,3 +106,11 @@ unchanged. Resuming a memory-enabled ledger preserves its activation round.
 Offline replay rebuilds the memory from prior generations and verifies the
 recorded requests. The local CLI can opt in with `--memory` on
 `scripts.live_trial`; previous ledgers remain compatible.
+
+## Personality development, protocol 1
+
+Hosted trials also pass `--personality`, which adds a deterministic persona
+selection profile to the creator prompt and each new round. It does not alter
+the judge prompt or earlier ledger entries. See [personality development](PERSONALITY.md)
+for the profile definition and character-card export. Replay verifies the
+recorded activation round, prompt and profile.

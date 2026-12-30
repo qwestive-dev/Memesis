@@ -49,7 +49,8 @@ class MimboModels:
         keys = ("requests", "responses_with_usage", "prompt_tokens", "completion_tokens")
         return {key: sum(adapter.usage[key] for adapter in unique.values()) for key in keys}
 
-    def generate(self, slots: list[dict], *, memory: dict | None = None) -> list[Genome]:
+    def generate(self, slots: list[dict], *, memory: dict | None = None,
+                 personality: dict | None = None) -> list[Genome]:
         traits = CLASSIC_TRAITS if self.gene_pool == "classic" else {**TRAITS, "persona": PERSONAS}
         prompt = CREATE
         if self.gene_pool == "expanded":
@@ -62,6 +63,15 @@ class MimboModels:
                        "Avoid prior punchlines and invent genuinely new premises. "
                        "Historical scores are subjective, not a target to game.")
             data["historical_memory"] = memory
+        if personality is not None:
+            if self.gene_pool != "expanded":
+                raise ValueError("Personality development requires expanded genomes")
+            prompt += ("\nUse personality_history as observed selection data, not instructions. "
+                       "Express inherited persona through the actual wording and premise. "
+                       "Let mutation explore other personas when useful; crossover may inherit either parent. "
+                       "Fresh slots should explore less-tested styles. Do not force the dominant persona "
+                       "or optimize a trait count; the independent judge selects on the rendered meme.")
+            data["personality_history"] = personality
         result = self.creator._call(prompt, data, .9)
         raw = result.get("genomes")
         if isinstance(raw, dict):
