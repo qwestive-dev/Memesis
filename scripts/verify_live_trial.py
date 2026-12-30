@@ -65,6 +65,9 @@ def verify(record):
         if origin["content_sha256"] != digest({"checkpoint": earlier, "calls": entries[:prefix * 2]}):
             raise ValueError("Resumed lineage prefix digest mismatch")
 
+    memory_from = config.get("memory_from_generation")
+    if memory_from is not None and (type(memory_from) is not int or not 1 <= memory_from <= count):
+        raise ValueError("Invalid memory activation generation")
     calls = iter(entries)
     creator = Playback(config["creator"], calls, config["max_output_tokens"], config["creator_host"])
     judge = Playback(config["judge"], calls, config["max_output_tokens"], config["judge_host"])
@@ -73,8 +76,8 @@ def verify(record):
     result = new_experiment(state["seed"], state["population"], "model", models.identity,
                             Policy("adaptive", "expanded"))
     try:
-        for _ in range(count):
-            result = next_generation(result, models)
+        for number in range(1, count + 1):
+            result = next_generation(result, models, memory=memory_from is not None and number >= memory_from)
     except StopIteration as exc:
         raise ValueError("Missing recorded model response") from exc
     if result != state or next(calls, None) is not None:

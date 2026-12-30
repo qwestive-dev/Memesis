@@ -7,19 +7,13 @@ from pathlib import Path
 from statistics import mean
 
 from scripts.verify_live_trial import verify
+from memesis.mimbo.memory import punchline_key
 
 
 def caption_key(candidate):
     genes = candidate["genome"]
     return tuple(" ".join(unicodedata.normalize("NFKC", genes[key]).casefold().split())
                  for key in ("setup", "punchline"))
-
-
-def punchline_key(candidate):
-    """Ignore punctuation and case, but keep the words in their original order."""
-    text = unicodedata.normalize("NFKC", candidate["genome"]["punchline"]).casefold()
-    return " ".join("".join(" " if unicodedata.category(ch).startswith("P") else ch
-                            for ch in text).split())
 
 
 def usage_summary(calls):

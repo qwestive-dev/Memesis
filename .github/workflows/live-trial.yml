@@ -81,7 +81,7 @@ jobs:
             args+=(--resume "examples/live/run-$RESUME_RUN.json")
           fi
           export MEMESIS_CHECKOUT_SHA="$(git rev-parse HEAD)"
-          python -m scripts.live_trial --require-external --generations "$GENERATIONS" --seed "$SEED" --pace-seconds 65 --retry-429 --out runs/live/trial.json "${args[@]}"
+          python -m scripts.live_trial --require-external --generations "$GENERATIONS" --seed "$SEED" --pace-seconds 65 --retry-429 --memory --out runs/live/trial.json "${args[@]}"
       - name: Verify recorded responses
         if: steps.plan.outputs.run == 'true'
         run: python -m scripts.verify_live_trial runs/live/trial.json

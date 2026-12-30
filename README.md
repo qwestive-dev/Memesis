@@ -121,6 +121,8 @@ over. Hosted requests are paced and short rate-limit retries are bounded.
 An opt-in six-hour schedule extends a verified lineage in two-generation batches,
 with a 100-generation cap and automatic publication. The static website checks
 for newly published records when visitors load it.
+Hosted trials use bounded evolutionary memory: the generator receives selected
+prior examples, feedback, and repeated punchlines while the judge stays blind.
 The complete model
 request/response ledger, selection decisions and usage are archived only after
 verification. The first complete external run (`52644148009`) recorded two

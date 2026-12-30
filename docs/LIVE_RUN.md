@@ -87,3 +87,22 @@ public static records. A separately hosted static website needs the updated
 archive-sync script once; thereafter each page load checks public published
 records, with a four-second timeout and the bundled records as fallback.
 No visitor can trigger a model request or obtain the API key from this page.
+
+
+## Evolutionary memory, protocol 1
+
+Hosted trials now pass `--memory`. The creator receives a bounded, deterministic
+summary of the full verified history: two higher-rated examples, up to two
+lower-rated examples, and six past punchlines prioritized by frequency and
+recency. Examples include the most recently recorded score and short feedback.
+The judge remains blind to history; the call count remains two per generation,
+although the creator's input tokens increase. This is retrieval from prior
+records, not model retraining or a guarantee of better humor or no duplicates.
+
+The ledger records `memory_from_generation` and the generator request includes
+the exact memory payload. Continuing an old ledger activates memory only on
+the next round; existing requests, scores, and ancestral checkpoints remain
+unchanged. Resuming a memory-enabled ledger preserves its activation round.
+Offline replay rebuilds the memory from prior generations and verifies the
+recorded requests. The local CLI can opt in with `--memory` on
+`scripts.live_trial`; previous ledgers remain compatible.
