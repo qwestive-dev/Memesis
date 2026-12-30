@@ -1,5 +1,7 @@
 # Memesis website
 
+The observation chamber animates the recorded ASCII champion, with a trial selector, generation playback, visual roaming, pause controls and a candidate arena. The experiment log and genome panel are derived from the selected archived trial. The arena replays recorded rankings, not a new evaluation. The supplied Mimbo SVG is the loading illustration. Reduced-motion preferences are respected; no browser model calls are made.
+
 A dependency-free HTML, CSS and JavaScript experiment viewer and local evolution lab. The committed
 `records.json` is generated from the seed-99 archive, DNA ledger and Multiverse
 records. Refresh it after changing the archived data:

@@ -129,3 +129,39 @@ test("external trial explorer preserves real rankings, state and export labels",
   el("model-timeline").children[1].click();
   assert.equal(el("model-score").textContent,"66.00 / 100");
 });
+
+test("habitat replay renders real trial, arena and export without model requests", () => {
+  const fs=require("node:fs"),vm=require("node:vm"),elements=new Map();
+  class E {
+    constructor(){this.children=[];this.listeners={};this.classes=new Set();this.classList={toggle:(x,on)=>on?this.classes.add(x):this.classes.delete(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x)}}
+    replaceChildren(...children){this.children=children;}
+    append(...children){this.children.push(...children);}
+    addEventListener(name,fn){this.listeners[name]=fn;}
+    setAttribute(k,v){this[k]=v;}
+    click(){this.listeners.click?.();}
+  }
+  const el=id=>{if(!elements.has(id))elements.set(id,new E());return elements.get(id);};
+  let tick,reveal,exported;
+  const context=vm.createContext({$:el,create(_,text){const e=new E();e.textContent=text;return e;},score:n=>n.toFixed(2),generation:n=>String(n).padStart(3,"0"),
+    window:{matchMedia:()=>({matches:false})},setInterval:fn=>{tick=fn;return 1;},clearInterval:()=>{tick=null;},setTimeout:fn=>{reveal=fn;return 2;},clearTimeout:()=>{reveal=null;},
+    exportMeme:(row,live,model)=>{exported={row,live,model};}});
+  vm.runInContext(fs.readFileSync(require.resolve("../site/habitat.js"),"utf8"),context);
+  const trials=require("../site/records.json").model_trials;
+  vm.runInContext("setupHabitat",context)(trials);
+  assert.equal(el("hab-score").textContent,"68.00 / 100");
+  assert.equal(el("hab-frame").textContent,"3 / 3 · incomplete");
+  assert.equal(el("hab-total-rounds").textContent,6);
+  assert.equal(el("arena-cards").children.length,6);
+  el("hab-prev").click();assert.equal(el("hab-score").textContent,"62.00 / 100");
+  el("hab-play").click();assert.equal(el("hab-score").textContent,"59.50 / 100");
+  tick();tick();assert.equal(el("hab-score").textContent,"68.00 / 100");
+  tick();assert.equal(tick,null);
+  el("hab-roam").click();assert.ok(el("hab-stage").classes.has("roaming"));
+  el("hab-motion").click();assert.ok(el("hab-stage").classes.has("motion-paused"));
+  el("hab-motion").click();
+  el("arena-reveal").click();assert.ok(el("arena-cards").classes.has("verdict-hidden"));
+  reveal();assert.ok(!el("arena-cards").classes.has("verdict-hidden"));
+  el("hab-save").click();assert.equal(exported.row.fitness,68);assert.equal(exported.model,true);
+  el("hab-trial").value=String(trials.findIndex(t=>t.run_id==="52644148009"));el("hab-trial").listeners.change();
+  assert.equal(el("hab-score").textContent,"66.00 / 100");
+});

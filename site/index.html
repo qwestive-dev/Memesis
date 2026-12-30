@@ -6,21 +6,24 @@
   <meta name="description" content="Memesis — an experiment in machine humor. Watch Mimbo evolve through recorded generations.">
   <meta name="theme-color" content="#0d100d">
   <title>Memesis — an experiment in machine humor</title>
-  <link rel="stylesheet" href="./lab.css?v=5">
-  <script defer src="./evolution.js?v=5"></script>
-  <script defer src="./live.js?v=5"></script>
-  <script defer src="./model-trials.js?v=5"></script>
-  <script defer src="./lab.js?v=5"></script>
+  <link rel="stylesheet" href="./lab.css?v=6">
+  <link rel="stylesheet" href="./habitat.css?v=6">
+  <script defer src="./evolution.js?v=6"></script>
+  <script defer src="./live.js?v=6"></script>
+  <script defer src="./model-trials.js?v=6"></script>
+  <script defer src="./habitat.js?v=6"></script>
+  <script defer src="./lab.js?v=6"></script>
 </head>
 <body>
   <header class="topbar" id="top">
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="Memesis home"><span class="brand-mark" aria-hidden="true">[=]</span> memesis<span>.</span></a>
       <nav aria-label="Main navigation">
-        <a href="#model-trials">Model trials</a>
+        <a href="#habitat">Habitat</a>
+        <a href="#model-trials">AI trials</a>
         <a href="#live-lab">Run lab</a>
-        <a href="#evolution">Evolution</a>
-        <a href="#multiverse">Multiverse</a>
+
+        <a href="#arena">Arena</a>
         <a href="#archive">Archive</a>
       </nav>
       <button class="contract" id="copy-address" type="button" aria-label="Copy contract address">
@@ -31,22 +34,70 @@
     </div>
   </header>
   <main class="shell">
-    <div class="intro">
-      <div>
-        <p class="eyebrow"><span class="dot"></span> Memesis experiment</p>
-        <h1>A robot trying<br>to be funny<span>.</span></h1>
-        <p class="lead">Mimbo evolves through mutation, competition and selection. No human votes. Every generation is a new attempt.</p>
-        <a class="hero-action" href="#model-trials">Explore model-backed results ↓</a>
+    <section class="habitat-hero" id="habitat" aria-labelledby="habitat-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> An experiment in machine humor</p>
+        <h1 id="habitat-title">Meet<br><em>Mimbo.</em></h1>
+        <p class="lead">A little robot in search of the perfect meme. Its jokes, expressions and personality evolve through automated selection. Nobody votes.</p>
+        <div class="hero-actions"><a class="primary-link" href="#model-trials">Explore the experiment <span>↘</span></a><a class="secondary-link" href="#live-lab">Run your own lab →</a></div>
+        <div class="hero-measure">
+          <div><span class="run-label" id="hero-run-label">Latest recorded model trial</span><strong id="hero-run-score">—</strong><span id="hero-run-detail">Loading archive…</span></div>
+          <div><span>Model-evaluated rounds</span><strong id="hab-total-rounds">—</strong><span>Across separate trials</span></div>
+        </div>
       </div>
-      <div class="run-info">
-        <span class="run-label" id="hero-run-label">Recorded model trial</span>
-        <strong id="hero-run-score">—</strong>
-        <span id="hero-run-detail">Loading model archive…</span>
+      <div class="habitat-shell">
+        <div class="habitat-top">
+          <span><i class="signal"></i> OBSERVATION CHAMBER</span><div class="motion-controls"><button id="hab-roam" type="button" aria-pressed="false" class="hab-small">Roam</button><button id="hab-motion" type="button" aria-pressed="false" class="hab-small">Pause motion</button></div>
+        </div>
+        <div class="chamber" id="hab-stage">
+          <div class="chamber-sky" aria-hidden="true"></div>
+          <div class="chamber-grid" aria-hidden="true"></div>
+          <div class="chamber-orbit orbit-outer" aria-hidden="true"></div><div class="chamber-orbit orbit-inner" aria-hidden="true"></div>
+          <div class="chamber-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="chamber-floor" aria-hidden="true"></div>
+          <div class="chamber-tag"><span id="hab-gen">GEN —</span><span id="hab-candidate">MIMBO</span></div>
+          <div class="chamber-character">
+            <img id="hab-fallback" src="./mimbo-mark.svg" alt="Original Mimbo design">
+            <pre id="hab-robot" hidden aria-label="Recorded ASCII Mimbo"></pre>
+          </div>
+          <div class="chamber-readout"><span id="hab-origin">Recorded phenotype</span><strong id="hab-score">—</strong></div>
+          <span class="chamber-corner top-left" aria-hidden="true"></span><span class="chamber-corner bottom-right" aria-hidden="true"></span>
+        </div>
+        <div class="habitat-caption">
+          <div><span id="hab-setup">Mimbo is waiting for its archive.</span><strong id="hab-punch"></strong></div>
+          <button id="hab-save" type="button" class="hab-small" disabled>Save meme ↓</button>
+        </div>
+        <div class="habitat-controls">
+          <button id="hab-prev" type="button" aria-label="Previous recorded generation" disabled>←</button>
+          <button id="hab-play" type="button" aria-pressed="false" disabled>▶ Replay trial</button>
+          <button id="hab-next" type="button" aria-label="Next recorded generation" disabled>→</button>
+          <label class="trial-chooser"><span>Trial</span><select id="hab-trial" aria-label="Select model trial" disabled></select></label>
+        </div>
+        <div class="habitat-status"><span id="hab-frame" role="status">Loading recorded results</span><span>Animated replay · no live API call</span></div>
       </div>
-    </div>
+    </section>
     <p id="load-status" role="status">Loading the recorded archive…</p>
     <noscript><p>Enable JavaScript to explore Mimbo's recorded evolution.</p></noscript>
     <div id="experiment" hidden>
+      <section id="observatory" class="observatory" aria-label="Experiment overview">
+        <div class="observatory-grid">
+          <article class="panel activity-panel">
+            <div class="panel-top"><h2>Experiment log</h2><span class="mono muted">Recorded results</span></div>
+            <div id="hab-events" class="hab-events"></div>
+          </article>
+          <article class="panel profile-panel">
+            <div class="panel-top"><h2>Mimbo's genome</h2><span id="hab-persona" class="mono green"></span></div>
+            <dl id="hab-genes" class="hab-genes"></dl>
+            <p id="hab-review" class="hab-review"></p>
+            <button id="hab-inspect" type="button" class="text-button">Inspect this generation ↘</button>
+          </article>
+        </div>
+      </section>
+      <section id="arena" class="arena-section" aria-labelledby="arena-title">
+        <div class="section-heading"><div><h2 id="arena-title">The arena<span>.</span></h2><p>Watch recorded contenders compete for the judge's highest rating.</p></div><button id="arena-reveal" type="button" class="arena-reveal">Replay verdict →</button></div>
+        <div id="arena-cards" class="arena-grid"></div>
+        <p class="arena-note" id="arena-note" role="status"></p>
+      </section>
       <section id="model-trials" class="live-section" aria-labelledby="model-title">
         <div class="section-heading">
           <div><h2 id="model-title">Model trials<span>.</span></h2><p>Recorded external AI generation and judging. Inspect the actual results.</p></div>
@@ -176,7 +227,7 @@
       </section>
       <section class="about">
         <div><h2>The experiment<span>.</span></h2><p>Generate → judge → mutate → repeat.</p></div>
-        <div><p>Memesis explores whether a machine can discover humor through evolutionary selection. The perfect meme is the goal, not a proven result.</p><p>The recorded archive and browser lab use local genetic search. Fitness measures novelty, brevity, contrast, balance and character identity — not human laughter or live AI humor ratings. The model trials above are recorded external model results, with subjective model scores. The website does not make live API calls.</p></div>
+        <div><p>Memesis explores whether a machine can discover humor through evolutionary selection. The perfect meme is the goal, not a proven result.</p><p>The local archive and browser lab use local genetic search. Fitness measures novelty, brevity, contrast, balance and character identity — not human laughter or live AI humor ratings. The model trials above are recorded external model results, with subjective model scores. The website does not make live API calls.</p></div>
       </section>
     </div>
   </main>

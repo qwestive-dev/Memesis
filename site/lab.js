@@ -209,7 +209,7 @@ function exportMeme(row, live = false, model = false) {
 
 async function start() {
   try {
-    const response = await fetch("./records.json?v=5");
+    const response = await fetch("./records.json?v=6");
     if (!response.ok) throw new Error("Archive request failed");
     data = await response.json();
     if (!data.history.length) throw new Error("Archive is empty");
@@ -243,6 +243,7 @@ async function start() {
     });
     $("archive-more").addEventListener("click", () => { visibleArchive += 6; renderArchive(); });
     setupModelTrials(data.model_trials || []);
+    setupHabitat(data.model_trials || []);
     setupLive(data.browser_genes);
     render(data.history.length - 1);
     renderArchive();
