@@ -1,0 +1,27 @@
+name: Mimbo cloud authentication check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mimbo-x-publisher
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh and verify account (no publishing)
+        env:
+          MIMBO_X_OAUTH: ${{ secrets.MIMBO_X_OAUTH }}
+          MIMBO_SECRET_ROTATOR: ${{ secrets.MIMBO_SECRET_ROTATOR }}
+          RUN_METADATA_TOKEN: ${{ github.token }}
+        run: python -m scripts.x_cloud_check
