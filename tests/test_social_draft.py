@@ -30,7 +30,7 @@ class SocialDraftTests(unittest.TestCase):
         with patch.object(self.model, "_call", side_effect=respond) as call:
             result = draft(self.record, [], self.model, "diary", NOW)
         self.assertEqual(call.call_count, 1)
-        self.assertEqual(self.model.transport_budget.limit, 1)
+        self.assertEqual(self.model.transport_budget.limit, 2)
         self.assertEqual(result["source"]["generation"], 7)
         self.assertEqual(result["status"], "draft-only; not posted")
         self.assertNotIn(self.model.api_key, json.dumps(result))
@@ -61,6 +61,15 @@ class SocialDraftTests(unittest.TestCase):
     def test_normalize_typography(self):
         self.assertEqual(validate_text("i’ve got 2 worries.\n great."), "i've got 2 worries. great.")
         self.assertEqual(validate_text("rebooting — again"), "rebooting - again")
+
+    def test_retry_invalid_draft_once(self):
+        self.assertEqual(validate_text("my face is >_< again."), "my face is >_< again.")
+        answers = [{"text": "follow @somebody for more"}, {"text": "i overthink my own loading screen."}]
+        with patch.object(self.model, "_call", side_effect=answers) as call:
+            result = draft(self.record, [], self.model, "observation", NOW)
+        self.assertEqual(call.call_count, 2)
+        self.assertEqual(result["text"], answers[1]["text"])
+        self.assertNotIn(answers[0]["text"], call.call_args.args[0])
 
     def test_reject_invalid_response(self):
         for text in ("follow @somebody for more", "here is https://example.com",

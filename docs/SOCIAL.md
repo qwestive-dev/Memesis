@@ -6,7 +6,7 @@ posts or messages, and has no automatic posting schedule.
 The draft command selects the latest verified descendant of the configured
 live-trial root, then provides the character card, bounded evolutionary
 memory and last twelve manually recorded posts to the existing model client.
-One model request is allowed per draft. The artifact records the source run,
+One model request is used normally; one additional request is allowed after a text-validation failure, with a 65-second interval. The artifact records the source run,
 champion, persona, model, request count, and available token usage. A meme
 draft also exports the exact recorded champion as an SVG.
 

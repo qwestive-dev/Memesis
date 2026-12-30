@@ -56,8 +56,12 @@ def validate_text(text):
     # Conservative budget: count all non-ASCII codepoints as two.
     if not 10 <= sum(1 if ord(c) < 128 else 2 for c in text) <= 240:
         raise ValueError("Post must fit the 10–240 character budget")
-    if re.search(r"[@#$`<>]|https?://|www\.|\b\w+\.(?:com|net|org|xyz|io|app)\b", text, re.I):
-        raise ValueError("Post contains a link, mention or unsupported markup")
+    if re.search(r"https?://|www\.|\b\w+\.(?:com|net|org|xyz|io|app|co|me)\b", text, re.I):
+        raise ValueError("Post contains a link")
+    if re.search(r"[@#$]\w", text):
+        raise ValueError("Post contains a mention, hashtag or cashtag")
+    if re.search(r"</?[A-Za-z][^>]*>", text):
+        raise ValueError("Post contains HTML-like markup")
     if not normalized(text):
         raise ValueError("Post is empty after normalization")
     return text
@@ -115,12 +119,26 @@ def draft(record, history, backend, kind, now=None):
     data = {"kind": kind, "character": card, "evolutionary_memory": recall(generations),
             "recent_recorded_posts": [row["text"] for row in history[-12:]]}
     backend.trace = []
-    backend.transport_budget = RequestBudget(1, interval=0, retries=0)
-    answer = backend._call(PROMPT, data, .8)
-    if set(answer) != {"text"}:
-        raise ValueError("Unexpected draft response fields")
-    text = validate_text(answer["text"])
-    check_history(text, history, now)
+    backend.transport_budget = RequestBudget(2, interval=65, retries=0)
+    prompt = PROMPT
+    for attempt in range(2):
+        answer = backend._call(prompt, data, .8 if attempt == 0 else .3)
+        if backend.api_key and backend.api_key in json.dumps(answer):
+            raise ValueError("Refusing to export credentials")
+        try:
+            if set(answer) != {"text"}:
+                raise ValueError("Unexpected draft response fields")
+            text = validate_text(answer["text"])
+            check_history(text, history, now)
+            break
+        except ValueError as exc:
+            if attempt:
+                raise
+            # Do not include rejected text in the next prompt or workflow logs.
+            prompt = (PROMPT + "\nPrevious draft failed validation: " + str(exc) +
+                      ". Write a completely different plain sentence with no links, "
+                      "mentions, hashtags, cashtags, tags or formatting.")
+            print("Draft validation rejected one response; trying once more.", flush=True)
     result = {
         "status": "draft-only; not posted",
         "generated_at": now.isoformat(),
