@@ -80,6 +80,7 @@ def rotate_and_verify(data, rotate, request=fetch_json):
                    "Account verification").get("data", {})
     if user.get("username", "").casefold() != USERNAME or user.get("id") != data["user_id"]:
         raise AuthorizationError("Unexpected account identity. No post was attempted.")
+    return tokens["access_token"]
 
 
 def main():
