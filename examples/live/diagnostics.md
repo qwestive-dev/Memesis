@@ -2,6 +2,7 @@
 
 Computed from the saved, replay-verified external model responses. No additional API calls.
 Caption identity uses normalized setup and punchline text, not semantic similarity or visual identity.
+Punchline identity ignores punctuation, case and whitespace. Recycled births reuse a punchline from an earlier round, even with a different setup.
 Identical text can receive different scores because ASCII appearance can vary.
 Changes in a retained candidate's score reflect a new judging context, not a mutation.
 Resumed ledgers include earlier rounds; totals across separate ledgers must not be added as independent observations.
@@ -21,6 +22,11 @@ Seed 99; 2 verified rounds; 0 inherited rounds.
 | 1 | 6/6 | 6 | 0/0 | — | — | 64.0 | founder |
 | 2 | 6/6 | 4 | 1/4 | 10.0 | — | 66.0 | mutation |
 
+| Gen | Unique punchlines / population | New distinct punchlines | Recycled punchline births / all births |
+| ---: | ---: | ---: | ---: |
+| 1 | 6/6 | 6 | 0/6 |
+| 2 | 6/6 | 4 | 1/5 |
+
 [Recorded trial ledger](run-52644148009-1.json) · [Actions run](https://github.com/qwestive-dev/Memesis/actions/runs/52644148009)
 
 ## Run 52667472897-1
@@ -36,5 +42,10 @@ Seed 100; 2 verified rounds; 0 inherited rounds.
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | 1 | 6/6 | 6 | 0/0 | — | — | 69.0 | fresh |
 | 2 | 2/6 | 0 | 4/4 | 18.5 | 0.0 | 66.5 | fresh |
+
+| Gen | Unique punchlines / population | New distinct punchlines | Recycled punchline births / all births |
+| ---: | ---: | ---: | ---: |
+| 1 | 6/6 | 6 | 0/6 |
+| 2 | 2/6 | 0 | 5/5 |
 
 [Recorded trial ledger](run-52667472897-1.json) · [Actions run](https://github.com/qwestive-dev/Memesis/actions/runs/52667472897)

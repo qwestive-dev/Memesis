@@ -15,6 +15,13 @@ def caption_key(candidate):
                  for key in ("setup", "punchline"))
 
 
+def punchline_key(candidate):
+    """Ignore punctuation and case, but keep the words in their original order."""
+    text = unicodedata.normalize("NFKC", candidate["genome"]["punchline"]).casefold()
+    return " ".join("".join(" " if unicodedata.category(ch).startswith("P") else ch
+                            for ch in text).split())
+
+
 def usage_summary(calls):
     known = [call["usage"] for call in calls if call["usage"] is not None]
     return {
@@ -29,6 +36,7 @@ def analyze(record):
     state, calls = record["checkpoint"], record["calls"]
     previous = {}
     known_captions = set()
+    known_punchlines = set()
     rounds = []
     for g in state["generations"]:
         candidates = g["candidates"]
@@ -39,6 +47,9 @@ def analyze(record):
             caption_key(c) == caption_key(previous[p][0]) for p in c["parents"]
         )]
         new_captions = {caption_key(c) for c in born} - known_captions
+        punchlines = {punchline_key(c) for c in candidates}
+        new_punchlines = {punchline_key(c) for c in born} - known_punchlines
+        recycled_punchlines = sum(punchline_key(c) in known_punchlines for c in born)
         retained_deltas = [g["evaluations"][c["id"]]["score"] - previous[c["id"]][1]
                            for c in candidates if c["id"] in previous]
         by_caption = {}
@@ -56,6 +67,9 @@ def analyze(record):
             "unique_captions": len(captions),
             "new_candidates": len(born),
             "new_distinct_captions": len(new_captions),
+            "unique_punchlines": len(punchlines),
+            "new_distinct_punchlines": len(new_punchlines),
+            "recycled_punchline_births": recycled_punchlines,
             "inherited_candidates": len(inherited),
             "parent_caption_copies": len(copies),
             "retained_candidates": len(retained_deltas),
@@ -67,6 +81,7 @@ def analyze(record):
             "tokens": usage,
         })
         known_captions.update(captions)
+        known_punchlines.update(punchlines)
         previous.update({c["id"]: (c, g["evaluations"][c["id"]]["score"]) for c in candidates})
     source = record["source"]
     return {
@@ -86,6 +101,7 @@ def render(reports):
         "# Model trial diagnostics", "",
         "Computed from the saved, replay-verified external model responses. No additional API calls.",
         "Caption identity uses normalized setup and punchline text, not semantic similarity or visual identity.",
+        "Punchline identity ignores punctuation, case and whitespace. Recycled births reuse a punchline from an earlier round, even with a different setup.",
         "Identical text can receive different scores because ASCII appearance can vary.",
         "Changes in a retained candidate's score reflect a new judging context, not a mutation.",
         "Resumed ledgers include earlier rounds; totals across separate ledgers must not be added as independent observations.",
@@ -112,6 +128,12 @@ def render(reports):
                          f"{g['new_distinct_captions']} | {g['parent_caption_copies']}/{g['inherited_candidates']} | "
                          f"{cell(g['retained_score_mean_abs_change'])} | {cell(g['duplicate_caption_max_score_spread'])} | "
                          f"{g['champion_score']} | {g['champion_origin']} |")
+        lines += ["", "| Gen | Unique punchlines / population | New distinct punchlines | Recycled punchline births / all births |",
+                  "| ---: | ---: | ---: | ---: |"]
+        for g in report["rounds"]:
+            lines.append(f"| {g['generation']} | {g['unique_punchlines']}/{g['candidates']} | "
+                         f"{g['new_distinct_punchlines']} | "
+                         f"{g['recycled_punchline_births']}/{g['new_candidates']} |")
         lines += ["", f"[Recorded trial ledger](run-{run_id}-{attempt}.json) · "
                   f"[Actions run](https://github.com/qwestive-dev/Memesis/actions/runs/{run_id})", ""]
     return "\n".join(lines)
