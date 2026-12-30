@@ -118,6 +118,9 @@ development conversations, not external API trials.
 Run the manual GitHub Actions workflow with your own provider key to generate
 and judge new Mimbos through an external model endpoint. The workflow can also extend a previously verified lineage instead of starting
 over. Hosted requests are paced and short rate-limit retries are bounded.
+An opt-in six-hour schedule extends a verified lineage in two-generation batches,
+with a 100-generation cap and automatic publication. The static website checks
+for newly published records when visitors load it.
 The complete model
 request/response ledger, selection decisions and usage are archived only after
 verification. The first complete external run (`52644148009`) recorded two

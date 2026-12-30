@@ -27,7 +27,7 @@ provider account and an API key. A ChatGPT subscription is not itself an API key
 The workflow runs only by manual dispatch, with 1–20 new generations, six
 candidates per population, and at most 40 successful responses plus at most two additional HTTP attempts per run. Each request caps output
 at 3,000 tokens. Providers can bill for input and output tokens; set spending
-controls at the provider. Calls to the same model endpoint are spaced at least 65 seconds apart in the hosted workflow. A 429 can be retried once per logical request within the shared HTTP attempt cap, honoring short Retry-After intervals (up to 120 seconds). Longer waits stop the run. No scheduled spending occurs.
+controls at the provider. Calls to the same model endpoint are spaced at least 65 seconds apart in the hosted workflow. A 429 can be retried once per logical request within the shared HTTP attempt cap, honoring short Retry-After intervals (up to 120 seconds). Longer waits stop the run. Scheduled runs are opt-in; see the autonomous mode below.
 The first run can fail if a model returns malformed JSON, declines the request,
 or does not accept the adapter's parameters. The partial checkpoint is retained.
 
@@ -58,6 +58,32 @@ lineage from generation one, with a 100-generation total cap. The new
 generations input counts only additional rounds. The original archive is
 unchanged. Incomplete runs cannot be resumed by this version.
 
-The workflow remains manually triggered. The pace and retry cap reduce burst
+The workflow supports manual trials and opt-in scheduled batches. The pace and retry cap reduce burst
 traffic but do not enforce a provider-wide daily token or request quota; keep
 the provider on its free plan, and avoid running unrelated jobs at the same time.
+
+
+## Autonomous mode (opt-in)
+
+The schedule runs at minute 17 every six hours. It does nothing until the
+repository Actions variable `MEMESIS_AUTONOMOUS` is set to exactly `true`.
+Before enabling it, run and publish a manual continuation of the chosen root
+and check that the provider account remains free. The optional variable
+`MEMESIS_AUTONOMOUS_ROOT` selects the root run ID and attempt; it defaults
+to `52667472897-1`. The planner verifies the root and selects the longest
+published verified extension with an identical checkpoint and response prefix.
+Unrelated runs are ignored; exceeding 100 rounds is prevented.
+
+Each scheduled batch adds at most two generations, with four successful
+model responses and at most six HTTP attempts including retries. Four
+scheduled batches per day target up to eight new rounds, not a guarantee.
+GitHub can delay or skip scheduled runs, other jobs can use the same provider
+quota, and a failed batch retains its artifact without publishing it as
+complete. Re-runs of scheduled jobs are skipped. Disable by setting
+`MEMESIS_AUTONOMOUS` to `false`; cancel any already running job separately.
+
+A successful batch publishes its verified ledger and refreshes the website's
+public static records. A separately hosted static website needs the updated
+archive-sync script once; thereafter each page load checks public published
+records, with a four-second timeout and the bundled records as fallback.
+No visitor can trigger a model request or obtain the API key from this page.

@@ -83,6 +83,14 @@ class LiveTrialTests(TestCase):
                 with self.assertRaisesRegex(ValueError, "prefix digest"):
                     verify(bad_prefix)
                 self.assertEqual(len(requests), 8)
+                # These are loopback test fixtures, not external experiments.
+                # Exercise the planner's external-only gate with fixture metadata.
+                from scripts.autonomous import plan
+                fixture_dir = Path(tmp) / "planner-fixtures"
+                fixture_dir.mkdir()
+                for name, fixture in (("run-1-1.json", record), ("run-2-1.json", continued)):
+                    (fixture_dir / name).write_text(json.dumps({**fixture, "execution": "external HTTPS endpoint"}))
+                self.assertEqual(plan(fixture_dir, "1-1"), ("2-1", 2))
                 with patch.dict(os.environ, {"MEMESIS_JUDGE_MODEL": "other-judge"}):
                     with self.assertRaisesRegex(ValueError, "same models"):
                         run_trial(Path(tmp) / "wrong.json", 1, 99, 4, resume=path)

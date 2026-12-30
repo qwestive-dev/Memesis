@@ -40,6 +40,8 @@ def project(record: dict, *, partial: bool = False) -> dict:
         "finished_at": record["finished_at"], "status": record["status"],
         "verification": "checkpoint integrity checked; replay not verified" if partial else "replay verified",
         "creator": config["creator"], "judge": config["judge"], "planned_generations": config["generations"],
+        **({"trigger": source["GITHUB_EVENT_NAME"]} if "GITHUB_EVENT_NAME" in source else {}),
+        **({"transport": record["transport"]} if "transport" in record else {}),
         **({"resumed_from": record["resumed_from"]} if "resumed_from" in record else {}),
         "response_count": len(calls), "content_sha256": record["content_sha256"], "rounds": rounds,
     }

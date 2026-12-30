@@ -138,6 +138,9 @@ function setupModelTrials(trials) {
     $("model-status").textContent = t.rounds.length + "/" + t.planned_generations + " generations · " + t.status;
     const metadata = [["Creator", t.creator], ["Judge", t.judge], ["Recorded responses", t.response_count],
       ["Trial ID", t.run_id], ["Verification", t.verification]];
+    if (t.trigger) metadata.push(["Trigger", t.trigger === "schedule" ? "Scheduled batch" : "Manual run"]);
+    if (t.resumed_from) metadata.push(["Inherited rounds", t.resumed_from.generations]);
+    if (t.transport) metadata.push(["HTTP attempts (this batch)", t.transport.attempts_this_run]);
     $("model-meta").replaceChildren(...metadata.flatMap(([label, value]) => [create("dt", label), create("dd", String(value))]));
     $("model-note").textContent = (t.note || "Recorded results, not a live stream.") + " Model scores are subjective.";
     renderRound();

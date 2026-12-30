@@ -1,5 +1,7 @@
 name: Run live model trial
 on:
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       generations:
@@ -32,26 +34,44 @@ concurrency:
 
 jobs:
   trial:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || (vars.MEMESIS_AUTONOMOUS == 'true' && github.run_attempt == 1))
+    outputs:
+      produced: ${{ steps.plan.outputs.run }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Plan next batch
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          GENERATIONS: ${{ inputs.generations }}
+          RESUME_RUN: ${{ inputs.resume_run }}
+          ROOT: ${{ vars.MEMESIS_AUTONOMOUS_ROOT || '52667472897-1' }}
+        run: |
+          if [[ "$EVENT" == "schedule" ]]; then
+            python -m scripts.autonomous --root "$ROOT" >> "$GITHUB_OUTPUT"
+          else
+            [[ -z "$RESUME_RUN" || "$RESUME_RUN" =~ ^[0-9]+-[0-9]+$ ]] || { echo "Invalid run ID and attempt"; exit 1; }
+            printf 'resume_run=%s\ngenerations=%s\nrun=true\n' "$RESUME_RUN" "$GENERATIONS" >> "$GITHUB_OUTPUT"
+          fi
       - name: Generate and judge
+        if: steps.plan.outputs.run == 'true'
         env:
           MEMESIS_API_KEY: ${{ secrets.MEMESIS_API_KEY }}
           MEMESIS_MODEL: ${{ vars.MEMESIS_MODEL || 'openai/gpt-oss-20b' }}
           MEMESIS_JUDGE_MODEL: ${{ vars.MEMESIS_JUDGE_MODEL || 'openai/gpt-oss-120b' }}
           MEMESIS_ENDPOINT: https://api.groq.com/openai/v1/chat/completions
           MEMESIS_MAX_OUTPUT_TOKENS: "3000"
-          GENERATIONS: ${{ inputs.generations }}
-          SEED: ${{ inputs.seed }}
-          RESUME_RUN: ${{ inputs.resume_run }}
+          GENERATIONS: ${{ steps.plan.outputs.generations }}
+          SEED: ${{ inputs.seed || 99 }}
+          RESUME_RUN: ${{ steps.plan.outputs.resume_run }}
         run: |
           test -n "$MEMESIS_API_KEY" || { echo "Configure the MEMESIS_API_KEY repository secret first."; exit 1; }
           test -n "$MEMESIS_MODEL" || { echo "Configure the MEMESIS_MODEL repository variable first."; exit 1; }
@@ -60,18 +80,20 @@ jobs:
             [[ "$RESUME_RUN" =~ ^[0-9]+-[0-9]+$ ]] || { echo "Invalid run ID and attempt"; exit 1; }
             args+=(--resume "examples/live/run-$RESUME_RUN.json")
           fi
+          export MEMESIS_CHECKOUT_SHA="$(git rev-parse HEAD)"
           python -m scripts.live_trial --require-external --generations "$GENERATIONS" --seed "$SEED" --pace-seconds 65 --retry-429 --out runs/live/trial.json "${args[@]}"
       - name: Verify recorded responses
+        if: steps.plan.outputs.run == 'true'
         run: python -m scripts.verify_live_trial runs/live/trial.json
       - name: Upload trial evidence (including partial trial if failed)
-        if: always()
+        if: always() && steps.plan.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: memesis-live-trial
           path: runs/live/trial.json
           if-no-files-found: ignore
       - name: Write run summary
-        if: success()
+        if: success() && steps.plan.outputs.run == 'true'
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
@@ -88,7 +110,7 @@ jobs:
 
   publish:
     needs: trial
-    if: github.ref == 'refs/heads/main' && inputs.publish
+    if: github.ref == 'refs/heads/main' && needs.trial.outputs.produced == 'true' && (github.event_name == 'schedule' || inputs.publish)
     runs-on: ubuntu-latest
     permissions:
       contents: write

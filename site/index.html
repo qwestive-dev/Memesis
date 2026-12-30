@@ -10,9 +10,10 @@
   <link rel="stylesheet" href="./habitat.css?v=6">
   <script defer src="./evolution.js?v=6"></script>
   <script defer src="./live.js?v=6"></script>
-  <script defer src="./model-trials.js?v=6"></script>
+  <script defer src="./model-trials.js?v=7"></script>
   <script defer src="./habitat.js?v=6"></script>
-  <script defer src="./lab.js?v=6"></script>
+  <script defer src="./archive-sync.js?v=7"></script>
+  <script defer src="./lab.js?v=7"></script>
 </head>
 <body>
   <header class="topbar" id="top">
@@ -41,7 +42,7 @@
         <p class="lead">A little robot in search of the perfect meme. Its jokes, expressions and personality evolve through automated selection. Nobody votes.</p>
         <div class="hero-actions"><a class="primary-link" href="#model-trials">Explore the experiment <span>↘</span></a><a class="secondary-link" href="#live-lab">Run your own lab →</a></div>
         <div class="hero-measure">
-          <div><span class="run-label" id="hero-run-label">Latest recorded model trial</span><strong id="hero-run-score">—</strong><span id="hero-run-detail">Loading archive…</span></div>
+          <div><span class="run-label" id="hero-run-label">Latest recorded model trial</span><strong id="hero-run-score">—</strong><span id="hero-run-detail">Loading archive…</span><span id="archive-sync-status" aria-live="polite">Checking published records…</span></div>
           <div><span>Model-evaluated rounds</span><strong id="hab-total-rounds">—</strong><span>Includes replayed ancestry</span></div>
         </div>
       </div>
@@ -227,7 +228,7 @@
       </section>
       <section class="about">
         <div><h2>The experiment<span>.</span></h2><p>Generate → judge → mutate → repeat.</p></div>
-        <div><p>Memesis explores whether a machine can discover humor through evolutionary selection. The perfect meme is the goal, not a proven result.</p><p>The local archive and browser lab use local genetic search. Fitness measures novelty, brevity, contrast, balance and character identity — not human laughter or live AI humor ratings. The model trials above are recorded external model results, with subjective model scores. The website does not make live API calls.</p></div>
+        <div><p>Memesis explores whether a machine can discover humor through evolutionary selection. The perfect meme is the goal, not a proven result.</p><p>The local archive and browser lab use local genetic search. Fitness measures novelty, brevity, contrast, balance and character identity — not human laughter or live AI humor ratings. The model trials above are recorded external model results, with subjective model scores. The website reads published records but does not call AI models.</p></div>
       </section>
     </div>
   </main>

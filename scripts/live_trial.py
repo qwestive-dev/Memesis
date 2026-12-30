@@ -70,7 +70,7 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
             "max_output_tokens": models.creator.max_output_tokens,
         },
         "source": {key: os.getenv(key) for key in
-                   ("GITHUB_REPOSITORY", "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT")
+                   ("GITHUB_REPOSITORY", "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "MEMESIS_CHECKOUT_SHA", "GITHUB_EVENT_NAME")
                    if os.getenv(key)},
         "checkpoint": state,
         "calls": ledger,

@@ -37,3 +37,12 @@ at 100 generations and can export the complete run as JSON or a champion PNG.
 ```sh
 node --test tests/browser_evolution.test.cjs
 ```
+
+
+## Published archive synchronization
+
+The site checks the public static records on each page load. New published
+model trials are merged with the bundled records; conflicting receipts or
+unavailable remote data fall back to the local archive. Only public records
+are fetched, without credentials or a referrer. No visitor invokes a model.
+Deploy this version once before relying on automatic data refreshes.

@@ -242,8 +242,10 @@ async function start() {
       renderArchive();
     });
     $("archive-more").addEventListener("click", () => { visibleArchive += 6; renderArchive(); });
-    setupModelTrials(data.model_trials || []);
-    setupHabitat(data.model_trials || []);
+    const synced = await syncPublishedTrials(data.model_trials || []);
+    $("archive-sync-status").textContent = synced.synced ? "Published archive checked" : "Bundled archive";
+    setupModelTrials(synced.trials);
+    setupHabitat(synced.trials);
     setupLive(data.browser_genes);
     render(data.history.length - 1);
     renderArchive();

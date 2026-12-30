@@ -168,3 +168,29 @@ test("habitat replay renders real trial, arena and export without model requests
   el("hab-trial").value=String(trials.findIndex(t=>t.run_id==="52644148009"));el("hab-trial").listeners.change();
   assert.equal(el("hab-score").textContent,"66.00 / 100");
 });
+
+test("public archive sync merges new records and falls back on conflicting or failed data", async () => {
+  const fs=require("node:fs"),vm=require("node:vm");
+  const context=vm.createContext({AbortController,setTimeout,clearTimeout});
+  vm.runInContext(fs.readFileSync(require.resolve("../site/archive-sync.js"),"utf8"),context);
+  const trials=require("../site/records.json").model_trials;
+  const merge=vm.runInContext("mergePublishedTrials",context), sync=vm.runInContext("syncPublishedTrials",context);
+  assert.equal(trials.every(vm.runInContext("validModelTrial",context)),true);
+  const bundled=trials.slice(1);
+  const merged=merge(bundled,trials);
+  assert.equal(merged[0].run_id,trials[0].run_id);
+  assert.equal(merged.length,trials.length);
+  const conflict={...bundled[0],content_sha256:"0".repeat(64)};
+  assert.equal(merge(bundled,[conflict]),bundled);
+  assert.equal(merge(bundled,[{run_id:"bad"}]),bundled);
+  const offline=await sync(bundled,async()=>{throw Error("offline")});
+  assert.equal(offline.trials,bundled);
+  assert.equal(offline.synced,false);
+  const online=await sync(bundled,async(url,opts)=>{
+    assert.equal(opts.credentials,"omit"); assert.equal(opts.referrerPolicy,"no-referrer");
+    assert.ok(!url.includes("api_key"));
+    return {ok:true,json:async()=>({model_trials:trials})};
+  });
+  assert.equal(online.synced,true);
+  assert.equal(online.trials.length,trials.length);
+});
