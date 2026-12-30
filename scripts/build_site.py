@@ -56,7 +56,7 @@ def build(out: Path) -> dict:
                           {**TRAITS, "setup": SETUPS, "punchline": PUNCHLINES, "persona": PERSONAS}.items()},
     }
     out.mkdir(parents=True, exist_ok=True)
-    for filename in ("index.html", "lab.css", "evolution.js", "live.js", "model-trials.js", "habitat.js", "habitat.css", "mimbo-mark.svg", "archive-sync.js", "lab.js"):
+    for filename in ("index.html", "lab.css", "evolution.js", "live.js", "model-trials.js", "habitat.js", "habitat.css", "mimbo-mark.svg", "archive-sync.js", "lab.js", "mission.css", "mission.js", "publications.json"):
         source, destination = ROOT / "site" / filename, out / filename
         if source.resolve() != destination.resolve():
             shutil.copyfile(source, destination)

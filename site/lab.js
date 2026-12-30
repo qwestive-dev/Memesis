@@ -246,6 +246,7 @@ async function start() {
     $("archive-sync-status").textContent = synced.synced ? "Published archive checked" : "Bundled archive";
     setupModelTrials(synced.trials);
     setupHabitat(synced.trials);
+    setupMission(synced.trials, synced.synced);
     setupLive(data.browser_genes);
     render(data.history.length - 1);
     renderArchive();

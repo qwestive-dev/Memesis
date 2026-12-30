@@ -46,3 +46,12 @@ model trials are merged with the bundled records; conflicting receipts or
 unavailable remote data fall back to the local archive. Only public records
 are fetched, without credentials or a referrer. No visitor invokes a model.
 Deploy this version once before relying on automatic data refreshes.
+
+## Mission Control
+
+The transmissions panel fetches the public publishing ledger on page load and
+once per minute while visible. Only successful publication receipts are shown;
+pending drafts are never displayed. The committed publications.json is a
+fallback snapshot, explicitly marked when the live ledger is unavailable.
+Personality and memory charts are calculated from the latest replay-verified
+model trial; no model calls or authentication occur in a visitor's browser.

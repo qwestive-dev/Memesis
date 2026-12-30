@@ -18,7 +18,7 @@ class SiteBuildTests(unittest.TestCase):
             self.assertEqual(len(data["worlds"]), 3)
             self.assertTrue(all(len(row["genome_id"]) == 64 for row in data["history"]))
             self.assertEqual(json.loads((out / "records.json").read_text()), data)
-            for name in ("index.html", "lab.css", "evolution.js", "live.js", "model-trials.js", "habitat.js", "habitat.css", "mimbo-mark.svg", "archive-sync.js", "lab.js", ".nojekyll"):
+            for name in ("index.html", "lab.css", "evolution.js", "live.js", "model-trials.js", "habitat.js", "habitat.css", "mimbo-mark.svg", "archive-sync.js", "lab.js", "mission.js", "mission.css", "publications.json", ".nojekyll"):
                 self.assertTrue((out / name).is_file())
 
     def test_model_archive_preserves_partial_status_and_ranking(self):
