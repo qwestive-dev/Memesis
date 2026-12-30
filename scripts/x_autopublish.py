@@ -48,20 +48,29 @@ def history(ledger):
 
 
 def generate():
+    print("Checking publisher state...", flush=True)
     ledger = load_ledger()
     stamp = now()
     limit = int(os.getenv("MIMBO_DAILY_LIMIT", "6"))
     guard(ledger, stamp, limit)
     social.LIMIT = 100  # separate publisher guard controls the real limit
     directory = Path("examples/live")
-    run, _ = social.plan(directory, os.getenv("ROOT", social.ROOT))
+    print("Selecting verified evolutionary lineage...", flush=True)
+    run, _ = social.plan(directory, os.getenv("ROOT") or social.ROOT)
     record = json.loads((directory / f"run-{run}.json").read_text())
     backend = ModelBackend.from_env()
     if not backend.api_key:
         raise ValueError("AI key missing")
     kind = ("observation", "diary", "observation")[len(ledger) % 3]
+    print("Generating candidate from verified lineage...", flush=True)
+    social.PROMPT += "\nUse ASCII letters, numbers and plain punctuation only. Avoid dotted words, URLs, currency symbols, hashtags and mentions."
+    # Normalize common typographical punctuation before stricter X cost guard.
     result = social.draft(record, history(ledger), backend, kind, stamp)
-    text = validate_text(result["text"])
+    import unicodedata
+    raw = result["text"].translate(str.maketrans({"‐":"-", "‑":"-", "–":"-", "—":"-", "’":"'", "‘":"'", "“":'"', "”":'"', "…":"..."}))
+    text = validate_text(unicodedata.normalize("NFKC", raw))
+    social.check_history(text, history(ledger), stamp)
+    print("Screening candidate with separate model...", flush=True)
     judge = ModelBackend(backend.endpoint, "openai/gpt-oss-120b", backend.api_key)
     judge.transport_budget = RequestBudget(1, interval=0, retries=0)
     verdict = judge._call(
@@ -131,5 +140,12 @@ if __name__ == "__main__":
         else:
             raise ValueError("Unknown mode")
     except (ValueError, RuntimeError, OSError, KeyError, TypeError, AuthorizationError,
-            subprocess.SubprocessError):
-        raise SystemExit("Publisher stopped safely. Inspect the ledger and account before any retry.") from None
+            subprocess.SubprocessError) as exc:
+        # Never expose arbitrary messages that may contain model replies or credentials.
+        safe = {"Use 10–240 printable ASCII characters.", "This test permits plain text only, without links, mentions or hashtags.",
+                "Safety review did not approve this draft", "Draft is too similar to recorded posts",
+                "AI key missing", "Invalid autonomous root run ID", "Daily recorded post limit reached",
+                "An unresolved publish attempt requires human review", "Minimum posting interval has not elapsed",
+                "Rolling daily budget or post limit reached", "Lifetime estimated budget exhausted"}
+        message = str(exc) if str(exc) in safe else type(exc).__name__
+        raise SystemExit("Publisher stopped safely: " + message + ". Inspect the last stage before any retry.") from None
