@@ -2,6 +2,10 @@
 import json
 import hashlib
 import os
+import math
+import time
+from email.utils import parsedate_to_datetime
+from datetime import datetime, timezone
 from . import __version__
 from urllib.parse import urlparse
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -51,6 +55,49 @@ def http_failure(exc: HTTPError) -> str:
     return prefix + " (provider JSON error; exact cause not classified)"
 
 
+class RequestBudget:
+    """Bound transport attempts and wait between calls to the same model."""
+
+    def __init__(self, limit, interval=65, retries=1, max_wait=120):
+        self.limit = limit
+        self.interval = interval
+        self.retries = retries
+        self.max_wait = max_wait
+        self.attempts = 0
+        self.rate_limits = 0
+        self.last = {}
+
+    def before(self, key):
+        if self.attempts >= self.limit:
+            raise RuntimeError("HTTP attempt budget exhausted")
+        if key in self.last:
+            delay = self.interval - (time.monotonic() - self.last[key])
+            if delay > 0:
+                time.sleep(delay)
+        self.last[key] = time.monotonic()
+        self.attempts += 1
+
+    def retry_delay(self, exc, retry):
+        if exc.code != 429:
+            return None
+        self.rate_limits += 1
+        if retry >= self.retries or self.attempts >= self.limit:
+            return None
+        header = (exc.headers or {}).get("Retry-After")
+        try:
+            delay = float(header) if header is not None else 65
+        except (ValueError, TypeError):
+            try:
+                delay = (parsedate_to_datetime(header) - datetime.now(timezone.utc)).total_seconds()
+            except (ValueError, TypeError, OverflowError):
+                delay = 65
+        if not math.isfinite(delay) or delay > self.max_wait:
+            return None
+        return max(1, delay)
+
+
+
+
 class ModelBackend:
     name = "model"
 
@@ -69,6 +116,7 @@ class ModelBackend:
                       "prompt_tokens": 0, "completion_tokens": 0}
         # Opt-in, shared by trial adapters to preserve the exact call order.
         self.trace: list[dict] | None = None
+        self.transport_budget: RequestBudget | None = None
         self.max_output_tokens = int(os.getenv("MEMESIS_MAX_OUTPUT_TOKENS", "4000"))
         if not 128 <= self.max_output_tokens <= 32000:
             raise ValueError("MEMESIS_MAX_OUTPUT_TOKENS must be 128–32000")
@@ -94,6 +142,22 @@ class ModelBackend:
                     body["messages"][0]["content"] += "\n" + instructions
         return body
 
+    def _open(self, request):
+        budget = self.transport_budget
+        retry = 0
+        while True:
+            if budget is not None:
+                budget.before((self.endpoint, self.model))
+            try:
+                return build_opener(NoRedirect()).open(request, timeout=self.timeout)
+            except HTTPError as exc:
+                delay = budget.retry_delay(exc, retry) if budget is not None else None
+                if delay is None:
+                    raise
+                exc.close()
+                retry += 1
+                time.sleep(delay)
+
     def _call(self, system: str, data: dict, temperature: float) -> dict:
         body = self.request_body(system, data, temperature)
         headers = {"Content-Type": "application/json", "Accept": "application/json",
@@ -102,8 +166,7 @@ class ModelBackend:
             headers["Authorization"] = "Bearer " + self.api_key
         self.usage["requests"] += 1
         try:
-            with build_opener(NoRedirect()).open(Request(self.endpoint, data=json.dumps(body).encode(), headers=headers),
-                         timeout=self.timeout) as res:
+            with self._open(Request(self.endpoint, data=json.dumps(body).encode(), headers=headers)) as res:
                 raw = res.read(2_000_001)
                 if len(raw) > 2_000_000:
                     raise ValueError("Model response exceeds 2 MB")

@@ -3,7 +3,7 @@ import io
 from urllib.error import HTTPError
 import unittest
 from unittest.mock import MagicMock, patch
-from memesis.model import ModelBackend, http_failure
+from memesis.model import ModelBackend, RequestBudget, http_failure
 
 
 class TransportTests(unittest.TestCase):
@@ -41,3 +41,39 @@ class TransportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 model._call("test", {}, .1)
         self.assertEqual(model.usage["requests"], 1)
+
+
+    def test_rate_limited_request_recovers_without_extra_logical_response(self):
+        model = ModelBackend("https://api.groq.com/openai/v1/chat/completions", "example")
+        model.transport_budget = RequestBudget(2, interval=0)
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"choices":[{"message":{"content":"{}"}}]}'
+        error = HTTPError(model.endpoint, 429, "", {"Retry-After": "2"}, io.BytesIO(b"{}"))
+        with patch("memesis.model.build_opener") as opener, patch("memesis.model.time.sleep") as sleep:
+            opener.return_value.open.side_effect = [error, response]
+            self.assertEqual(model._call("test", {}, .1), {})
+            sleep.assert_called_once_with(2)
+        self.assertEqual(model.transport_budget.attempts, 2)
+        self.assertEqual(model.transport_budget.rate_limits, 1)
+        self.assertEqual(model.usage["requests"], 1)
+
+    def test_long_rate_limit_wait_does_not_retry(self):
+        model = ModelBackend("https://api.groq.com/openai/v1/chat/completions", "example")
+        model.transport_budget = RequestBudget(3, interval=0)
+        error = HTTPError(model.endpoint, 429, "", {"Retry-After": "3600"}, io.BytesIO(b"{}"))
+        with patch("memesis.model.build_opener") as opener, patch("memesis.model.time.sleep") as sleep:
+            opener.return_value.open.side_effect = error
+            with self.assertRaisesRegex(RuntimeError, "HTTP 429"):
+                model._call("test", {}, .1)
+            sleep.assert_not_called()
+        self.assertEqual(model.transport_budget.attempts, 1)
+
+    def test_pacing_is_per_model_and_budget_is_shared(self):
+        budget = RequestBudget(3, interval=65)
+        with patch("memesis.model.time.monotonic", side_effect=[0, 1, 2, 65]), patch("memesis.model.time.sleep") as sleep:
+            budget.before("creator")
+            budget.before("judge")
+            budget.before("creator")
+            sleep.assert_called_once_with(63)
+        with self.assertRaisesRegex(RuntimeError, "budget exhausted"):
+            budget.before("judge")

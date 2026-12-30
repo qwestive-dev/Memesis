@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       generations:
-        description: Number of generations (1–20; two requests each)
+        description: New generations (1–20; two successful responses each)
         required: true
         type: number
         default: 2
@@ -13,10 +13,15 @@ on:
         type: boolean
         default: false
       seed:
-        description: Selection and blind-shuffle seed
+        description: Seed for a new lineage (ignored when resuming)
         required: true
         type: number
         default: 99
+      resume_run:
+        description: Optional published run ID and attempt, e.g. 52667472897-1
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -46,10 +51,16 @@ jobs:
           MEMESIS_MAX_OUTPUT_TOKENS: "3000"
           GENERATIONS: ${{ inputs.generations }}
           SEED: ${{ inputs.seed }}
+          RESUME_RUN: ${{ inputs.resume_run }}
         run: |
           test -n "$MEMESIS_API_KEY" || { echo "Configure the MEMESIS_API_KEY repository secret first."; exit 1; }
           test -n "$MEMESIS_MODEL" || { echo "Configure the MEMESIS_MODEL repository variable first."; exit 1; }
-          python -m scripts.live_trial --require-external --generations "$GENERATIONS" --seed "$SEED" --out runs/live/trial.json
+          args=()
+          if [[ -n "$RESUME_RUN" ]]; then
+            [[ "$RESUME_RUN" =~ ^[0-9]+-[0-9]+$ ]] || { echo "Invalid run ID and attempt"; exit 1; }
+            args+=(--resume "examples/live/run-$RESUME_RUN.json")
+          fi
+          python -m scripts.live_trial --require-external --generations "$GENERATIONS" --seed "$SEED" --pace-seconds 65 --retry-429 --out runs/live/trial.json "${args[@]}"
       - name: Verify recorded responses
         run: python -m scripts.verify_live_trial runs/live/trial.json
       - name: Upload trial evidence (including partial trial if failed)
@@ -67,6 +78,9 @@ jobs:
           r = json.load(open("runs/live/trial.json"))
           print("## Completed model-backed trial")
           print(f"Generations: {len(r['checkpoint']['generations'])} · Model responses: {len(r['calls'])}")
+          print(f"HTTP attempts this run: {r['transport']['attempts_this_run']} / {r['transport']['attempt_limit']} · 429 responses: {r['transport']['rate_limits']}")
+          if r.get("resumed_from"):
+              print(f"Continued from {r['resumed_from']['generations']} verified generations.")
           print(f"\nCreator: `{r['configuration']['creator']}` · Judge: `{r['configuration']['judge']}`")
           print("\nThe complete request/response ledger and checkpoint are in the artifact.")
           print("\nScores are subjective model judgments, not human humor measurements.")

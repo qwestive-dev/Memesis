@@ -148,9 +148,12 @@ test("habitat replay renders real trial, arena and export without model requests
   vm.runInContext(fs.readFileSync(require.resolve("../site/habitat.js"),"utf8"),context);
   const trials=require("../site/records.json").model_trials;
   vm.runInContext("setupHabitat",context)(trials);
+  const latest=trials[0], last=latest.rounds.at(-1);
+  assert.equal(el("hab-score").textContent,last.candidates[0].score.toFixed(2)+" / 100");
+  assert.equal(el("hab-frame").textContent,latest.rounds.length+" / "+latest.rounds.length+" · "+latest.status);
+  assert.equal(el("hab-total-rounds").textContent,trials.reduce((sum,t)=>sum+t.rounds.length,0));
+  el("hab-trial").value=String(trials.findIndex(t=>t.run_id==="52644629411"));el("hab-trial").listeners.change();
   assert.equal(el("hab-score").textContent,"68.00 / 100");
-  assert.equal(el("hab-frame").textContent,"3 / 3 · incomplete");
-  assert.equal(el("hab-total-rounds").textContent,6);
   assert.equal(el("arena-cards").children.length,6);
   el("hab-prev").click();assert.equal(el("hab-score").textContent,"62.00 / 100");
   el("hab-play").click();assert.equal(el("hab-score").textContent,"59.50 / 100");

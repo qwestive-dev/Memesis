@@ -70,6 +70,24 @@ class LiveTrialTests(TestCase):
                 self.assertEqual(record["execution"], "local or mixed endpoint")
                 self.assertEqual(len(requests), 4)
                 self.assertEqual(verify(record), 2)
+                continued = run_trial(Path(tmp) / "continued.json", 2, 100, 6, resume=path)
+                self.assertEqual(verify(continued), 4)
+                self.assertEqual(continued["checkpoint"]["generations"][:2], record["checkpoint"]["generations"])
+                self.assertEqual(continued["calls"][:4], record["calls"])
+                self.assertEqual(continued["checkpoint"]["seed"], 99)
+                self.assertEqual(continued["checkpoint"]["population"], 4)
+                self.assertEqual(continued["transport"]["attempts_this_run"], 4)
+                self.assertEqual(continued["resumed_from"]["generations"], 2)
+                bad_prefix = copy.deepcopy(continued)
+                bad_prefix["resumed_from"]["content_sha256"] = "0" * 64
+                with self.assertRaisesRegex(ValueError, "prefix digest"):
+                    verify(bad_prefix)
+                self.assertEqual(len(requests), 8)
+                with patch.dict(os.environ, {"MEMESIS_JUDGE_MODEL": "other-judge"}):
+                    with self.assertRaisesRegex(ValueError, "same models"):
+                        run_trial(Path(tmp) / "wrong.json", 1, 99, 4, resume=path)
+                self.assertEqual(len(requests), 8)
+
                 self.assertNotIn("secret-never-in-ledger", path.read_text())
                 self.assertEqual(len(record["calls"][0]["provider_response_id_sha256"]), 64)
                 altered = copy.deepcopy(record)

@@ -53,8 +53,17 @@ def verify(record):
     if record["content_sha256"] != digest({"checkpoint": state, "calls": entries}):
         raise ValueError("Archive digest mismatch")
     count = len(state["generations"])
-    if not 1 <= count <= 20 or count != config["generations"] or len(entries) != count * 2 or config["request_budget"] != len(entries):
+    if not 1 <= count <= 100 or count != config["generations"] or len(entries) != count * 2 or config["request_budget"] != len(entries):
         raise ValueError("Incomplete call ledger")
+
+    if "resumed_from" in record:
+        origin = record["resumed_from"]
+        prefix = origin["generations"]
+        if type(prefix) is not int or not 1 <= prefix < count:
+            raise ValueError("Invalid resumed generation count")
+        earlier = {**state, "generations": state["generations"][:prefix]}
+        if origin["content_sha256"] != digest({"checkpoint": earlier, "calls": entries[:prefix * 2]}):
+            raise ValueError("Resumed lineage prefix digest mismatch")
 
     calls = iter(entries)
     creator = Playback(config["creator"], calls, config["max_output_tokens"], config["creator_host"])

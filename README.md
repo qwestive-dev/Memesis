@@ -116,7 +116,9 @@ development conversations, not external API trials.
 ## Run a live model trial
 
 Run the manual GitHub Actions workflow with your own provider key to generate
-and judge new Mimbos through an external model endpoint. The complete model
+and judge new Mimbos through an external model endpoint. The workflow can also extend a previously verified lineage instead of starting
+over. Hosted requests are paced and short rate-limit retries are bounded.
+The complete model
 request/response ledger, selection decisions and usage are archived only after
 verification. The first complete external run (`52644148009`) recorded two
 generations and four provider responses; the champion changed from a founder

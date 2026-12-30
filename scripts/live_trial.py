@@ -15,6 +15,7 @@ from memesis.mimbo.model_backend import MimboModels
 from memesis.mimbo.policy import Policy
 from memesis.split import SplitBackend, configured_backend
 from memesis.state import save
+from memesis.model import RequestBudget
 
 
 def digest(value):
@@ -27,7 +28,8 @@ def now():
 
 
 def run_trial(path: Path, generations: int, seed: int, population: int,
-              require_external: bool = False):
+              require_external: bool = False, *, resume: Path | None = None,
+              pace_seconds: int = 0, retry_429: bool = False):
     if not 1 <= generations <= 20 or not 4 <= population <= 8:
         raise ValueError("Choose 1–20 generations and 4–8 candidates")
     if path.exists():
@@ -44,9 +46,14 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
                    for adapter, host in zip(adapters, hosts))
     if require_external and not external:
         raise ValueError("Hosted trial requires external HTTPS creator and judge endpoints")
+    if not 0 <= pace_seconds <= 120:
+        raise ValueError("Pace must be 0–120 seconds")
+    budget = RequestBudget(generations * 2 + (2 if retry_429 else 0),
+                           interval=pace_seconds, retries=int(retry_429))
     ledger = []
     for adapter in adapters:
         adapter.trace = ledger
+        adapter.transport_budget = budget
 
     state = new_experiment(seed, population, "model", models.identity,
                            Policy("adaptive", "expanded"))
@@ -69,7 +76,29 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
         "calls": ledger,
     }
 
+    if resume is not None:
+        # Import here to avoid a circular import during normal verification.
+        from scripts.verify_live_trial import verify
+        previous = json.loads(resume.read_text(encoding="utf-8"))
+        count = verify(previous)
+        if count + generations > 100:
+            raise ValueError("A lineage is capped at 100 generations")
+        old_config = previous["configuration"]
+        same = ("creator", "judge", "separate_judge", "creator_host", "judge_host", "max_output_tokens")
+        if (any(old_config[key] != record["configuration"][key] for key in same)
+                or previous["execution"] != record["execution"]):
+            raise ValueError("Resume requires the same models, endpoints and output limit")
+        state = previous["checkpoint"]
+        ledger.extend(previous["calls"])
+        record["configuration"]["generations"] = count + generations
+        record["configuration"]["request_budget"] = (count + generations) * 2
+        record["resumed_from"] = {"content_sha256": previous["content_sha256"],
+                                  "generations": count, "source": previous["source"]}
+
     def checkpoint(status):
+        record["transport"] = {"attempts_this_run": budget.attempts,
+                               "attempt_limit": budget.limit, "rate_limits": budget.rate_limits,
+                               "pace_seconds": pace_seconds}
         record["status"] = status
         record["checkpoint"] = state
         record["content_sha256"] = digest({"checkpoint": state, "calls": ledger})
@@ -93,7 +122,7 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
                   f"model rating {g['evaluations'][g['champion']]['score']:.2f}/100", flush=True)
         # The archive is marked complete only once all requested generations
         # and the ordered request/response ledger agree.
-        if len(ledger) != generations * 2:
+        if len(ledger) != record["configuration"]["request_budget"]:
             raise ValueError("Unexpected number of model responses")
         checkpoint("complete")
     except BaseException:
@@ -109,9 +138,13 @@ def main():
     parser.add_argument("--seed", type=int, default=99)
     parser.add_argument("--population", type=int, default=6)
     parser.add_argument("--require-external", action="store_true")
+    parser.add_argument("--resume", type=Path, help="Continue a verified complete trial")
+    parser.add_argument("--pace-seconds", type=int, default=0)
+    parser.add_argument("--retry-429", action="store_true")
     args = parser.parse_args()
     try:
-        run_trial(args.out, args.generations, args.seed, args.population, args.require_external)
+        run_trial(args.out, args.generations, args.seed, args.population, args.require_external,
+                  resume=args.resume, pace_seconds=args.pace_seconds, retry_429=args.retry_429)
     except (ValueError, RuntimeError, OSError) as exc:
         print(f"Live trial stopped: {exc}", file=sys.stderr)
         return 1

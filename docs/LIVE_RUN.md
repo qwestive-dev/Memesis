@@ -24,10 +24,10 @@ provider account and an API key. A ChatGPT subscription is not itself an API key
    to main; if branch protection blocks it, the verified artifact remains
    available in the workflow run. Never publish an incomplete run as complete.
 
-The workflow runs only by manual dispatch, with 1–20 generations, six
-candidates per population, and at most 40 requests. Each request caps output
+The workflow runs only by manual dispatch, with 1–20 new generations, six
+candidates per population, and at most 40 successful responses plus at most two additional HTTP attempts per run. Each request caps output
 at 3,000 tokens. Providers can bill for input and output tokens; set spending
-controls at the provider. No automatic retry or scheduled spending occurs.
+controls at the provider. Calls to the same model endpoint are spaced at least 65 seconds apart in the hosted workflow. A 429 can be retried once per logical request within the shared HTTP attempt cap, honoring short Retry-After intervals (up to 120 seconds). Longer waits stop the run. No scheduled spending occurs.
 The first run can fail if a model returns malformed JSON, declines the request,
 or does not accept the adapter's parameters. The partial checkpoint is retained.
 
@@ -46,3 +46,18 @@ timeline, candidate rankings, judge assessments and clickable parent records.
 The publish job refreshes the static data after replay verification. Redeploy
 the website to see new records. The local lab remains independent and the
 website does not initiate live API requests.
+
+
+## Continue a lineage
+
+Set the manual workflow's optional **resume_run** field to a published complete
+trial ID and attempt (for example, `52667472897-1`). The generator continues
+from its verified checkpoint with the original seed and population. The new
+ledger retains the preceding requests and responses and replays the entire
+lineage from generation one, with a 100-generation total cap. The new
+generations input counts only additional rounds. The original archive is
+unchanged. Incomplete runs cannot be resumed by this version.
+
+The workflow remains manually triggered. The pace and retry cap reduce burst
+traffic but do not enforce a provider-wide daily token or request quota; keep
+the provider on its free plan, and avoid running unrelated jobs at the same time.
