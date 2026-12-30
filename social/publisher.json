@@ -1,7 +1,7 @@
 [
   {
     "at": "2026-12-30T22:22:46.228421+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "Why did Mimbo bring a ladder to the server room? It heard the network was high-speed and feared it would fall short of expectations.",
     "source": {
       "trial_digest": "bf765e42cac090bf90f8a4151a059814a8f1e7b8ad3de56c33560aed45525597",
@@ -23,6 +23,7 @@
       "prompt_tokens": 217,
       "completion_tokens": 30
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138400441754931266"
   }
 ]
