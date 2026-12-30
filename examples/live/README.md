@@ -8,6 +8,9 @@ first external run artifact: its checkpoint and digest were checked, but
 the run stopped in generation two before full replay verification. It includes
 only the public results rather than request bodies or provider metadata.
 
+The first complete archived run, [52644148009](run-52644148009-1.json),
+contains two generations and four recorded model responses.
+
 Each `run-*.json` contains the model names, GitHub run identifiers, model request
 bodies and parsed responses (without authorization headers), hashes of provider response
 IDs if supplied, reported token usage, all candidates, scores, lineages and

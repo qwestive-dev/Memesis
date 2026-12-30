@@ -22,6 +22,74 @@ function setupModelTrials(trials) {
   }));
   function trial() { return trials[Number(run.value)]; }
   function generationRow() { return trial().rounds[Number(round.value)]; }
+  function findAncestor(id, before) {
+    // Search backward so its last evaluation before the selected generation is shown.
+    for (let i = before - 1; i >= 0; i--) {
+      const row = trial().rounds[i], index = row.candidates.findIndex(c => c.id === id);
+      if (index !== -1) return {candidate: row.candidates[index], index, roundIndex: i, number: row.number};
+    }
+    return null;
+  }
+  function renderLineage(c) {
+    const roundIndex = Number(round.value);
+    const parents = c.parents.map(id => findAncestor(id, roundIndex)).filter(Boolean);
+    const previousAppearance = findAncestor(c.id, roundIndex);
+    $("model-lineage-kind").textContent = previousAppearance ? "Retained candidate" : c.origin;
+    $("model-parents").replaceChildren();
+    $("model-mutations").replaceChildren();
+    if (previousAppearance) {
+      const button = ancestorButton(previousAppearance, "Previous appearance");
+      $("model-parents").append(button);
+      $("model-lineage-note").textContent = "Same candidate retained and judged again. Its score can change without a genetic mutation.";
+      return;
+    }
+    if (!parents.length) {
+      $("model-lineage-note").textContent = c.parents.length ? "Parents are not present in the available earlier generations." : "No recorded parents. This candidate entered the population independently.";
+      return;
+    }
+    for (const parent of parents) $("model-parents").append(ancestorButton(parent, "Parent"));
+    const fields = ["eyes", "mouth", "pose", "persona", "setup", "punchline"];
+    for (const field of fields) {
+      const old = [...new Set(parents.map(p => p.candidate.genes[field] ?? "—"))], current = c.genes[field] ?? "—";
+      if (old.every(value => value === current)) continue;
+      const detail = create("dd");
+      detail.append(create("span", old.join(" / "), "muted"), create("span", "→ " + current, "green"));
+      $("model-mutations").append(create("dt", field), detail);
+    }
+    $("model-lineage-note").textContent = "Changes relative to recorded parents. The model receives parent genomes and their prior judging feedback.";
+  }
+  function ancestorButton(parent, label) {
+    const b = create("button", undefined, "model-parent");
+    b.type = "button";
+    b.append(create("span", label + " · GEN " + generation(parent.number), "muted mono"),
+      create("pre", parent.candidate.ascii), create("strong", parent.candidate.id),
+      create("span", parent.candidate.genes.punchline));
+    b.addEventListener("click", () => { round.value = String(parent.roundIndex); renderRound(); renderCandidate(parent.index); });
+    return b;
+  }
+  function renderTimeline() {
+    const t = trial(), current = Number(round.value);
+    const initial = t.rounds[0].candidates[0].score, latest = t.rounds[t.rounds.length - 1].candidates[0].score;
+    const delta = latest - initial;
+    $("model-progress-summary").textContent = t.rounds.length === 1 ? "1 recorded generation" :
+      (delta >= 0 ? "+" : "") + score(delta) + " points · first to last";
+    $("model-progress-note").textContent = t.rounds.length === 1 ? "More generations will appear when recorded." :
+      "The same judge rates each round separately; score changes are not proof of human humor improvement.";
+    $("model-timeline").replaceChildren(...t.rounds.map((g,i) => {
+      const champion = g.candidates[0], b = create("button", undefined, "model-timeline-node");
+      b.type = "button";
+      const meter = create("meter");
+      meter.min = 0; meter.max = 100; meter.value = champion.score;
+      meter.setAttribute("aria-label", "Champion model fitness");
+      b.append(create("span", "GEN " + generation(g.number), "mono muted"), meter,
+        create("strong", score(champion.score) + " / 100", "green"),
+        create("span", champion.id, "mono muted"));
+      b.classList.toggle("selected", i === current);
+      b.setAttribute("aria-pressed", String(i === current));
+      b.addEventListener("click", () => { round.value = String(i); renderRound(); });
+      return b;
+    }));
+  }
   function renderCandidate(index) {
     const t = trial(), g = generationRow(), c = g.candidates[index];
     selected = c;
@@ -34,6 +102,7 @@ function setupModelTrials(trials) {
     $("model-punch").textContent = c.genes.punchline;
     $("model-score").textContent = score(c.score) + " / 100";
     $("model-reason").textContent = c.reason;
+    renderLineage(c);
     $("model-components").replaceChildren(...Object.entries(c.components).map(([name, value]) => {
       const row = create("div", undefined, "model-component");
       const label = create("span", name), meter = create("meter"), number = create("strong", String(value));
@@ -57,6 +126,7 @@ function setupModelTrials(trials) {
       b.addEventListener("click", () => renderCandidate(i));
       return b;
     }));
+    renderTimeline();
     renderCandidate(0);
   }
   function renderTrial() {

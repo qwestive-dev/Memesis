@@ -114,4 +114,18 @@ test("external trial explorer preserves real rankings, state and export labels",
   assert.equal(exported.row.fitness,61.5);
   assert.equal(exported.model,true);
   assert.equal(exported.live,false);
+  const complete = require("../site/records.json").model_trials.find(t => t.run_id === "52644148009");
+  setup([complete, partial]);
+  assert.equal(el("model-score").textContent,"66.00 / 100");
+  assert.equal(el("model-timeline").children.length,2);
+  assert.equal(el("model-progress-summary").textContent,"+2.00 points · first to last");
+  assert.equal(el("model-lineage-kind").textContent,"mutation");
+  assert.equal(el("model-parents").children.length,1);
+  assert.ok(el("model-mutations").children.length > 0);
+  el("model-parents").children[0].click();
+  assert.equal(el("model-score").textContent,"64.00 / 100");
+  assert.equal(el("model-id").textContent,"mimbo-00001-00");
+  assert.equal(el("model-parents").children.length,0);
+  el("model-timeline").children[1].click();
+  assert.equal(el("model-score").textContent,"66.00 / 100");
 });

@@ -41,6 +41,8 @@ separate blinded batch supplies captions and ASCII art to the judge. The
 checkpoint preserves the scores and selection; the call ledger retains decoded
 responses and request bodies. No secrets are passed as prompt text.
 
-The current website still uses local heuristic fitness and a recorded archive.
-The live trial workflow does not turn it into a real-time model-backed site.
-After a successful trial, a subsequent update can visualize its public ledger.
+The website includes a separate model-trials archive, with a champion
+timeline, candidate rankings, judge assessments and clickable parent records.
+The publish job refreshes the static data after replay verification. Redeploy
+the website to see new records. The local lab remains independent and the
+website does not initiate live API requests.

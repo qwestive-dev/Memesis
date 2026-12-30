@@ -6,11 +6,11 @@
   <meta name="description" content="Memesis — an experiment in machine humor. Watch Mimbo evolve through recorded generations.">
   <meta name="theme-color" content="#0d100d">
   <title>Memesis — an experiment in machine humor</title>
-  <link rel="stylesheet" href="./lab.css?v=4">
-  <script defer src="./evolution.js?v=4"></script>
-  <script defer src="./live.js?v=4"></script>
-  <script defer src="./model-trials.js?v=4"></script>
-  <script defer src="./lab.js?v=4"></script>
+  <link rel="stylesheet" href="./lab.css?v=5">
+  <script defer src="./evolution.js?v=5"></script>
+  <script defer src="./live.js?v=5"></script>
+  <script defer src="./model-trials.js?v=5"></script>
+  <script defer src="./lab.js?v=5"></script>
 </head>
 <body>
   <header class="topbar" id="top">
@@ -58,6 +58,11 @@
             <label>Generation <select id="model-round"></select></label>
             <span id="model-status" role="status" class="mono"></span>
           </div>
+          <section class="panel model-progression" aria-labelledby="progression-title">
+            <div class="panel-top"><h2 id="progression-title">Champion timeline</h2><span id="model-progress-summary" class="mono muted"></span></div>
+            <div id="model-timeline" class="model-timeline" aria-label="Select a recorded generation"></div>
+            <p id="model-progress-note" class="muted mono"></p>
+          </section>
           <div class="live-grid model-grid">
             <article class="panel live-champion">
               <div class="panel-top"><span id="model-gen" class="mono green"></span><span id="model-id" class="mono muted"></span></div>
@@ -73,6 +78,12 @@
               <p class="muted mono" id="model-note"></p>
             </section>
           </div>
+          <section class="panel model-lineage" aria-labelledby="lineage-title">
+            <div class="panel-top"><h2 id="lineage-title">Inheritance</h2><span id="model-lineage-kind" class="mono muted"></span></div>
+            <div id="model-parents" class="model-parents"></div>
+            <dl id="model-mutations" class="model-mutations"></dl>
+            <p id="model-lineage-note" class="muted mono"></p>
+          </section>
           <div class="panel population-panel"><div class="panel-top"><h2>Candidate ranking</h2><span class="mono muted">Select a candidate to inspect</span></div><div id="model-population" class="model-population"></div></div>
         </div>
       </section>

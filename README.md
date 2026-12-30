@@ -118,7 +118,11 @@ development conversations, not external API trials.
 Run the manual GitHub Actions workflow with your own provider key to generate
 and judge new Mimbos through an external model endpoint. The complete model
 request/response ledger, selection decisions and usage are archived only after
-verification. [Setup instructions](docs/LIVE_RUN.md) · [Live trial archive](examples/live/README.md).
+verification. The first complete external run (`52644148009`) recorded two
+generations and four provider responses; the champion changed from a founder
+rated 64/100 to its mutation rated 66/100. The saved responses reproduce both
+generations in an offline replay. This is one experiment, not evidence of an
+objective improvement in humor. [Setup instructions](docs/LIVE_RUN.md) · [Live trial archive](examples/live/README.md).
 
 ## Let a model judge
 
@@ -140,9 +144,9 @@ Optional multi-model panels vote on their favorite. Individual ballots and
 aggregate scores are preserved. A separate head-to-head mode calculates Elo
 from pairwise decisions. See [model configuration](docs/JUDGES.md).
 
-The model adapters are implemented and tested; a compatible live external
-endpoint still needs validation. No paid service or key is required for the
-local search.
+The Groq-hosted creator/judge pipeline has completed a verified two-generation
+trial. Other endpoint configurations and longer runs still need testing. No paid
+service or key is required for the local search.
 
 ## Other tools
 

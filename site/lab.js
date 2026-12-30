@@ -209,7 +209,7 @@ function exportMeme(row, live = false, model = false) {
 
 async function start() {
   try {
-    const response = await fetch("./records.json?v=4");
+    const response = await fetch("./records.json?v=5");
     if (!response.ok) throw new Error("Archive request failed");
     data = await response.json();
     if (!data.history.length) throw new Error("Archive is empty");

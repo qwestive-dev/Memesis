@@ -29,7 +29,7 @@ seeded genetic search with population eight, inherited traits, crossover,
 fresh challengers and periodic diversity resets. It calculates the same
 text fitness formula as the Python engine but uses a different RNG and
 first-population procedure; browser seeds do not reproduce Python runs.
-The separate Model trials section displays recorded external model results, including the first incomplete run. Each candidate has its original caption, ASCII, rating dimensions and judge feedback. The browser does not call a model. No server, accounts or API keys are required. The lab is capped
+The separate Model trials section displays recorded external model results, including the first incomplete run. Each candidate has its original caption, ASCII, rating dimensions and judge feedback. The champion timeline and inheritance inspector link each candidate to its prior parent records and show changed genetic traits. The browser does not call a model. No server, accounts or API keys are required. The lab is capped
 at 100 generations and can export the complete run as JSON or a champion PNG.
 
 ```sh

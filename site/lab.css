@@ -215,3 +215,17 @@ dialog::backdrop { background: #080b08c7; }
 .model-candidate pre { align-self:center; color:var(--green); font-size:18px; line-height:1.1; margin:8px 0; }
 .model-candidate.selected { border-color:var(--green); }
 @media(max-width:620px) { .model-population{grid-template-columns:repeat(2,minmax(0,1fr));} .model-filters label{flex-wrap:wrap;width:100%;} #model-status{margin:0;} .model-component{grid-template-columns:95px minmax(0,1fr) 22px;} }
+
+.model-progression { margin-bottom:14px; }
+.model-timeline { display:flex; overflow-x:auto; gap:10px; padding:12px; }
+.model-timeline-node { flex:0 0 156px; display:grid; gap:6px; text-align:left; font-size:12px; }
+.model-timeline-node meter { width:100%; accent-color:var(--green); }
+.model-timeline-node.selected { border-color:var(--green); }
+#model-progress-note, #model-lineage-note { margin:0 16px 14px; font-size:12px; }
+.model-lineage { margin:14px 0; }
+.model-parents { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:12px; padding:12px; }
+.model-parent { display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-align:left; overflow-wrap:anywhere; }
+.model-parent pre { color:var(--green); align-self:center; font-size:20px; line-height:1.1; margin:10px 0; }
+.model-mutations { margin:0 16px 16px; display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px 14px; overflow-wrap:anywhere; font-size:12px; }
+.model-mutations dt { text-transform:capitalize; color:var(--muted); }
+.model-mutations dd { margin:0; display:flex; flex-direction:column; }

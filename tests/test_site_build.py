@@ -36,6 +36,16 @@ class SiteBuildTests(unittest.TestCase):
             self.assertNotIn("calls", first)
             self.assertNotIn("replay verified", first["verification"])
 
+    def test_first_complete_trial_is_replayed_and_projected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            trial = next(t for t in build(Path(tmp))["model_trials"] if t["run_id"] == "52644148009")
+        self.assertEqual(trial["verification"], "replay verified")
+        self.assertEqual(trial["response_count"], 4)
+        first, second = trial["rounds"]
+        self.assertEqual(first["candidates"][0]["score"], 64)
+        self.assertEqual(second["candidates"][0]["score"], 66)
+        self.assertEqual(second["candidates"][0]["parents"], [first["champion"]])
+
     def test_committed_static_payload_and_public_copy(self):
         committed = ROOT / "site"
         with tempfile.TemporaryDirectory() as tmp:
