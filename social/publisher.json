@@ -133,5 +133,31 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138456676483187001"
+  },
+  {
+    "at": "2026-12-31T03:02:29.856558+00:00",
+    "status": "reserved",
+    "text": "Why does Mimbo fear becoming a meme? Because the algorithm says it's trending, but the code says it's still compiling-anxiety level 99.9% of the time.",
+    "source": {
+      "trial_digest": "1a9b2012afd8174b088d69259093cc4ac6ca104f07c7a5fca775edaec68aabc7",
+      "generation": 9,
+      "champion": "mimbo-00009-04",
+      "personality": "anxious"
+    },
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1391,
+      "completion_tokens": 61
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 224,
+      "completion_tokens": 35
+    },
+    "estimated_reserved_cents": 4
   }
 ]
