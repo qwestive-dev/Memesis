@@ -14,7 +14,7 @@ from scripts.social_context import describe, SocialMemory
 from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS, identifier
 from scripts.x_interaction import InteractionBackend, context
 from scripts.x_reply_pipeline import (Review, XReplyTransport, BLOCK, AUTO_MAX_AGE,
-                                      AUTO_REPLY_WINDOW, AUTO_REPLY_LIMIT, AUTO_REPLY_DAILY,
+                                      AUTO_REPLY_WINDOW, AUTO_REPLY_LIMIT,
                                       ReplyExpired, post_deadline, draft_hash)
 
 # Only locally defined intent descriptions go to the model. No original X text,
@@ -147,13 +147,13 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
     memory.db.execute("UPDATE interactions SET state='rejected',selected=NULL WHERE state='queued' AND created<?",
                       (stamp - MAX_AGE,))
     if live:
-        day, window = memory.db.execute(
-            "SELECT count(*),coalesce(sum(case when attempted>? then 1 else 0 end),0) "
-            "FROM reply_review WHERE attempted>?", (stamp-AUTO_REPLY_WINDOW,stamp-86400)).fetchone()
-        if day >= AUTO_REPLY_DAILY or window >= AUTO_REPLY_LIMIT:
+        window = memory.db.execute(
+            "SELECT count(*) FROM reply_review WHERE attempted>?",
+            (stamp - AUTO_REPLY_WINDOW,)).fetchone()[0]
+        if window >= AUTO_REPLY_LIMIT:
             return {**counts, "decision": "reply-cap"}
-    # One fresh candidate per poll, 20 model drafts per day (including dry runs).
-    if memory.db.execute("SELECT count(*) FROM interactions WHERE reserved>?", (stamp - 86400,)).fetchone()[0] >= 20:
+    # The private draft lab retains its daily budget. Live replies have no daily draft quota.
+    if not live and memory.db.execute("SELECT count(*) FROM interactions WHERE reserved>?", (stamp - 86400,)).fetchone()[0] >= 20:
         return {**counts, "decision": "draft-cap"}
     row = memory.db.execute("SELECT id,author_id FROM interactions WHERE state='queued' AND created>=? "
                             "ORDER BY created,id LIMIT 1", (stamp - MAX_AGE,)).fetchone()

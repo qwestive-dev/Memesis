@@ -225,6 +225,28 @@ class AutoTests(unittest.TestCase):
             with self.assertRaises(ReplyExpired):
                 t.send("101",DRAFT)
             opener.assert_not_called()
+    def test_live_replies_have_no_daily_draft_or_publication_quota(self):
+        Review(self.memory)
+        # More than both former daily caps, all outside the short rate window.
+        for i in range(101):
+            target = str(1000 + i)
+            self.memory.db.execute(
+                "INSERT INTO interactions(id,author_id,state,created,reserved) VALUES(?,?,?,?,?)",
+                (target, str(3000+i), "sent", NOW-3600, NOW-3600))
+            self.memory.db.execute(
+                "INSERT INTO reply_review(post_id,digest,model_generation,created,status,score,attempted) VALUES(?,?,?,?,?,?,?)",
+                (target, str(i), 1, NOW-3600, "sent", 0, NOW-3600))
+        transport = Transport()
+        self.assertEqual(self.run_cycle(live=True, transport=transport)["decision"], "published")
+        self.assertEqual(len([call for call in transport.calls if call[0] == "send"]), 1)
+
+    def test_private_draft_daily_budget_remains(self):
+        for i in range(20):
+            self.memory.db.execute(
+                "INSERT INTO interactions(id,author_id,state,created,reserved) VALUES(?,?,?,?,?)",
+                (str(1000+i), str(3000+i), "rejected", NOW-3600, NOW-3600))
+        self.assertEqual(self.run_cycle()["decision"], "draft-cap")
+
     def test_reply_window_cap(self):
         Review(self.memory)
         for i in range(2):

@@ -65,8 +65,8 @@ class InteractionMemory:
     def queue(self):
         return self.db.execute("SELECT id FROM interactions WHERE state='queued' ORDER BY created,id").fetchall()
 
-    def reserve(self, post_id, now=None):
-        """Reserve a manual-review slot; failed/uncertain drafts still count."""
+    def reserve(self, post_id, now=None, *, automatic=False):
+        """Reserve once per interaction; automatic drafts have no daily quota."""
         now = time.time() if now is None else now
         self.db.execute("BEGIN IMMEDIATE")
         try:
@@ -77,7 +77,7 @@ class InteractionMemory:
             daily, short = self.db.execute(
                 "SELECT count(*), coalesce(sum(case when reserved>? then 1 else 0 end),0) "
                 "FROM interactions WHERE reserved>?", (now-WINDOW, now-DAY)).fetchone()
-            if daily >= MAX_DAILY or short >= MAX_WINDOW:
+            if (not automatic and daily >= MAX_DAILY) or short >= MAX_WINDOW:
                 raise ValueError("Review rate limit reached")
             self.db.execute("UPDATE interactions SET state='reserved', reserved=? WHERE id=?", (now, post_id))
             self.db.commit()

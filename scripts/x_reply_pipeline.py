@@ -20,7 +20,6 @@ TARGET_AGE = 86400
 MODEL_MIN_SCORE = 75
 AUTO_REPLY_WINDOW = 300
 AUTO_REPLY_LIMIT = 2
-AUTO_REPLY_DAILY = 20
 AUTO_MAX_AGE = 300
 
 class ReplyExpired(ValueError):
@@ -82,7 +81,7 @@ class Review:
         # a target's text into the model or use X data as a training corpus.
         message = screened(paraphrase)
         self.eligible(post_id, ("queued",), now)
-        self.memory.reserve(post_id, now)
+        self.memory.reserve(post_id, now, automatic=automatic)
         report = generate_contextual(message, ctx, creator, judge, minimum_score=MODEL_MIN_SCORE, quiet=True, safety_only=automatic)
         selected = report["selected"]
         if selected is not None:
@@ -181,11 +180,11 @@ class Review:
                 (stamp - WINDOW, stamp - DAY)).fetchone()
             auto_window = self.db.execute(
                 "SELECT count(*) FROM reply_review WHERE attempted>?", (stamp - AUTO_REPLY_WINDOW,)).fetchone()[0]
-            if automatic and (day >= AUTO_REPLY_DAILY or auto_window >= AUTO_REPLY_LIMIT or self.db.execute(
+            if automatic and (auto_window >= AUTO_REPLY_LIMIT or self.db.execute(
                     "SELECT 1 FROM reply_review r JOIN interactions i ON r.post_id=i.id "
                     "WHERE i.author_id=? AND r.attempted>?", (author, stamp - AUTO_REPLY_WINDOW)).fetchone()):
                 raise ValueError("Automatic publication cap reached")
-            if day >= MAX_DAILY or window >= MAX_WINDOW:
+            if (not automatic and day >= MAX_DAILY) or window >= MAX_WINDOW:
                 raise ValueError("Publication cap reached")
             if self.db.execute("SELECT 1 FROM reply_review WHERE digest=? AND attempted IS NOT NULL", (state[2],)).fetchone():
                 raise ValueError("Duplicate outgoing reply")
