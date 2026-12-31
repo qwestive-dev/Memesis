@@ -1,0 +1,7 @@
+# Read-only Railway interaction worker
+
+The Docker image contains only the read collector, private SQLite memory and worker entrypoint. It has no publisher or model client. The original scheduler remains separate.
+
+Create a single private service with root directory / and service variable RAILWAY_DOCKERFILE_PATH=/deploy/interactions/Dockerfile. Set restart policy Never, no cron, one replica, no public networking and attach a volume at /data. Set MIMBO_INTERACTIONS_MODE=disabled initially. To test app-only public mentions access, add the X app-only bearer as a sealed service variable MIMBO_MENTIONS_APP_BEARER and set mode to check. It looks up @mimboai and reads at most five recent mentions; it logs aggregate counts only. A 401/403 is a stop signal, not a reason to reuse the existing publishing OAuth token. Confirm the API access before switching to watch.
+
+Watch polls every 120 seconds (longer during throttling/backoff), saves only IDs and status privately, and starts with new mentions rather than processing the historical sample. MIMBO_MENTIONS_DAILY_READ_LIMIT defaults to 500 (20–500). This is a rolling estimated post-read cap, not a guaranteed X dollar budget; identity lookup and X billing may differ. Set a portal spend limit separately. No credentials, mention text or account IDs are printed; IDs are stored privately in SQLite. Restart on unexpected failure manually after inspecting logs. No automated reply or model call is possible in this image.
