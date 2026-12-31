@@ -18,6 +18,7 @@ DB = Path("/data/interactions.sqlite3")
 APPROVAL_AGE = 900
 TARGET_AGE = 86400
 MODEL_MIN_SCORE = 75
+AUTO_REPLY_MIN_SCORE = 30
 BLOCK = re.compile(r"\b(?:buy|sell|invest|airdrop|presale|guaranteed returns|wallet|seed phrase|private key|api key|password|suicide|self.harm|kill yourself|dox|credit card)\b", re.I)
 
 
@@ -66,7 +67,7 @@ class Review:
         message = screened(paraphrase)
         self.eligible(post_id, ("queued",), now)
         self.memory.reserve(post_id, now)
-        report = generate_contextual(message, ctx, creator, judge, minimum_score=MODEL_MIN_SCORE, quiet=True)
+        report = generate_contextual(message, ctx, creator, judge, minimum_score=AUTO_REPLY_MIN_SCORE if automatic else MODEL_MIN_SCORE, quiet=True)
         selected = report["selected"]
         if selected is not None:
             try:
@@ -114,7 +115,7 @@ class Review:
             cursor = self.db.execute(
                 "UPDATE reply_review SET status='auto-approved',approved=? "
                 "WHERE post_id=? AND status='auto-review' AND attempted IS NULL AND score>=? AND digest=?",
-                (now, post_id, 85, draft_hash(screened(row[3]))))
+                (now, post_id, AUTO_REPLY_MIN_SCORE, draft_hash(screened(row[3]))))
             if cursor.rowcount != 1:
                 raise ValueError("Automatic quality threshold not met")
             self.db.commit()

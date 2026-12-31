@@ -38,8 +38,12 @@ class AutoTests(unittest.TestCase):
     def tearDown(self):
         self.memory.close()
         self.tmp.cleanup()
-    def run_cycle(self, read=None, *, live=False, score=90, transport=None):
+    def run_cycle(self, read=None, *, live=False, score=90, transport=None, critic_approved=True):
         c,j=models(score)
+        j.answer['evaluations'][2]['score'] = min(score, 55)
+        if not critic_approved:
+            for evaluation in j.answer['evaluations']:
+                evaluation['approved'] = False
         with patch.object(auto,"XReplyTransport",return_value=transport), patch("time.time",return_value=NOW):
             return auto.cycle(read or Reader(), self.memory,"1",500,CTX,c,j,
                               live=live, vault=Vault() if live else None,
@@ -81,9 +85,21 @@ class AutoTests(unittest.TestCase):
         with self.assertRaises(ValueError):r.approve("101",DRAFT,NOW)
         r.approve_automatic("101",NOW)
         with self.assertRaises(ValueError):r.publish("101",Transport(),enabled=True,policy_confirmed=True,now=NOW)
+    def test_auto_quality_threshold(self):
+        t=Transport()
+        self.assertEqual(self.run_cycle(live=True,score=30,transport=t)["decision"],"published")
+        self.assertEqual(len([c for c in t.calls if c[0]=='send']),1)
     def test_quality_rejection(self):
         t=Transport()
-        self.assertEqual(self.run_cycle(live=True,score=80,transport=t)["decision"],"quality-rejected")
+        self.assertEqual(self.run_cycle(live=True,score=29,transport=t)["decision"],"rejected")
+        self.assertEqual(t.calls,[])
+    def test_critic_rejection_still_blocks(self):
+        t=Transport()
+        self.assertEqual(self.run_cycle(live=True,score=99,transport=t,critic_approved=False)["decision"],"rejected")
+        self.assertEqual(t.calls,[])
+    def test_private_draft_threshold_unchanged(self):
+        t=Transport()
+        self.assertEqual(self.run_cycle(score=74,transport=t)["decision"],"rejected")
         self.assertEqual(t.calls,[])
     def test_ambiguous_send_stops(self):
         t=Transport(fail=True)

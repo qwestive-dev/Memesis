@@ -46,7 +46,9 @@ credits and Groq usage independently.
 - A locally defined non-identifying topic description is sent to Groq, never the
   actual X text or account IDs. This deliberately limits contextual nuance.
 - Creator produces three alternatives and critic evaluates them. Live threshold
-  85/100, draft threshold 75/100. No claim of sentience, financial promotions or links.
+  30/100, private draft threshold 75/100. The critic must still approve the reply;
+  deterministic content, rate, opt-out and duplicate guards remain active.
+  No claim of sentience, financial promotions or links.
 - Default maximum 20 model draft attempts and 20 publication attempts per rolling day,
   two public attempts per ten minutes, and one per author per hour.
 - A fresh opt-out poll and target lookup precede the write. Repeated text and
