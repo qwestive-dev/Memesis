@@ -22,9 +22,9 @@ TOPICS = {
     "art": (r"\b(?:art|draw\w*|paint\w*|movies?|films?|cinema|animation|photograph\w*)\b", "art, film and creativity"),
     "gaming": (r"\b(?:games?|gaming|video games?|gamers?)\b", "games and gaming"),
     "food": (r"\b(?:food|coffee|pizza|cook\w*|tea|snacks?|breakfast|lunch|dinner)\b", "food and everyday tastes"),
-    "space": (r"\b(?:space|planets?|moon|stars?|universe|astronomy|galax\w*)\b", "space and astronomy"),
-    "science": (r"\b(?:science|physics|biology|chemistry|math\w*|quantum|gravity)\b", "general science"),
-    "daily_life": (r"\b(?:sleep|work|school|weekend|morning|night|hobbies|bored|day|life)\b", "ordinary daily life"),
+    "space": (r"\b(?:space|planets?|moon|stars?|universe|astronomy|galax\w*|black holes?|supernov\w*|cosmos|solar system|exoplanets?)\b", "space and astronomy"),
+    "science": (r"\b(?:science|physics|biology|chemistry|math\w*|quantum|gravity|photosynthesis|evolutionary biology|atoms?|molecules?|cells?|ecosystems?|thermodynamics)\b", "general science"),
+    "daily_life": (r"\b(?:sleep|workday|workplace|at work|school|weekend|morning|night|hobbies|bored|day|life)\b", "ordinary daily life"),
     "philosophy": (r"\b(?:philosophy|meaning of life|existence|free will|reality|purpose)\b", "philosophical questions and uncertainty"),
 }
 ACTS = {
@@ -65,7 +65,7 @@ def describe(body):
         act = "feedback"
     elif re.search(r"\b(?:tell|make|say|give)\b.{0,35}\b(?:joke|pun)\b", body, re.I):
         act = "joke"
-    elif re.search(r"\b(?:why do you like|do you like|favorite|favourite|do you prefer|what do you like)\b", body, re.I):
+    elif re.search(r"\b(?:why do you like|do you like|favorite|favourite|do you prefer|what do you like|do you enjoy|which do you prefer|which would you choose)\b", body, re.I):
         act = "preference"
     elif re.search(r"\bwhy\b", body, re.I):
         act = "why"
@@ -73,12 +73,12 @@ def describe(body):
         act = "how"
     elif re.search(r"\b(?:what|who)\b", body, re.I):
         act = "what"
+    elif re.match(r"^(?:tell|give|make|explain|show|please)\b", body, re.I):
+        act = "request"
     elif "?" in body or re.match(r"^(?:is|are|do|does|can|could|would|when|where)\b", body, re.I):
         act = "question"
     elif re.match(r"^(?:hi|hey|hello|yo|sup|gm|gn|good morning|good evening|good night)\b", body, re.I):
         act = "greeting"
-    elif re.match(r"^(?:tell|give|make|explain|show|please)\b", body, re.I):
-        act = "request"
     else:
         act = "casual"
     prompt = ACTS[act] + "."

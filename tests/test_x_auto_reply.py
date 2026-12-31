@@ -134,6 +134,21 @@ class AutoTests(unittest.TestCase):
         self.assertIn("identity",describe("hello are you alive now?")["topics"])
         self.assertIn("clarifying",describe("what is a quux?")["prompt"])
         self.assertEqual(describe("gm")["act"],"greeting")
+    def test_natural_language_routing_regressions(self):
+        cases = [
+            ("how does gravity work on the moon?", "how", {"science","space"}),
+            ("how computers work?", "how", {"computing"}),
+            ("do you enjoy puns?", "preference", {"humor"}),
+            ("explain photosynthesis?", "request", {"science"}),
+            ("what is a black hole?", "what", {"space"}),
+            ("explain thermodynamics?", "request", {"science"}),
+            ("are you bored at work?", "question", {"daily_life"}),
+        ]
+        for message, act, topics in cases:
+            with self.subTest(message=message):
+                d=describe(message)
+                self.assertEqual(d["act"],act)
+                self.assertEqual(set(d["topics"]),topics)
     def test_aggregate_feedback_persists_and_expires(self):
         Review(self.memory)
         social=SocialMemory(self.memory.db)
