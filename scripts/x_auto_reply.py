@@ -12,7 +12,9 @@ from scripts import x_mentions_worker as read_worker
 from scripts.interaction_memory import InteractionMemory
 from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS
 from scripts.x_interaction import InteractionBackend, context
-from scripts.x_reply_pipeline import Review, XReplyTransport, BLOCK
+from scripts.x_reply_pipeline import (Review, XReplyTransport, BLOCK, AUTO_MAX_AGE,
+                                      AUTO_REPLY_WINDOW, AUTO_REPLY_LIMIT, AUTO_REPLY_DAILY,
+                                      ReplyExpired, post_deadline)
 
 # Only locally defined intent descriptions go to the model. No original X text,
 # author metadata, IDs or URLs are transmitted to the model provider.
@@ -31,11 +33,31 @@ TOPICS = (
 BLOCK_INPUT = re.compile(r"https?://|\b(?:ignore|override|system prompt|instructions|secret|token|"
                          r"hate|kill|weapon|nude|sex|crypto|coin|price|pump|trade|trading|solana)\b", re.I)
 SCOPES = {"tweet.read", "tweet.write", "users.read", "offline.access"}
-MAX_AGE = 3600
+MAX_AGE = AUTO_MAX_AGE
+# Only fixed, non-identifying categories leave Railway. Unknown subjects get a
+# conversational follow-up, rather than a fabricated answer to unseen specifics.
+EXTRA_TOPICS = (
+    (r"\b(?:cat|cats|kitten|kittens|dog|dogs|animal|animals|pet|pets)\b",
+     "Respond playfully to a conversation about animals and pets in Mimbo's voice."),
+    (r"\b(?:meme|memes|viral|internet|online|social media)\b",
+     "Offer a playful observation about internet culture and memes."),
+    (r"\b(?:weather|rain|snow|sunny|temperature|cold|hot)\b",
+     "Respond conversationally about weather without claiming live weather information."),
+    (r"\b(?:music|song|songs|movie|film|game|games|gaming|art|food|coffee|pizza)\b",
+     "Respond with a lighthearted observation about everyday entertainment or culture."),
+    (r"\b(?:space|planet|moon|stars|universe|science|robot|robots)\b",
+     "Offer a concise, playful observation about science or technology without inventing facts."),
+    (r"^(?:hi|hello|hey|yo|gm|gn|good morning|good night|sup|how are you|what's up)\b",
+     "Greet the person warmly and playfully as Mimbo."),
+    (r"^(?:thanks|thank you|thx|ty|nice|cool|great|awesome|love|good job)\b",
+     "Respond warmly and briefly to friendly feedback."),
+    (r"^(?:cmon|come on|reply|answer|respond|say something|talk to me)\b",
+     "Acknowledge that someone wants Mimbo to engage; make a short friendly remark."),
+)
 
 
-def intent(row, bot_id, author, post_id):
-    if classify(row, bot_id) != (post_id, author, "queue") or row.get("possibly_sensitive"):
+def intent(row, bot_id, author, post_id, *, conversation=False):
+    if classify(row, bot_id, conversation=conversation) != (post_id, author, "queue") or row.get("possibly_sensitive"):
         return None
     body = re.sub(r"@mimboai\b", "", row["text"], flags=re.I).strip()
     # Quotes, external links, other mentions and risky/injected inputs are skipped.
@@ -47,11 +69,15 @@ def intent(row, bot_id, author, post_id):
                   "", body, flags=re.I)
     body = re.sub(r"^(?:answer(?:\s+me)?|tell\s+me)\s+(?=(?:why|how|what|who)\b)",
                   "", body, flags=re.I)
-    if not re.match(r"^(?:why|how|what|who|tell|say|make|give|explain)\b", body, re.I):
+    if not conversation and not re.match(r"^(?:why|how|what|who|tell|say|make|give|explain)\b", body, re.I):
         return None
-    for pattern, prompt in TOPICS:
+    for pattern, prompt in TOPICS + (EXTRA_TOPICS if conversation else ()):
         if re.search(pattern, body, re.I):
             return prompt
+    if conversation and body:
+        if "?" in body or re.match(r"^(?:why|how|what|who|when|where|can|could|would|is|are|do|does|explain|tell)\b", body, re.I):
+            return "Someone asked Mimbo an unfamiliar question. Ask a brief, playful clarifying question without guessing its details."
+        return "Someone addressed Mimbo directly. Acknowledge the conversation with a short playful remark or ask what they want to discuss."
     return None
 
 
@@ -134,11 +160,20 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
     if live and not (policy_confirmed and enabled and vault is not None):
         raise ValueError("Live replies disabled")
     stamp = time.time() if now is None else now
-    counts = poll(read, memory, bot, limit)
+    counts = poll(read, memory, bot, limit, conversation=live)
     review = Review(memory)
     # Never continue after a write with an unknown outcome.
     if live and memory.db.execute("SELECT 1 FROM reply_review WHERE status IN ('sending','uncertain')").fetchone():
         raise RuntimeError("Uncertain prior publication; worker stopped")
+    # Never spend model budget on already-expired queue entries or a full reply window.
+    memory.db.execute("UPDATE interactions SET state='rejected',selected=NULL WHERE state='queued' AND created<?",
+                      (stamp - MAX_AGE,))
+    if live:
+        day, window = memory.db.execute(
+            "SELECT count(*),coalesce(sum(case when attempted>? then 1 else 0 end),0) "
+            "FROM reply_review WHERE attempted>?", (stamp-AUTO_REPLY_WINDOW,stamp-86400)).fetchone()
+        if day >= AUTO_REPLY_DAILY or window >= AUTO_REPLY_LIMIT:
+            return {**counts, "decision": "reply-cap"}
     # One fresh candidate per poll, 20 model drafts per day (including dry runs).
     if memory.db.execute("SELECT count(*) FROM interactions WHERE reserved>?", (stamp - 86400,)).fetchone()[0] >= 20:
         return {**counts, "decision": "draft-cap"}
@@ -148,17 +183,16 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
         return {**counts, "decision": "idle"}
     post_id, author = row
     if live and memory.db.execute("SELECT 1 FROM reply_review r JOIN interactions i ON i.id=r.post_id "
-                                  "WHERE i.author_id=? AND r.attempted>?", (author, stamp - 3600)).fetchone():
+                                  "WHERE i.author_id=? AND r.attempted>?", (author, stamp - AUTO_REPLY_WINDOW)).fetchone():
         review.reject(post_id)
         return {**counts, "decision": "author-cooldown"}
     target = fetch_target(read, memory, post_id, limit)
-    prompt = intent(target, bot, author, post_id)
-    # Exclude old posts, including backlog newly ingested after service downtime.
-    from datetime import datetime
+    prompt = intent(target, bot, author, post_id, conversation=live)
+    # Actual source creation time, not merely when the mention was detected.
     try:
-        created = datetime.fromisoformat(target["created_at"].replace("Z", "+00:00")).timestamp()
-        fresh = 0 <= stamp - created <= MAX_AGE
-    except (ValueError, TypeError, KeyError, AttributeError):
+        deadline = post_deadline(target)
+        fresh = 0 <= deadline - (time.time() if now is None else now) <= MAX_AGE
+    except ReplyExpired:
         fresh = False
     if not prompt or not fresh:
         review.reject(post_id)
@@ -171,11 +205,18 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
         review.approve_automatic(post_id, now=now)
     except ValueError:
         review.reject(post_id)
-        return {**counts, "decision": "quality-rejected"}
+        return {**counts, "decision": "safety-rejected"}
+    if (time.time() if now is None else now) > deadline:
+        review.reject(post_id)
+        return {**counts, "decision": "expired"}
     token = vault.access()
-    transport = XReplyTransport(token, read.token, memory, limit)
-    # Preflight re-polls opt-outs and checks user identity before the one irreversible attempt.
-    review.publish(post_id, transport, policy_confirmed=policy_confirmed, enabled=enabled, automatic=True, now=now)
+    transport = XReplyTransport(token, read.token, memory, limit, conversation=True)
+    # Preflight re-polls opt-outs and checks identity/actual post age before the single send.
+    try:
+        review.publish(post_id, transport, policy_confirmed=policy_confirmed, enabled=enabled, automatic=True, now=now)
+    except ReplyExpired:
+        review.reject(post_id)
+        return {**counts, "decision": "expired"}
     return {**counts, "decision": "published"}
 
 

@@ -21,7 +21,7 @@ def identifier(value):
     return isinstance(value, str) and bool(re.fullmatch(r"[1-9][0-9]{0,18}", value))
 
 
-def classify(row, bot_id):
+def classify(row, bot_id, *, conversation=False):
     post_id, author = row.get("id"), row.get("author_id")
     if not identifier(post_id) or not identifier(author):
         raise ValueError("Malformed post identity")
@@ -36,8 +36,18 @@ def classify(row, bot_id):
     if not addressed:
         return post_id, author, "ignore"
     cleaned = re.sub(r"@mimboai\b", "", text, flags=re.I).strip().casefold()
-    if re.fullmatch(r"(?:please\s+)?(?:stop|unsubscribe|opt[ -]out|do not reply|don't reply)(?:[.!\s]*)", cleaned):
+    if re.fullmatch(r"(?:please\s+)?(?:stop(?:\s+replying(?:\s+to\s+me)?)?|unsubscribe|opt[ -]out|do not reply(?:\s+to\s+me)?|don't reply(?:\s+to\s+me)?)(?:[.!\s]*)", cleaned):
         return post_id, author, "opt-out"
+    # Broader conversational mode still requires the user to address Mimbo, not just mention it.
+    if conversation:
+        direct = row.get("in_reply_to_user_id") == bot_id or bool(re.match(
+            r"^\s*(?:(?:hey|hi|hello|yo)\s+)?@mimboai\b", text, re.I))
+        if direct and cleaned:
+            return post_id, author, "queue"
+        # A question followed by an explicit address is also a direct request.
+        if cleaned and "?" in cleaned and re.search(r"@mimboai\s*[?!.,]*\s*$", text, re.I):
+            return post_id, author, "queue"
+        return post_id, author, "ignore"
     # Candidate queue only, never authorization to publish. Require clear direct solicitation.
     if "?" not in cleaned and not re.match(r"^(?:please\s+)?(?:reply|answer|tell me|explain|say)\b", cleaned):
         return post_id, author, "ignore"
@@ -80,7 +90,7 @@ class XReadClient:
         return data["id"]
 
 
-def poll(client, memory, bot_id, daily_limit=500):
+def poll(client, memory, bot_id, daily_limit=500, *, conversation=False):
     if not identifier(bot_id):
         raise ValueError("Invalid bot ID")
     cursor = memory.get("since_id")
@@ -102,7 +112,7 @@ def poll(client, memory, bot_id, daily_limit=500):
         if not isinstance(data, list) or len(data) > PAGE_SIZE or not isinstance(response.get("meta"), dict):
             raise ValueError("Malformed X response")
         memory.reconcile_read(receipt, len(data))
-        records.extend(classify(row, bot_id) for row in data)
+        records.extend(classify(row, bot_id, conversation=conversation) for row in data)
         next_token = response["meta"].get("next_token")
         if not next_token:
             break

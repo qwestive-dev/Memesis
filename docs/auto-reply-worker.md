@@ -40,17 +40,20 @@ credits and Groq usage independently.
 
 ## Limits and behavior
 
-- An explicit question or direct request must be addressed to Mimbo; unknown topics,
-  sensitive inputs, financial/crypto references, other mentions, links, and posts
-  older than one hour are skipped.
+- Live mode accepts direct conversations addressed to Mimbo: questions, greetings,
+  feedback, and direct replies. Incidental mentions, sensitive inputs, financial/crypto
+  references, other mentions, links, and posts over five minutes old are skipped.
+  Age is checked from the actual X creation timestamp before generation and posting.
 - A locally defined non-identifying topic description is sent to Groq, never the
-  actual X text or account IDs. This deliberately limits contextual nuance.
-- Creator produces three alternatives and critic evaluates them. Live threshold
-  30/100, private draft threshold 75/100. The critic must still approve the reply;
-  deterministic content, rate, opt-out and duplicate guards remain active.
-  No claim of sentience, financial promotions or links.
-- Default maximum 20 model draft attempts and 20 publication attempts per rolling day,
-  two public attempts per ten minutes, and one per author per hour.
+  actual X text or account IDs. Unfamiliar subjects receive a conversational
+  clarification rather than an answer invented from unseen details.
+- Creator produces three alternatives. In live mode the numeric quality score
+  does not block publication; safety approval and deterministic validation remain
+  mandatory. Private draft threshold remains 75/100. No claim of sentience,
+  financial promotions or links.
+- Maximum 20 model draft attempts and 20 publication attempts per rolling day,
+  two public attempts per rolling five minutes, and one per author per rolling
+  five minutes. The existing broader ten-minute anti-abuse cap remains.
 - A fresh opt-out poll and target lookup precede the write. Repeated text and
   repeat target IDs are blocked; an uncertain send stops further automatic publication.
 - Auto-draft receipts remain private and are not automatically sent after switching modes.

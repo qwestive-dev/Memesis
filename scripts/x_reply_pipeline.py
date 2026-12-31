@@ -18,7 +18,23 @@ DB = Path("/data/interactions.sqlite3")
 APPROVAL_AGE = 900
 TARGET_AGE = 86400
 MODEL_MIN_SCORE = 75
-AUTO_REPLY_MIN_SCORE = 30
+AUTO_REPLY_WINDOW = 300
+AUTO_REPLY_LIMIT = 2
+AUTO_REPLY_DAILY = 20
+AUTO_MAX_AGE = 300
+
+class ReplyExpired(ValueError):
+    """The send was deliberately not started because the post was too old."""
+
+def post_deadline(row):
+    from datetime import datetime
+    try:
+        created = datetime.fromisoformat(row["created_at"].replace("Z", "+00:00"))
+        if created.tzinfo is None:
+            raise ValueError
+        return created.timestamp() + AUTO_MAX_AGE
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        raise ReplyExpired("Missing or invalid post creation time") from None
 BLOCK = re.compile(r"\b(?:buy|sell|invest|airdrop|presale|guaranteed returns|wallet|seed phrase|private key|api key|password|suicide|self.harm|kill yourself|dox|credit card)\b", re.I)
 
 
@@ -67,7 +83,7 @@ class Review:
         message = screened(paraphrase)
         self.eligible(post_id, ("queued",), now)
         self.memory.reserve(post_id, now)
-        report = generate_contextual(message, ctx, creator, judge, minimum_score=AUTO_REPLY_MIN_SCORE if automatic else MODEL_MIN_SCORE, quiet=True)
+        report = generate_contextual(message, ctx, creator, judge, minimum_score=MODEL_MIN_SCORE, quiet=True, safety_only=automatic)
         selected = report["selected"]
         if selected is not None:
             try:
@@ -114,10 +130,10 @@ class Review:
             row = self.eligible(post_id, ("drafted",), now)
             cursor = self.db.execute(
                 "UPDATE reply_review SET status='auto-approved',approved=? "
-                "WHERE post_id=? AND status='auto-review' AND attempted IS NULL AND score>=? AND digest=?",
-                (now, post_id, AUTO_REPLY_MIN_SCORE, draft_hash(screened(row[3]))))
+                "WHERE post_id=? AND status='auto-review' AND attempted IS NULL AND digest=?",
+                (now, post_id, draft_hash(screened(row[3]))))
             if cursor.rowcount != 1:
-                raise ValueError("Automatic quality threshold not met")
+                raise ValueError("Automatic safety approval not available")
             self.db.commit()
         except BaseException:
             self.db.rollback()
@@ -146,8 +162,11 @@ class Review:
                 not 0 <= stamp - initial[1] <= APPROVAL_AGE or initial[2] != draft_hash(text)):
             raise ValueError("Missing or expired approval")
         # Recheck actual target, account identity, and recent opt-outs before reservation.
-        transport.preflight(post_id, author)
+        deadline = transport.preflight(post_id, author)
         stamp = time.time() if now is None else now
+        if automatic and deadline is not None and stamp > deadline:
+            self.reject(post_id)
+            raise ReplyExpired("Target is older than five minutes")
         self.db.execute("BEGIN IMMEDIATE")
         try:
             row = self.eligible(post_id, ("drafted",), stamp)
@@ -160,9 +179,11 @@ class Review:
             day, window = self.db.execute(
                 "SELECT count(*),coalesce(sum(case when attempted>? then 1 else 0 end),0) FROM reply_review WHERE attempted>?",
                 (stamp - WINDOW, stamp - DAY)).fetchone()
-            if automatic and (day >= 20 or window >= 2 or self.db.execute(
+            auto_window = self.db.execute(
+                "SELECT count(*) FROM reply_review WHERE attempted>?", (stamp - AUTO_REPLY_WINDOW,)).fetchone()[0]
+            if automatic and (day >= AUTO_REPLY_DAILY or auto_window >= AUTO_REPLY_LIMIT or self.db.execute(
                     "SELECT 1 FROM reply_review r JOIN interactions i ON r.post_id=i.id "
-                    "WHERE i.author_id=? AND r.attempted>?", (author, stamp - 3600)).fetchone()):
+                    "WHERE i.author_id=? AND r.attempted>?", (author, stamp - AUTO_REPLY_WINDOW)).fetchone()):
                 raise ValueError("Automatic publication cap reached")
             if day >= MAX_DAILY or window >= MAX_WINDOW:
                 raise ValueError("Publication cap reached")
@@ -181,6 +202,10 @@ class Review:
             if not identifier(result):
                 raise ValueError("Invalid publication receipt")
             self.db.execute("UPDATE reply_review SET status='sent',published_id=? WHERE post_id=? AND status='sending'", (result,post_id))
+        except ReplyExpired:
+            self.db.execute("UPDATE reply_review SET status='expired' WHERE post_id=? AND status='sending'", (post_id,))
+            self.db.execute("UPDATE interactions SET state='rejected', selected=NULL WHERE id=?", (post_id,))
+            raise
         except BaseException:
             self.db.execute("UPDATE reply_review SET status='uncertain' WHERE post_id=? AND status='sending'", (post_id,))
             raise RuntimeError("Publication outcome uncertain; do not retry") from None
@@ -192,36 +217,45 @@ class Review:
 
 class XReplyTransport:
     """Official API transport. No token refresh; use separately authorized user context."""
-    def __init__(self, token, app_token, memory, daily_limit):
+    def __init__(self, token, app_token, memory, daily_limit, *, conversation=False):
         self.token = token
         self.read = XReadClient(app_token)
         self.user = XReadClient(token)
         self.memory = memory
         self.limit = daily_limit
+        self.conversation = conversation
+        self.deadline = None
 
     def preflight(self, post_id, author):
         bot = self.user.identity()
         if self.memory.get("public_bot_id") != bot:
             raise ValueError("Identity mismatch")
         # Refresh opt-outs and eligibility using the same privately persisted cursor/cap.
-        poll(self.read, self.memory, bot, self.limit)
+        poll(self.read, self.memory, bot, self.limit, conversation=self.conversation)
         receipt = self.memory.reserve_read(1, self.limit)
         response = self.read.get("/tweets/" + post_id, {
             "post.fields":"entities,created_at,possibly_sensitive",
             "expansions":"author_id,in_reply_to_user_id"})
         row = response.get("data", {})
         self.memory.reconcile_read(receipt, int(bool(row)))
-        i, a, action = classify(row, bot)
+        i, a, action = classify(row, bot, conversation=self.conversation)
         if i != post_id or a != author or action != "queue" or row.get("possibly_sensitive"):
             raise ValueError("Target changed or unavailable")
         # Avoid obvious prompt injection/sensitive text and promotional activity. No raw text persisted.
         if BLOCK.search(row["text"]):
             raise ValueError("Target failed content screen")
+        if self.conversation:
+            self.deadline = post_deadline(row)
+            if not 0 <= self.deadline - time.time() <= AUTO_MAX_AGE:
+                raise ReplyExpired("Target is older than five minutes")
+        return self.deadline
 
     def send(self, post_id, text):
         payload = json.dumps({"text":text,"reply":{"in_reply_to_tweet_id":post_id}}).encode()
         req = Request("https://api.x.com/2/tweets", data=payload, method="POST", headers={
             "Authorization":"Bearer "+self.token,"Content-Type":"application/json","Accept":"application/json"})
+        if self.deadline is not None and time.time() > self.deadline:
+            raise ReplyExpired("Target expired before send")
         try:
             with build_opener(NoRedirect()).open(req, timeout=30) as response:
                 body = response.read(100_001)
