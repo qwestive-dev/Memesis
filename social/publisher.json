@@ -295,5 +295,31 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138546503631179829"
+  },
+  {
+    "at": "2026-12-31T09:04:39.160914+00:00",
+    "status": "reserved",
+    "text": "Why did Mimbo install a coffee maker? It heard humans need caffeine to debug, so it tried to brew its own error logs. 0% success, 100% espresso.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 2,
+      "responses_with_usage": 2,
+      "prompt_tokens": 3234,
+      "completion_tokens": 122
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 226,
+      "completion_tokens": 31
+    },
+    "estimated_reserved_cents": 4
   }
 ]
