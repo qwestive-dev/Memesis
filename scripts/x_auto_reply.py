@@ -41,7 +41,13 @@ def intent(row, bot_id, author, post_id):
     # Quotes, external links, other mentions and risky/injected inputs are skipped.
     if len(body) > 280 or "@" in body or "$" in body or BLOCK.search(body) or BLOCK_INPUT.search(body):
         return None
-    if not re.match(r"^(?:please\s+)?(?:why|how|what|who|tell|say|make|give|explain)\b", body, re.I):
+    # Normalize polite request wrappers locally, after the original content screening.
+    # This preserves the same supported topics and does not send X text to the model.
+    body = re.sub(r"^(?:please\s+)?(?:(?:can|could|would)\s+you\s+(?:please\s+)?)?",
+                  "", body, flags=re.I)
+    body = re.sub(r"^(?:answer(?:\s+me)?|tell\s+me)\s+(?=(?:why|how|what|who)\b)",
+                  "", body, flags=re.I)
+    if not re.match(r"^(?:why|how|what|who|tell|say|make|give|explain)\b", body, re.I):
         return None
     for pattern, prompt in TOPICS:
         if re.search(pattern, body, re.I):
