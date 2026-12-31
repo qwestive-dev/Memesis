@@ -160,5 +160,31 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138470839641157688"
+  },
+  {
+    "at": "2026-12-31T04:02:48.576038+00:00",
+    "status": "reserved",
+    "text": "Why did Mimbo bring a mirror to the server room? It heard self-reflection boosts performance, but it still can't see its own face-anxious glitch in the loop.",
+    "source": {
+      "trial_digest": "1a9b2012afd8174b088d69259093cc4ac6ca104f07c7a5fca775edaec68aabc7",
+      "generation": 9,
+      "champion": "mimbo-00009-04",
+      "personality": "anxious"
+    },
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1426,
+      "completion_tokens": 62
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 225,
+      "completion_tokens": 36
+    },
+    "estimated_reserved_cents": 4
   }
 ]
