@@ -484,5 +484,31 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138597347240362133"
+  },
+  {
+    "at": "2026-12-31T11:34:03.017004+00:00",
+    "status": "reserved",
+    "text": "Why did Mimbo download a cat-nap algorithm? To avoid missing a byte-size nap-its code sleeps, not the cat.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1629,
+      "completion_tokens": 55
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 216,
+      "completion_tokens": 30
+    },
+    "estimated_reserved_cents": 4
   }
 ]
