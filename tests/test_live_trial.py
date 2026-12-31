@@ -66,7 +66,7 @@ class LiveTrialTests(TestCase):
                 with self.assertRaisesRegex(ValueError, "external HTTPS"):
                     run_trial(path, 2, 99, 4, require_external=True)
                 self.assertEqual(requests, [])
-                record = run_trial(path, 2, 99, 4)
+                record = run_trial(path, 2, 99, 4, creative_v2=False)
                 self.assertEqual(record["execution"], "local or mixed endpoint")
                 self.assertEqual(len(requests), 4)
                 self.assertEqual(verify(record), 2)
@@ -85,6 +85,18 @@ class LiveTrialTests(TestCase):
                 self.assertNotIn("personality", continued["checkpoint"]["generations"][1])
                 self.assertEqual(creator_data["personality_history"]["rounds_observed"], 2)
                 self.assertNotIn("personality_history", judge_data)
+                self.assertNotIn("creative_v2_from_generation", record["configuration"])
+                self.assertEqual(continued["configuration"]["creative_v2_from_generation"], 3)
+                lenses = [slot["creative_lens"] for slot in creator_data["slots"]]
+                self.assertEqual(len(set(lenses)), len(lenses))
+                old_data = json.loads(record["calls"][0]["request"]["messages"][1]["content"])
+                self.assertNotIn("creative_lens", old_data["slots"][0])
+                self.assertEqual(set(judge_data), {"candidates"})
+                self.assertIn("full 0–10 scale", continued["calls"][5]["request"]["messages"][0]["content"])
+                bad_creative = copy.deepcopy(continued)
+                bad_creative["configuration"]["creative_v2_from_generation"] = 4
+                with self.assertRaisesRegex(ValueError, "request differs"):
+                    verify(bad_creative)
                 self.assertEqual(continued["checkpoint"]["generations"][2]["personality"]["rounds_observed"], 3)
                 bad_personality = copy.deepcopy(continued)
                 bad_personality["configuration"]["personality_from_generation"] = 4
@@ -119,6 +131,7 @@ class LiveTrialTests(TestCase):
                 extended = run_trial(Path(tmp) / "extended.json", 1, 99, 4,
                                      resume=Path(tmp) / "continued.json")
                 self.assertEqual(verify(extended), 5)
+                self.assertEqual(extended["configuration"]["creative_v2_from_generation"], 3)
                 self.assertEqual(extended["configuration"]["memory_from_generation"], 3)
                 self.assertEqual(extended["configuration"]["personality_from_generation"], 3)
                 self.assertEqual(len(requests), 10)

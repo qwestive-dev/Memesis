@@ -30,7 +30,7 @@ def now():
 def run_trial(path: Path, generations: int, seed: int, population: int,
               require_external: bool = False, *, resume: Path | None = None,
               pace_seconds: int = 0, retry_429: bool = False, memory: bool = False,
-              personality: bool = False):
+              personality: bool = False, creative_v2: bool = True):
     if not 1 <= generations <= 20 or not 4 <= population <= 8:
         raise ValueError("Choose 1–20 generations and 4–8 candidates")
     if path.exists():
@@ -79,6 +79,7 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
 
     memory_from = 1 if memory else None
     personality_from = 1 if personality else None
+    creative_from = 1 if creative_v2 else None
     if resume is not None:
         # Import here to avoid a circular import during normal verification.
         from scripts.verify_live_trial import verify
@@ -93,6 +94,7 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
             raise ValueError("Resume requires the same models, endpoints and output limit")
         memory_from = old_config.get("memory_from_generation", count + 1 if memory else None)
         personality_from = old_config.get("personality_from_generation", count + 1 if personality else None)
+        creative_from = old_config.get("creative_v2_from_generation", count + 1 if creative_v2 else None)
         state = previous["checkpoint"]
         ledger.extend(previous["calls"])
         record["configuration"]["generations"] = count + generations
@@ -105,6 +107,9 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
 
     if personality_from is not None:
         record["configuration"]["personality_from_generation"] = personality_from
+
+    if creative_from is not None:
+        record["configuration"]["creative_v2_from_generation"] = creative_from
 
     def checkpoint(status):
         record["transport"] = {"attempts_this_run": budget.attempts,
@@ -124,6 +129,7 @@ def run_trial(path: Path, generations: int, seed: int, population: int,
     try:
         for _ in range(generations):
             number = len(state["generations"]) + 1
+            models.creative_round = number if creative_from is not None and number >= creative_from else None
             state = next_generation(state, models,
                                     memory=memory_from is not None and number >= memory_from,
                                     personality=personality_from is not None and number >= personality_from)

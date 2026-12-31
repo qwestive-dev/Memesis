@@ -71,6 +71,9 @@ def verify(record):
     personality_from = config.get("personality_from_generation")
     if personality_from is not None and (type(personality_from) is not int or not 1 <= personality_from <= count):
         raise ValueError("Invalid personality activation generation")
+    creative_from = config.get("creative_v2_from_generation")
+    if creative_from is not None and (type(creative_from) is not int or not 1 <= creative_from <= count):
+        raise ValueError("Invalid creative V2 activation generation")
     calls = iter(entries)
     creator = Playback(config["creator"], calls, config["max_output_tokens"], config["creator_host"])
     judge = Playback(config["judge"], calls, config["max_output_tokens"], config["judge_host"])
@@ -80,6 +83,7 @@ def verify(record):
                             Policy("adaptive", "expanded"))
     try:
         for number in range(1, count + 1):
+            models.creative_round = number if creative_from is not None and number >= creative_from else None
             result = next_generation(result, models, memory=memory_from is not None and number >= memory_from,
                                      personality=personality_from is not None and number >= personality_from)
     except StopIteration as exc:

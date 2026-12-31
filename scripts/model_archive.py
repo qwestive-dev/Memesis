@@ -43,6 +43,8 @@ def project(record: dict, *, partial: bool = False) -> dict:
         **({"trigger": source["GITHUB_EVENT_NAME"]} if "GITHUB_EVENT_NAME" in source else {}),
         **({"transport": record["transport"]} if "transport" in record else {}),
         **({"resumed_from": record["resumed_from"]} if "resumed_from" in record else {}),
+        **({"creative_v2_from_generation": config["creative_v2_from_generation"]}
+           if "creative_v2_from_generation" in config else {}),
         "response_count": len(calls), "content_sha256": record["content_sha256"], "rounds": rounds,
     }
 
