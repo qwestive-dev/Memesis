@@ -1,0 +1,31 @@
+{
+  "description": "Small synthetic paraphrase test, authored before inference. Not a validated humor or retrieval benchmark.",
+  "documents": [
+    {"id":"d01","text":"My alarm clock and I are in a committed relationship. It screams, I ignore it."},
+    {"id":"d02","text":"The computer update said two minutes remaining. It has been saying that since lunch."},
+    {"id":"d03","text":"The cat pushed my mug off the table and called it gravity research."},
+    {"id":"d04","text":"I ordered coffee to improve my productivity. Now I am vibrating at my desk."},
+    {"id":"d05","text":"The meeting could have been an email. The email could have been a nap."},
+    {"id":"d06","text":"I made a spreadsheet for my feelings. It returned a circular reference."},
+    {"id":"d07","text":"A dog wagged its tail at my broken printer. Finally, someone appreciates my work."},
+    {"id":"d08","text":"I forgot my password and successfully proved to my laptop that I am not myself."},
+    {"id":"d09","text":"I tried meditating. My brain opened seventeen new tabs."},
+    {"id":"d10","text":"I put the leftover pizza in the refrigerator so tomorrow me can enjoy today's decisions."},
+    {"id":"d11","text":"My friend told me a joke and I laughed three seconds late. My social processing is terrible."},
+    {"id":"d12","text":"The plant on my windowsill has survived every deadline. I asked it for career advice."}
+  ],
+  "queries": [
+    {"id":"q01","text":"struggling to wake up in the morning","relevant":["d01"]},
+    {"id":"q02","text":"a software installation taking forever","relevant":["d02"]},
+    {"id":"q03","text":"a mischievous feline knocking things down","relevant":["d03"]},
+    {"id":"q04","text":"caffeine causing excessive energy","relevant":["d04"]},
+    {"id":"q05","text":"unnecessary workplace discussions","relevant":["d05"]},
+    {"id":"q06","text":"using a mathematical tool to understand emotions","relevant":["d06"]},
+    {"id":"q07","text":"pet canine reacting to faulty office equipment","relevant":["d07"]},
+    {"id":"q08","text":"unable to remember login credentials","relevant":["d08"]},
+    {"id":"q09","text":"trying to be calm but thoughts will not stop","relevant":["d09"]},
+    {"id":"q10","text":"saving slices of dinner for the next day","relevant":["d10"]},
+    {"id":"q11","text":"delayed reaction to somebody else's humor","relevant":["d11"]},
+    {"id":"q12","text":"taking professional inspiration from a houseplant","relevant":["d12"]}
+  ]
+}

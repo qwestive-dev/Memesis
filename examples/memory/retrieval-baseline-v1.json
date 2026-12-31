@@ -1,0 +1,135 @@
+{
+  "format": "memesis-retrieval-benchmark-v1",
+  "dataset_sha256": "c0e1ec5794924a163b38399c37067a17f6165493c17692a243646f5fad8b4e41",
+  "query_count": 12,
+  "document_count": 12,
+  "status": "lexical baseline only",
+  "metrics": {
+    "lexical": {
+      "recall_at_3": 0.1667,
+      "mrr_at_3": 0.0833,
+      "queries": [
+        {
+          "query_id": "q01",
+          "retrieved": [
+            "d10",
+            "d05",
+            "d03"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        },
+        {
+          "query_id": "q02",
+          "retrieved": [
+            "d05",
+            "d06",
+            "d01"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        },
+        {
+          "query_id": "q03",
+          "retrieved": [
+            "d05",
+            "d06",
+            "d01"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        },
+        {
+          "query_id": "q04",
+          "retrieved": [
+            "d01",
+            "d02",
+            "d03"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        },
+        {
+          "query_id": "q05",
+          "retrieved": [
+            "d01",
+            "d02",
+            "d03"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        },
+        {
+          "query_id": "q06",
+          "retrieved": [
+            "d05",
+            "d06",
+            "d04"
+          ],
+          "first_relevant_rank": 2,
+          "recall_at_3": 1.0
+        },
+        {
+          "query_id": "q07",
+          "retrieved": [
+            "d04",
+            "d08",
+            "d01"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        },
+        {
+          "query_id": "q08",
+          "retrieved": [
+            "d04",
+            "d08",
+            "d01"
+          ],
+          "first_relevant_rank": 2,
+          "recall_at_3": 1.0
+        },
+        {
+          "query_id": "q09",
+          "retrieved": [
+            "d08",
+            "d04",
+            "d01"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        },
+        {
+          "query_id": "q10",
+          "retrieved": [
+            "d12",
+            "d05",
+            "d06"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        },
+        {
+          "query_id": "q11",
+          "retrieved": [
+            "d04",
+            "d08",
+            "d10"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        },
+        {
+          "query_id": "q12",
+          "retrieved": [
+            "d05",
+            "d06",
+            "d01"
+          ],
+          "first_relevant_rank": null,
+          "recall_at_3": 0.0
+        }
+      ]
+    }
+  }
+}
