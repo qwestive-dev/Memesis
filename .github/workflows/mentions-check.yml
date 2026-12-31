@@ -1,0 +1,37 @@
+name: Mimbo mentions connection check
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [tests-only, read-once]
+        default: tests-only
+permissions:
+  contents: read
+  actions: read
+# Shared lock with x-autopublish and x-cloud-check. Never duplicate the rotating credential.
+concurrency:
+  group: mimbo-x-publisher
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline tests
+        run: python -m unittest discover -s tests -p test_x_mentions_check.py -v
+      - name: Verify OAuth and read one sample (no X posting or model calls)
+        if: inputs.mode == 'read-once'
+        env:
+          MIMBO_MENTIONS_CHECK_ENABLED: 'true'
+          MIMBO_X_OAUTH: ${{ secrets.MIMBO_X_OAUTH }}
+          MIMBO_SECRET_ROTATOR: ${{ secrets.MIMBO_SECRET_ROTATOR }}
+          RUN_METADATA_TOKEN: ${{ github.token }}
+        run: python -m scripts.x_mentions_check

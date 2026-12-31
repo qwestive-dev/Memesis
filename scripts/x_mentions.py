@@ -5,6 +5,7 @@ import os
 import re
 import time
 from datetime import datetime, timezone
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from scripts.interaction_memory import InteractionMemory
@@ -67,6 +68,8 @@ class XReadClient:
             if not isinstance(value, dict) or value.get("errors"):
                 raise ValueError("API returned an incomplete response")
             return value
+        except HTTPError as exc:
+            raise RuntimeError(f"X read HTTP {exc.code}; no raw response logged") from None
         except Exception:
             raise RuntimeError("X read failed; no raw response logged") from None
 
