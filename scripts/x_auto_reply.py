@@ -275,6 +275,7 @@ def main():
                     if live:
                         raise
         print("MIMBO_AUTO_WORKER mode=" + mode, flush=True)
+        print("MIMBO_REPLY_RECEIPT_COUNTS " + json.dumps(Review(memory).summary()), flush=True)
         while True:
             begin = time.monotonic()
             try:
@@ -286,7 +287,7 @@ def main():
                     time.sleep(900)
                     continue
                 # Invalid/missing target or draft is not an invitation to retry publication.
-                print("MIMBO_CYCLE_SKIPPED", flush=True)
+                print("MIMBO_CYCLE_SKIPPED reason=" + worker_reason(exc), flush=True)
             except RuntimeError as exc:
                 if str(exc).startswith(("X read HTTP 429;", "X read HTTP 5")):
                     print("X_TEMPORARY_ERROR_PAUSE", flush=True)
@@ -300,9 +301,38 @@ def main():
         memory.close()
 
 
+def worker_reason(exc):
+    # Never emit raw API responses, credentials, inbound posts or private drafts.
+    reason = str(exc)
+    known = {
+        "Uncertain prior publication; worker stopped": "prior-publication-uncertain",
+        "Publication outcome uncertain; do not retry": "publication-uncertain",
+        "OAuth refresh failed; fresh authorization may be required": "oauth-refresh-failed",
+        "OAuth refresh uncertain; reauthorize with a new refresh token": "oauth-refresh-uncertain",
+        "OAuth response failed verification; reauthorize": "oauth-response-invalid",
+        "Identity mismatch": "identity-mismatch",
+        "Duplicate outgoing reply": "duplicate-reply",
+        "Automatic publication cap reached": "reply-cap",
+        "Review rate limit reached": "draft-cap",
+        "X read failed; no raw response logged": "x-read-failed",
+        "Target changed or unavailable": "target-unavailable",
+        "Target failed content screen": "target-content-blocked",
+        "Expected exactly three candidates": "invalid-model-candidates",
+        "Duplicate candidates": "duplicate-model-candidates",
+        "Invalid judge result": "invalid-judge",
+        "Invalid evaluation": "invalid-evaluation",
+        "Missing or expired approval": "approval-expired",
+    }
+    if reason in known:
+        return known[reason]
+    match = re.match(r"^(?:X read HTTP|Model endpoint returned HTTP) ([0-9]{3})(?:;|\s|$)", reason)
+    if match:
+        return "upstream-http-" + match.group(1)
+    return type(exc).__name__
+
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, RuntimeError, OSError, TypeError, KeyError, AttributeError, sqlite3.Error):
-        print("MIMBO_WORKER_STOPPED_SAFE; check private configuration, status and receipts", flush=True)
+    except (ValueError, RuntimeError, OSError, TypeError, KeyError, AttributeError, sqlite3.Error) as exc:
+        print("MIMBO_WORKER_STOPPED_SAFE reason=" + worker_reason(exc), flush=True)
         raise SystemExit(1) from None
