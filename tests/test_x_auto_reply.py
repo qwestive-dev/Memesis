@@ -97,6 +97,19 @@ class AutoTests(unittest.TestCase):
         self.assertEqual(self.run_cycle(Reader(row))["decision"],"idle")
         self.assertEqual(self.memory.queue(),[])
 
+class OAuthIdentityTests(unittest.TestCase):
+    def test_verified_without_publication(self):
+        with patch.object(auto, "XReadClient") as reader:
+            reader.return_value.identity.return_value = "1"
+            auto.verify_reply_identity(Vault(), "1")
+            reader.assert_called_once_with("fake-user")
+            reader.return_value.identity.assert_called_once_with()
+    def test_identity_mismatch(self):
+        with patch.object(auto, "XReadClient") as reader:
+            reader.return_value.identity.return_value = "2"
+            with self.assertRaises(ValueError):
+                auto.verify_reply_identity(Vault(), "1")
+
 class OAuthTests(unittest.TestCase):
     def setUp(self):
         self.db=sqlite3.connect(":memory:",isolation_level=None)

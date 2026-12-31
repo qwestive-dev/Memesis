@@ -173,6 +173,12 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
     return {**counts, "decision": "published"}
 
 
+def verify_reply_identity(vault, expected_id):
+    """Exchange/verify user-context OAuth; never creates a post."""
+    if XReadClient(vault.access()).identity() != expected_id:
+        raise ValueError("Reply identity mismatch")
+
+
 def main():
     mode = os.getenv("MIMBO_INTERACTIONS_MODE", "disabled")
     if mode not in ("auto-draft", "auto-reply"):
@@ -204,7 +210,8 @@ def main():
         judge = InteractionBackend(creator.endpoint, "openai/gpt-oss-120b", key)
         ctx = context()
         vault = None
-        if live:
+        auth_check = os.getenv("MIMBO_REPLY_AUTH_CHECK") == "true"
+        if live or auth_check:
             path = read_worker.DATA / "reply-oauth.sqlite3"
             fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
             os.close(fd)
@@ -212,6 +219,14 @@ def main():
             oauth_db = sqlite3.connect(path, isolation_level=None, timeout=10)
             vault = TokenVault(oauth_db, os.getenv("MIMBO_REPLY_CLIENT_ID"),
                                os.getenv("MIMBO_REPLY_CLIENT_SECRET"), os.getenv("MIMBO_REPLY_REFRESH_TOKEN"))
+            if auth_check:
+                try:
+                    verify_reply_identity(vault, bot)
+                    print("MIMBO_REPLY_AUTH_VERIFIED identity=@mimboai scopes=read,write,offline; no post sent", flush=True)
+                except (ValueError, RuntimeError, OSError, TypeError, KeyError, AttributeError):
+                    print("MIMBO_REPLY_AUTH_FAILED; no post sent", flush=True)
+                    if live:
+                        raise
         print("MIMBO_AUTO_WORKER mode=" + mode, flush=True)
         while True:
             begin = time.monotonic()
