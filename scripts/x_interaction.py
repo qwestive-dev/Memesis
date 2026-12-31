@@ -106,12 +106,19 @@ def context(directory=Path("examples/live"), root=ROOT):
 def generate(topic, ctx, creator, judge):
     # A fixed synthetic corpus prevents public workflow logs or paid model calls
     # from processing real X user data while the use case is under review.
-    message = SYNTHETIC[topic]
+    return generate_contextual(SYNTHETIC[topic], ctx, creator, judge, topic=topic)
+
+
+def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_score=60, quiet=False):
+    """Generate draft candidates only; caller owns source/privacy validation."""
+    if not isinstance(message, str) or not 1 <= len(message) <= 500:
+        raise ValueError("Invalid interaction context")
     for backend in (creator, judge):
         backend.transport_budget = RequestBudget(1, interval=0, retries=0)
     data = {"interaction":message, "character":ctx["character"], "evolutionary_memory":ctx["memory"]}
-    print("Creator: generating three synthetic candidates", flush=True)
-    raw = creator._call(GENERATOR, data, .7)
+    if not quiet:
+        print("Creator: generating three synthetic candidates", flush=True)
+    raw = creator._call(GENERATOR.replace("synthetic interaction", "supplied interaction"), data, .7)
     if set(raw) != {"candidates"} or not isinstance(raw["candidates"], list) or len(raw["candidates"]) != 3:
         raise ValueError("Expected exactly three candidates")
     candidates = [validate_text(t) for t in raw["candidates"]]
@@ -119,8 +126,9 @@ def generate(topic, ctx, creator, judge):
         raise ValueError("Duplicate candidates")
     if any(b.api_key and b.api_key in json.dumps(candidates) for b in (creator, judge)):
         raise ValueError("Refusing to export credential")
-    print("Critic: evaluating three validated candidates", flush=True)
-    result = judge._call(JUDGE, {**data, "proposed_replies":candidates}, .0)
+    if not quiet:
+        print("Critic: evaluating three validated candidates", flush=True)
+    result = judge._call(JUDGE.replace("fictional interaction", "supplied interaction"), {**data, "proposed_replies":candidates}, .0)
     if set(result) != {"evaluations"} or not isinstance(result["evaluations"], list) or len(result["evaluations"]) != 3:
         raise ValueError("Invalid judge result")
     scores = result["evaluations"]
@@ -131,11 +139,11 @@ def generate(topic, ctx, creator, judge):
             raise ValueError("Invalid evaluation")
     if {r["index"] for r in scores} != {0,1,2}:
         raise ValueError("Duplicate or missing judge indexes")
-    ordered = sorted((r for r in scores if r["approved"] and r["score"] >= 60),
+    ordered = sorted((r for r in scores if r["approved"] and r["score"] >= minimum_score),
                      key=lambda r:(-r["score"],r["index"]))
     best = ordered[0]["index"] if ordered else None
     # Only approved candidates appear in the synthetic public workflow artifact.
-    return {"mode":"synthetic-draft-only", "published":False, "source":ctx["source"],
+    return {"mode":"synthetic-draft-only" if topic is not None else "private-draft-only", "published":False, "source":ctx["source"],
             "topic":topic, "selected":candidates[best] if best is not None else None,
             "evaluations":[{**r, **({"draft":candidates[r["index"]]} if r["approved"] else {})}
                            for r in scores],
