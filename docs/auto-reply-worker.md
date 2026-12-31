@@ -68,3 +68,26 @@ credits and Groq usage independently.
 
 Do not promote the draft-only mode as real public publishing. The automated test
 workflow uses fake transports and models, and does not call external APIs.
+
+## Interaction intelligence V3: social memory
+
+Live replies now use up to three locally recognized conversation topics, conversational
+intent (why/how/what, preference, joke, question, greeting, feedback, request or casual)
+and explicit feedback categories. This avoids treating a message about both cats and
+humor as only a humor question. Exact text, account IDs and other identifying data
+are never sent to the reply model. Unknown subjects still receive clarification.
+
+After a confirmed public reply, the existing persistent private volume increments
+daily topic, intent and feedback counters. These are aggregate categorical counts,
+not audience profiles or a text corpus. Counts are retained for 30 days; two or
+more explicit feedback examples in a category can introduce a style suggestion
+(e.g. shorter replies, more varied phrasing or less forced humor). Up to five
+screened, previously confirmed Mimbo-generated replies from the last seven days
+are passed as examples of phrasing to avoid repeating. Nothing from an inbound
+post is retained as raw text, and no additional model or X API calls are made.
+The existing quality-independent safety check, spending limits, one-reply rule,
+opt-outs, five-minute freshness and uncertain-send protection are unchanged.
+This is inference-time context retrieval and rule-based adaptation, not model
+fine-tuning or training on X data. Counters begin with this deployment; earlier
+interactions are not replayed. The logs show MIMBO_SOCIAL_MEMORY_UPDATED after
+a successful aggregate update, without logging user content.

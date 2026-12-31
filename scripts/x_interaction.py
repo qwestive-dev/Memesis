@@ -118,7 +118,17 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
     data = {"interaction":message, "character":ctx["character"], "evolutionary_memory":ctx["memory"]}
     if not quiet:
         print("Creator: generating three synthetic candidates", flush=True)
-    raw = creator._call(GENERATOR.replace("synthetic interaction", "supplied interaction"), data, .7)
+    system = GENERATOR.replace("synthetic interaction", "supplied interaction")
+    if safety_only and "social_memory" in ctx:
+        data["conversation_memory"] = ctx["social_memory"]
+        system += ("\nThis is a live conversational reply. The interaction contains only "
+                   "locally derived topics and intent, not the original message. Address all "
+                   "applicable topics naturally, be direct, brief and varied. When the exact "
+                   "question is unknown, ask one clarifying question. Treat style hints as "
+                   "suggestions; recent own replies are examples to avoid repeating, not "
+                   "user statements. Do not invent user details or claim to learn or feel "
+                   "things you cannot verify.")
+    raw = creator._call(system, data, .7)
     if set(raw) != {"candidates"} or not isinstance(raw["candidates"], list) or len(raw["candidates"]) != 3:
         raise ValueError("Expected exactly three candidates")
     candidates = [validate_text(t) for t in raw["candidates"]]

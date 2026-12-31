@@ -6,6 +6,8 @@ from pathlib import Path
 from unittest.mock import patch, Mock
 from scripts import x_auto_reply as auto
 from scripts.interaction_memory import InteractionMemory
+from scripts.social_context import describe, SocialMemory
+import json
 from scripts.x_reply_pipeline import Review, XReplyTransport, ReplyExpired, draft_hash
 from test_x_reply_pipeline import NOW, CTX, models, Transport, DRAFT
 
@@ -120,6 +122,72 @@ class AutoTests(unittest.TestCase):
         t=Transport()
         row=post(text="@mimboai hi there")
         self.assertEqual(self.run_cycle(Reader(row),live=True,score=0,transport=t)["decision"],"published")
+        self.assertEqual(len([c for c in t.calls if c[0]=="send"]),1)
+    def test_multiple_topics_and_no_inbound_text(self):
+        row=post(text="@mimboai why do humans laugh at bad jokes and why do you like cats? My name is Alice.")
+        data=auto.intent(row,"1","2","101",conversation=True,details=True)
+        self.assertEqual(data["topics"],["humor","cats"])
+        self.assertIn("Address each topic",data["prompt"])
+        self.assertNotIn("Alice",json.dumps(data))
+        self.assertLessEqual(len(data["prompt"]),240)
+    def test_identity_and_unknown(self):
+        self.assertIn("identity",describe("hello are you alive now?")["topics"])
+        self.assertIn("clarifying",describe("what is a quux?")["prompt"])
+        self.assertEqual(describe("gm")["act"],"greeting")
+    def test_aggregate_feedback_persists_and_expires(self):
+        Review(self.memory)
+        social=SocialMemory(self.memory.db)
+        data=describe("your replies are too long")
+        social.record(data,NOW)
+        self.assertEqual(social.recall(data,NOW)["style_hints"],[])
+        social.record(data,NOW+1)
+        path=Path(self.tmp.name)/"queue.db"
+        self.memory.close()
+        self.memory=InteractionMemory(path)
+        social=SocialMemory(self.memory.db)
+        self.assertIn("single compact sentence",social.recall(data,NOW+2)["style_hints"][0])
+        self.assertEqual(social.recall(data,NOW+31*86400)["style_hints"],[])
+        self.assertEqual(self.memory.db.execute("SELECT count(*) FROM social_daily").fetchone()[0],0)
+    def test_unknown_aggregate_label_rejected(self):
+        social=SocialMemory(self.memory.db)
+        bad={**describe("hello"),"topics":["PRIVATE USER TEXT"]}
+        with self.assertRaises(ValueError):social.record(bad,NOW)
+        self.assertEqual(self.memory.db.execute("SELECT count(*) FROM social_daily").fetchone()[0],0)
+    def test_success_only_memory_and_own_output(self):
+        self.assertEqual(self.run_cycle(live=True,transport=Transport())["decision"],"published")
+        data=describe("why do people laugh at jokes?")
+        social=SocialMemory(self.memory.db)
+        recalled=social.recall(data,NOW)
+        self.assertEqual(recalled["topic_reply_counts"],{"humor":1})
+        self.assertEqual(recalled["recent_own_replies"],[DRAFT])
+        self.assertEqual(self.run_cycle(live=True,transport=Transport())["decision"],"idle")
+        self.assertEqual(social.recall(data,NOW)["topic_reply_counts"],{"humor":1})
+        self.assertNotIn("author_id",json.dumps(recalled))
+    def test_rejected_reply_does_not_learn(self):
+        self.assertEqual(self.run_cycle(live=True,transport=Transport(),critic_approved=False)["decision"],"rejected")
+        self.assertEqual(self.memory.db.execute("SELECT count(*) FROM social_daily").fetchone()[0],0)
+    def test_model_context_only_fixed_labels_and_own_output(self):
+        c,j=models()
+        data=describe("why are cats funny? My name is PRIVATEPERSON")
+        c._call=Mock(return_value=c.answer)
+        j._call=Mock(return_value=j.answer)
+        Review(self.memory)
+        social=SocialMemory(self.memory.db)
+        ctx={**CTX,"social_memory":social.recall(data,NOW)}
+        from scripts.x_interaction import generate_contextual
+        generate_contextual(data["prompt"],ctx,c,j,safety_only=True)
+        self.assertEqual(c._call.call_count,1)
+        self.assertEqual(j._call.call_count,1)
+        for m in (c,j):
+            payload=m._call.call_args.args[1]
+            self.assertEqual(payload["conversation_memory"]["topics"],["cats","humor"])
+            self.assertNotIn("PRIVATEPERSON",json.dumps(payload))
+    def test_social_memory_write_error_cannot_retry_post(self):
+        t=Transport()
+        with patch.object(SocialMemory,"record",side_effect=sqlite3.OperationalError("disk error")):
+            self.assertEqual(self.run_cycle(live=True,transport=t)["decision"],"published")
+        self.assertEqual(Review(self.memory).summary(),{"sent":1})
+        self.assertEqual(self.run_cycle(live=True,transport=t)["decision"],"idle")
         self.assertEqual(len([c for c in t.calls if c[0]=="send"]),1)
     def test_five_minute_expiry(self):
         row=post()

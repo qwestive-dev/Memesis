@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 from scripts import x_mentions_worker as read_worker
 from scripts.interaction_memory import InteractionMemory
+from scripts.social_context import describe, SocialMemory
 from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS, identifier
 from scripts.x_interaction import InteractionBackend, context
 from scripts.x_reply_pipeline import (Review, XReplyTransport, BLOCK, AUTO_MAX_AGE,
@@ -34,29 +35,7 @@ BLOCK_INPUT = re.compile(r"https?://|\b(?:ignore|override|system prompt|instruct
                          r"hate|kill|weapon|nude|sex|crypto|coin|price|pump|trade|trading|solana)\b", re.I)
 SCOPES = {"tweet.read", "tweet.write", "users.read", "offline.access"}
 MAX_AGE = AUTO_MAX_AGE
-# Only fixed, non-identifying categories leave Railway. Unknown subjects get a
-# conversational follow-up, rather than a fabricated answer to unseen specifics.
-EXTRA_TOPICS = (
-    (r"\b(?:cat|cats|kitten|kittens|dog|dogs|animal|animals|pet|pets)\b",
-     "Respond playfully to a conversation about animals and pets in Mimbo's voice."),
-    (r"\b(?:meme|memes|viral|internet|online|social media)\b",
-     "Offer a playful observation about internet culture and memes."),
-    (r"\b(?:weather|rain|snow|sunny|temperature|cold|hot)\b",
-     "Respond conversationally about weather without claiming live weather information."),
-    (r"\b(?:music|song|songs|movie|film|game|games|gaming|art|food|coffee|pizza)\b",
-     "Respond with a lighthearted observation about everyday entertainment or culture."),
-    (r"\b(?:space|planet|moon|stars|universe|science|robot|robots)\b",
-     "Offer a concise, playful observation about science or technology without inventing facts."),
-    (r"^(?:hi|hello|hey|yo|gm|gn|good morning|good night|sup|how are you|what's up)\b",
-     "Greet the person warmly and playfully as Mimbo."),
-    (r"^(?:thanks|thank you|thx|ty|nice|cool|great|awesome|love|good job)\b",
-     "Respond warmly and briefly to friendly feedback."),
-    (r"^(?:cmon|come on|reply|answer|respond|say something|talk to me)\b",
-     "Acknowledge that someone wants Mimbo to engage; make a short friendly remark."),
-)
-
-
-def intent(row, bot_id, author, post_id, *, conversation=False):
+def intent(row, bot_id, author, post_id, *, conversation=False, details=False):
     if classify(row, bot_id, conversation=conversation) != (post_id, author, "queue") or row.get("possibly_sensitive"):
         return None
     body = re.sub(r"@mimboai\b", "", row["text"], flags=re.I).strip()
@@ -71,13 +50,12 @@ def intent(row, bot_id, author, post_id, *, conversation=False):
                   "", body, flags=re.I)
     if not conversation and not re.match(r"^(?:why|how|what|who|tell|say|make|give|explain)\b", body, re.I):
         return None
-    for pattern, prompt in TOPICS + (EXTRA_TOPICS if conversation else ()):
+    if conversation:
+        parsed = describe(body)
+        return parsed if details or parsed is None else parsed["prompt"]
+    for pattern, prompt in TOPICS:
         if re.search(pattern, body, re.I):
             return prompt
-    if conversation and body:
-        if "?" in body or re.match(r"^(?:why|how|what|who|when|where|can|could|would|is|are|do|does|explain|tell)\b", body, re.I):
-            return "Someone asked Mimbo an unfamiliar question. Ask a brief, playful clarifying question without guessing its details."
-        return "Someone addressed Mimbo directly. Acknowledge the conversation with a short playful remark or ask what they want to discuss."
     return None
 
 
@@ -187,7 +165,8 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
         review.reject(post_id)
         return {**counts, "decision": "author-cooldown"}
     target = fetch_target(read, memory, post_id, limit)
-    prompt = intent(target, bot, author, post_id, conversation=live)
+    parsed = intent(target, bot, author, post_id, conversation=live, details=live)
+    prompt = parsed["prompt"] if live and parsed else parsed
     # Actual source creation time, not merely when the mention was detected.
     try:
         deadline = post_deadline(target)
@@ -197,6 +176,13 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
     if not prompt or not fresh:
         review.reject(post_id)
         return {**counts, "decision": "skipped"}
+    social = None
+    if live:
+        try:
+            social = SocialMemory(memory.db)
+            ctx = {**ctx, "social_memory": social.recall(parsed, now=stamp)}
+        except sqlite3.Error:
+            print("MIMBO_SOCIAL_MEMORY_UNAVAILABLE", flush=True)
     if not review.draft(post_id, prompt, ctx, creator, judge, now=now, automatic=live):
         return {**counts, "decision": "rejected"}
     if not live:
@@ -217,6 +203,13 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
     except ReplyExpired:
         review.reject(post_id)
         return {**counts, "decision": "expired"}
+    # Never retry publication if the optional aggregate update fails.
+    if social is not None:
+        try:
+            social.record(parsed, now=stamp)
+            print("MIMBO_SOCIAL_MEMORY_UPDATED", flush=True)
+        except (sqlite3.Error, ValueError):
+            print("MIMBO_SOCIAL_MEMORY_UNAVAILABLE", flush=True)
     return {**counts, "decision": "published"}
 
 
