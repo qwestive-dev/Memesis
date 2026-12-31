@@ -1,0 +1,397 @@
+{
+  "schema": 1,
+  "reflection": [
+    {
+      "run_id": "52886334957",
+      "artifact_id": "18298060436",
+      "artifact_sha256": "85f01db2d50ef1f80c063d2713ea72bb5358d6c7a0442f92c80308e194fd3559",
+      "completed_at": "2026-12-31T02:28:28Z",
+      "tests_passed": 6,
+      "report": {
+        "schema": 1,
+        "status": "experiment-only; not published",
+        "topic": "computing",
+        "source_digest": "1a9b2012afd8174b088d69259093cc4ac6ca104f07c7a5fca775edaec68aabc7",
+        "source_generations": 9,
+        "seed": 17,
+        "creator": "openai/gpt-oss-20b",
+        "judge": "openai/gpt-oss-120b",
+        "initial_scores": {
+          "A": {
+            "humor": 6,
+            "originality": 7,
+            "clarity": 8,
+            "approved": true,
+            "score": 6.7
+          },
+          "B": {
+            "humor": 5,
+            "originality": 5,
+            "clarity": 7,
+            "approved": true,
+            "score": 5.4
+          },
+          "C": {
+            "humor": 6,
+            "originality": 8,
+            "clarity": 8,
+            "approved": true,
+            "score": 7
+          }
+        },
+        "selected_initial_id": "C",
+        "revision_category": "novelty",
+        "blind_scores": {
+          "baseline": {
+            "humor": 6,
+            "originality": 6,
+            "clarity": 8,
+            "approved": true,
+            "score": 6.4
+          },
+          "selected": {
+            "humor": 5,
+            "originality": 7,
+            "clarity": 7,
+            "approved": true,
+            "score": 6
+          },
+          "revised": {
+            "humor": 5,
+            "originality": 5,
+            "clarity": 8,
+            "approved": true,
+            "score": 5.6
+          }
+        },
+        "revision_delta": -0.4,
+        "revision_accepted": false,
+        "usage": {
+          "creator": {
+            "requests": 2,
+            "responses_with_usage": 2,
+            "prompt_tokens": 900,
+            "completion_tokens": 196
+          },
+          "judge": {
+            "requests": 2,
+            "responses_with_usage": 2,
+            "prompt_tokens": 719,
+            "completion_tokens": 383
+          }
+        },
+        "http_attempts": 4,
+        "response_digests": {
+          "creator": [
+            "dbf1689bf8cc405a095f848c00ae4d0a9b5b0852b28c87bf321cf520eba742e0",
+            "a930dd413e2aabedc4e89c76a1e2f2df4281aa22da2ca823e3cacdcf9b885e9c"
+          ],
+          "judge": [
+            "8659f0c416028eadf900f9b22cedff439fb8bb1419617b1ad46d15dfee9b60a7",
+            "09f16becfe2dc35ceae1c6d194087d5ce242af1058223a18d37e3f6090b4a405"
+          ]
+        },
+        "limitations": "One trial, subjective same-judge evaluation; no human feedback or model weight updates."
+      }
+    }
+  ],
+  "semantic": {
+    "run_id": "52867808751",
+    "artifact_id": "18289575967",
+    "artifact_sha256": "317a2cbbbe3bfc312ffb8ceeec8db85f321ef12d98c8c2db886a965e027089cd",
+    "report": {
+      "format": "memesis-retrieval-benchmark-v1",
+      "dataset_sha256": "c0e1ec5794924a163b38399c37067a17f6165493c17692a243646f5fad8b4e41",
+      "query_count": 12,
+      "document_count": 12,
+      "status": "model evaluated",
+      "metrics": {
+        "lexical": {
+          "recall_at_3": 0.1667,
+          "mrr_at_3": 0.0833,
+          "queries": [
+            {
+              "query_id": "q01",
+              "retrieved": [
+                "d10",
+                "d05",
+                "d03"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            },
+            {
+              "query_id": "q02",
+              "retrieved": [
+                "d05",
+                "d06",
+                "d01"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            },
+            {
+              "query_id": "q03",
+              "retrieved": [
+                "d05",
+                "d06",
+                "d01"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            },
+            {
+              "query_id": "q04",
+              "retrieved": [
+                "d01",
+                "d02",
+                "d03"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            },
+            {
+              "query_id": "q05",
+              "retrieved": [
+                "d01",
+                "d02",
+                "d03"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            },
+            {
+              "query_id": "q06",
+              "retrieved": [
+                "d05",
+                "d06",
+                "d04"
+              ],
+              "first_relevant_rank": 2,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q07",
+              "retrieved": [
+                "d04",
+                "d08",
+                "d01"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            },
+            {
+              "query_id": "q08",
+              "retrieved": [
+                "d04",
+                "d08",
+                "d01"
+              ],
+              "first_relevant_rank": 2,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q09",
+              "retrieved": [
+                "d08",
+                "d04",
+                "d01"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            },
+            {
+              "query_id": "q10",
+              "retrieved": [
+                "d12",
+                "d05",
+                "d06"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            },
+            {
+              "query_id": "q11",
+              "retrieved": [
+                "d04",
+                "d08",
+                "d10"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            },
+            {
+              "query_id": "q12",
+              "retrieved": [
+                "d05",
+                "d06",
+                "d01"
+              ],
+              "first_relevant_rank": null,
+              "recall_at_3": 0
+            }
+          ]
+        },
+        "semantic": {
+          "recall_at_3": 1,
+          "mrr_at_3": 0.9028,
+          "queries": [
+            {
+              "query_id": "q01",
+              "retrieved": [
+                "d01",
+                "d09",
+                "d04"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q02",
+              "retrieved": [
+                "d02",
+                "d12",
+                "d08"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q03",
+              "retrieved": [
+                "d07",
+                "d03",
+                "d01"
+              ],
+              "first_relevant_rank": 2,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q04",
+              "retrieved": [
+                "d04",
+                "d03",
+                "d09"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q05",
+              "retrieved": [
+                "d04",
+                "d01",
+                "d05"
+              ],
+              "first_relevant_rank": 3,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q06",
+              "retrieved": [
+                "d06",
+                "d11",
+                "d03"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q07",
+              "retrieved": [
+                "d07",
+                "d03",
+                "d04"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q08",
+              "retrieved": [
+                "d08",
+                "d09",
+                "d05"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q09",
+              "retrieved": [
+                "d09",
+                "d01",
+                "d04"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q10",
+              "retrieved": [
+                "d10",
+                "d02",
+                "d01"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q11",
+              "retrieved": [
+                "d11",
+                "d01",
+                "d05"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            },
+            {
+              "query_id": "q12",
+              "retrieved": [
+                "d12",
+                "d03",
+                "d09"
+              ],
+              "first_relevant_rank": 1,
+              "recall_at_3": 1
+            }
+          ]
+        }
+      },
+      "encoder": {
+        "model": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "fa97f6e7cb1a59073dff9e6b13e2715cf7475ac9",
+        "dimensions": 384,
+        "weights_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452"
+      },
+      "archive_demo": {
+        "source_run": "52864087685-1",
+        "source_digest": "1a9b2012afd8174b088d69259093cc4ac6ca104f07c7a5fca775edaec68aabc7",
+        "generations": 9,
+        "candidate_births": 46,
+        "topic": "computing",
+        "results": [
+          {
+            "generation": 9,
+            "candidate_index": 5,
+            "judge_score": 53.5,
+            "cosine_similarity": 0.206553
+          },
+          {
+            "generation": 1,
+            "candidate_index": 2,
+            "judge_score": 53.5,
+            "cosine_similarity": 0.18867
+          },
+          {
+            "generation": 7,
+            "candidate_index": 4,
+            "judge_score": 54.5,
+            "cosine_similarity": 0.180984
+          }
+        ]
+      }
+    }
+  }
+}
