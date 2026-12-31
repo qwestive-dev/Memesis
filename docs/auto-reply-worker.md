@@ -1,0 +1,62 @@
+# Mimbo automatic interaction worker
+
+The existing Memesis publishing cron and its credentials are unchanged. The isolated
+`mimbo-interactions` service continues its existing mode by default. There is no public
+HTTP server and no need for Railway CLI or SSH.
+
+## Configuration
+
+Use the existing Railway service and persistent volume mounted at `/data`, with
+`RAILWAY_DOCKERFILE_PATH=/deploy/interactions-review/Dockerfile`. Retain
+`MIMBO_MENTIONS_APP_BEARER`, `MIMBO_MENTIONS_DAILY_READ_LIMIT` (20–500), and the
+dedicated `MIMBO_REPLY_MODEL_KEY`. Use one replica only. Do not add credentials to GitHub.
+
+Modes for `MIMBO_INTERACTIONS_MODE`:
+
+- `watch`: existing read-only detection every two minutes.
+- `auto-draft`: automatically refetch fresh solicited mentions, identify a supported
+  intent locally, and generate a reviewed draft. Does not authorize or post anything.
+- `auto-reply`: automatic public replies, only once platform eligibility is confirmed.
+  Requires `MIMBO_REPLY_POLICY_CONFIRMED=true` and `MIMBO_REPLY_PUBLISH_ENABLED=true`.
+  Do not set the policy flag on the basis of another account's activity. X's
+  [Automation Rules](https://help.x.com/en/rules-and-policies/x-automation) currently
+  explicitly require approval for AI-powered automatic replies. Confirm with X
+  that this use case is eligible before activation.
+
+The live mode uses a separate confidential OAuth 2.0 app and a refresh token issued
+for @mimboai with scopes tweet.read, tweet.write, users.read, offline.access.
+Set these three private Railway variables from that app (never send credentials
+through chat):
+- `MIMBO_REPLY_CLIENT_ID`
+- `MIMBO_REPLY_CLIENT_SECRET`
+- `MIMBO_REPLY_REFRESH_TOKEN`
+
+The worker exchanges the refresh token for user access, confirms the account's
+identity before each publication, and persists rotated credentials in a separate
+0600 SQLite file on the volume. Do not reuse the scheduler's refresh token.
+If refresh outcome is ambiguous, reauthorize and supply a fresh refresh token.
+The app-only bearer can read mentions but cannot publish. Verify available X API
+credits and Groq usage independently.
+
+## Limits and behavior
+
+- An explicit question or direct request must be addressed to Mimbo; unknown topics,
+  sensitive inputs, financial/crypto references, other mentions, links, and posts
+  older than one hour are skipped.
+- A locally defined non-identifying topic description is sent to Groq, never the
+  actual X text or account IDs. This deliberately limits contextual nuance.
+- Creator produces three alternatives and critic evaluates them. Live threshold
+  85/100, draft threshold 75/100. No claim of sentience, financial promotions or links.
+- Default maximum 20 model draft attempts and 20 publication attempts per rolling day,
+  two public attempts per ten minutes, and one per author per hour.
+- A fresh opt-out poll and target lookup precede the write. Repeated text and
+  repeat target IDs are blocked; an uncertain send stops further automatic publication.
+- Auto-draft receipts remain private and are not automatically sent after switching modes.
+- The logs contain counts and decisions, not inbound text, tokens or outgoing drafts.
+  `MIMBO_AUTO_CYCLE` with decision `draft-ready` confirms model generation;
+  `published` is logged only after a successful X receipt.
+- To stop model generation and public replies, return to `watch` and redeploy.
+  To stop all API activity, set `disabled` and redeploy.
+
+Do not promote the draft-only mode as real public publishing. The automated test
+workflow uses fake transports and models, and does not call external APIs.

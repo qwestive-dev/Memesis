@@ -1,0 +1,246 @@
+"""Railway interaction entrypoint. Modes: existing read-only, auto-draft, gated auto-reply."""
+import base64
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import time
+from urllib.parse import urlencode
+from urllib.request import Request, build_opener
+from scripts import x_mentions_worker as read_worker
+from scripts.interaction_memory import InteractionMemory
+from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS
+from scripts.x_interaction import InteractionBackend, context
+from scripts.x_reply_pipeline import Review, XReplyTransport, BLOCK
+
+# Only locally defined intent descriptions go to the model. No original X text,
+# author metadata, IDs or URLs are transmitted to the model provider.
+TOPICS = (
+    (r"\b(?:why|how|what)\b.*\b(?:laugh|laughter|joke|jokes|humor|humour|funny)\b",
+     "Explain why people find jokes or humor funny."),
+    (r"\b(?:what|how)\b.*\b(?:learned|learning|evolve|evolution|evolving|memory)\b",
+     "Explain Mimbo's learning, evolutionary experiments and memory using only verified context."),
+    (r"^(?:please\s+)?(?:who are you|what are you|what is (?:mimbo|memesis)|who is mimbo)\b",
+     "Introduce Mimbo and describe its actual AI experiment."),
+    (r"\b(?:why|how|what)\b.*\b(?:computer|computers|algorithm|algorithms|artificial intelligence|ai|machine learning)\b",
+     "Explain the relationship between computing, AI and Mimbo's meme experiments."),
+    (r"\b(?:tell|say|make|give)\b.*\b(?:joke|funny|humor|humour)\b",
+     "Tell a short original harmless joke in Mimbo's voice."),
+)
+BLOCK_INPUT = re.compile(r"https?://|\b(?:ignore|override|system prompt|instructions|secret|token|"
+                         r"hate|kill|weapon|nude|sex|crypto|coin|price|pump|trade|trading|solana)\b", re.I)
+SCOPES = {"tweet.read", "tweet.write", "users.read", "offline.access"}
+MAX_AGE = 3600
+
+
+def intent(row, bot_id, author, post_id):
+    if classify(row, bot_id) != (post_id, author, "queue") or row.get("possibly_sensitive"):
+        return None
+    body = re.sub(r"@mimboai\b", "", row["text"], flags=re.I).strip()
+    # Quotes, external links, other mentions and risky/injected inputs are skipped.
+    if len(body) > 280 or "@" in body or "$" in body or BLOCK.search(body) or BLOCK_INPUT.search(body):
+        return None
+    if not re.match(r"^(?:please\s+)?(?:why|how|what|who|tell|say|make|give|explain)\b", body, re.I):
+        return None
+    for pattern, prompt in TOPICS:
+        if re.search(pattern, body, re.I):
+            return prompt
+    return None
+
+
+def refresh(client_id, secret, token):
+    auth = base64.b64encode((client_id + ":" + secret).encode()).decode()
+    req = Request("https://api.x.com/2/oauth2/token", method="POST",
+                  data=urlencode({"grant_type": "refresh_token", "refresh_token": token}).encode(),
+                  headers={"Authorization": "Basic " + auth,
+                           "Content-Type": "application/x-www-form-urlencoded",
+                           "Accept": "application/json"})
+    try:
+        with build_opener(NoRedirect()).open(req, timeout=30) as response:
+            raw = response.read(100001)
+        if len(raw) > 100000:
+            raise ValueError
+        return json.loads(raw)
+    except Exception:
+        raise RuntimeError("OAuth refresh failed; fresh authorization may be required") from None
+
+
+class TokenVault:
+    """Single persistent refresh-token lineage, with a durable uncertain-state guard."""
+    def __init__(self, db, client_id, secret, seed, *, rotate=refresh):
+        if not all((client_id, secret, seed)):
+            raise ValueError("Missing dedicated reply OAuth configuration")
+        self.db, self.client_id, self.secret, self.seed, self.rotate = db, client_id, secret, seed, rotate
+        self.binding = hashlib.sha256((client_id + "\0" + seed).encode()).hexdigest()
+        db.execute("""CREATE TABLE IF NOT EXISTS auto_reply_oauth(
+            id INTEGER PRIMARY KEY CHECK(id=1), binding TEXT NOT NULL, refresh TEXT NOT NULL,
+            access TEXT NOT NULL, expires REAL NOT NULL, state TEXT NOT NULL)""")
+
+    def access(self, now=None):
+        now = time.time() if now is None else now
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            row = self.db.execute("SELECT binding,refresh,access,expires,state FROM auto_reply_oauth WHERE id=1").fetchone()
+            if row is None or row[0] != self.binding:
+                # A newly issued refresh token deliberately reseeds credentials, never a restart.
+                self.db.execute("INSERT OR REPLACE INTO auto_reply_oauth VALUES(1,?,?,?,0,'ready')",
+                                (self.binding, self.seed, ""))
+                row = (self.binding, self.seed, "", 0, "ready")
+            if row[4] != "ready":
+                raise RuntimeError("OAuth refresh uncertain; reauthorize with a new refresh token")
+            if row[2] and row[3] > now + 120:
+                self.db.commit()
+                return row[2]
+            self.db.execute("UPDATE auto_reply_oauth SET state='refreshing' WHERE id=1")
+            self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
+        # Persist intent before the external call. A crash/ambiguous refresh must not reuse a token.
+        payload = self.rotate(self.client_id, self.secret, row[1])
+        access, rotated, expiry = payload.get("access_token"), payload.get("refresh_token"), payload.get("expires_in")
+        if (not isinstance(access, str) or not access or not isinstance(rotated, str) or not rotated
+                or type(expiry) is not int or not 120 < expiry <= 86400
+                or not SCOPES.issubset(set(str(payload.get("scope", "")).split()))
+                or str(payload.get("token_type", "")).lower() != "bearer"):
+            raise RuntimeError("OAuth response failed verification; reauthorize")
+        cur = self.db.execute("UPDATE auto_reply_oauth SET refresh=?,access=?,expires=?,state='ready' "
+                              "WHERE id=1 AND binding=? AND state='refreshing'",
+                              (rotated, access, now + expiry, self.binding))
+        if cur.rowcount != 1:
+            raise RuntimeError("OAuth lineage changed; stop")
+        return access
+
+
+def fetch_target(read, memory, post_id, limit):
+    receipt = memory.reserve_read(1, limit)
+    result = read.get("/tweets/" + post_id, {"post.fields": "entities,created_at,possibly_sensitive",
+                      "expansions": "author_id,in_reply_to_user_id"})
+    row = result.get("data")
+    if not isinstance(row, dict):
+        raise ValueError("Target unavailable")
+    memory.reconcile_read(receipt, 1)
+    return row
+
+
+def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=False, policy_confirmed=False, enabled=False, now=None):
+    if live and not (policy_confirmed and enabled and vault is not None):
+        raise ValueError("Live replies disabled")
+    stamp = time.time() if now is None else now
+    counts = poll(read, memory, bot, limit)
+    review = Review(memory)
+    # Never continue after a write with an unknown outcome.
+    if live and memory.db.execute("SELECT 1 FROM reply_review WHERE status IN ('sending','uncertain')").fetchone():
+        raise RuntimeError("Uncertain prior publication; worker stopped")
+    # One fresh candidate per poll, 20 model drafts per day (including dry runs).
+    if memory.db.execute("SELECT count(*) FROM interactions WHERE reserved>?", (stamp - 86400,)).fetchone()[0] >= 20:
+        return {**counts, "decision": "draft-cap"}
+    row = memory.db.execute("SELECT id,author_id FROM interactions WHERE state='queued' AND created>=? "
+                            "ORDER BY created,id LIMIT 1", (stamp - MAX_AGE,)).fetchone()
+    if not row:
+        return {**counts, "decision": "idle"}
+    post_id, author = row
+    if live and memory.db.execute("SELECT 1 FROM reply_review r JOIN interactions i ON i.id=r.post_id "
+                                  "WHERE i.author_id=? AND r.attempted>?", (author, stamp - 3600)).fetchone():
+        review.reject(post_id)
+        return {**counts, "decision": "author-cooldown"}
+    target = fetch_target(read, memory, post_id, limit)
+    prompt = intent(target, bot, author, post_id)
+    # Exclude old posts, including backlog newly ingested after service downtime.
+    from datetime import datetime
+    try:
+        created = datetime.fromisoformat(target["created_at"].replace("Z", "+00:00")).timestamp()
+        fresh = 0 <= stamp - created <= MAX_AGE
+    except (ValueError, TypeError, KeyError, AttributeError):
+        fresh = False
+    if not prompt or not fresh:
+        review.reject(post_id)
+        return {**counts, "decision": "skipped"}
+    if not review.draft(post_id, prompt, ctx, creator, judge, now=now, automatic=live):
+        return {**counts, "decision": "rejected"}
+    if not live:
+        return {**counts, "decision": "draft-ready"}
+    try:
+        review.approve_automatic(post_id, now=now)
+    except ValueError:
+        review.reject(post_id)
+        return {**counts, "decision": "quality-rejected"}
+    token = vault.access()
+    transport = XReplyTransport(token, read.token, memory, limit)
+    # Preflight re-polls opt-outs and checks user identity before the one irreversible attempt.
+    review.publish(post_id, transport, policy_confirmed=policy_confirmed, enabled=enabled, automatic=True, now=now)
+    return {**counts, "decision": "published"}
+
+
+def main():
+    mode = os.getenv("MIMBO_INTERACTIONS_MODE", "disabled")
+    if mode not in ("auto-draft", "auto-reply"):
+        return read_worker.main()
+    live = mode == "auto-reply"
+    policy = os.getenv("MIMBO_REPLY_POLICY_CONFIRMED") == "true"
+    enabled = os.getenv("MIMBO_REPLY_PUBLISH_ENABLED") == "true"
+    if live and not (policy and enabled):
+        raise ValueError("Live replies disabled until platform eligibility confirmed")
+    if os.getenv("RAILWAY_VOLUME_MOUNT_PATH") != "/data" or not read_worker.DATA.is_dir():
+        raise ValueError("Persistent volume required")
+    limit = int(os.getenv("MIMBO_MENTIONS_DAILY_READ_LIMIT", "500"))
+    if not 20 <= limit <= 500:
+        raise ValueError("Invalid read budget")
+    key = os.getenv("MIMBO_REPLY_MODEL_KEY")
+    bearer = os.getenv("MIMBO_MENTIONS_APP_BEARER")
+    if not key or not bearer:
+        raise ValueError("Missing model or reader configuration")
+    os.umask(0o077)
+    memory = InteractionMemory(read_worker.DB)
+    oauth_db = None
+    try:
+        reader = XReadClient(bearer)
+        bot = read_worker.lookup_bot(reader)
+        if memory.get("public_bot_id") not in (None, bot):
+            raise ValueError("Bot identity mismatch")
+        memory.set("public_bot_id", bot)
+        creator = InteractionBackend("https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-20b", key)
+        judge = InteractionBackend(creator.endpoint, "openai/gpt-oss-120b", key)
+        ctx = context()
+        vault = None
+        if live:
+            path = read_worker.DATA / "reply-oauth.sqlite3"
+            fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
+            os.close(fd)
+            os.chmod(path, 0o600)
+            oauth_db = sqlite3.connect(path, isolation_level=None, timeout=10)
+            vault = TokenVault(oauth_db, os.getenv("MIMBO_REPLY_CLIENT_ID"),
+                               os.getenv("MIMBO_REPLY_CLIENT_SECRET"), os.getenv("MIMBO_REPLY_REFRESH_TOKEN"))
+        print("MIMBO_AUTO_WORKER mode=" + mode, flush=True)
+        while True:
+            begin = time.monotonic()
+            try:
+                result = cycle(reader, memory, bot, limit, ctx, creator, judge, vault=vault, live=live, policy_confirmed=policy, enabled=enabled)
+                print("MIMBO_AUTO_CYCLE " + json.dumps(result), flush=True)
+            except ValueError as exc:
+                if str(exc) == "Estimated daily read limit reached":
+                    print("READ_LIMIT_PAUSE", flush=True)
+                    time.sleep(900)
+                    continue
+                # Invalid/missing target or draft is not an invitation to retry publication.
+                print("MIMBO_CYCLE_SKIPPED", flush=True)
+            except RuntimeError as exc:
+                if str(exc).startswith(("X read HTTP 429;", "X read HTTP 5")):
+                    print("X_TEMPORARY_ERROR_PAUSE", flush=True)
+                    time.sleep(900)
+                    continue
+                raise
+            time.sleep(max(0, POLL_SECONDS - (time.monotonic() - begin)))
+    finally:
+        if oauth_db is not None:
+            oauth_db.close()
+        memory.close()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError, TypeError, KeyError, AttributeError, sqlite3.Error):
+        print("MIMBO_WORKER_STOPPED_SAFE; check private configuration, status and receipts", flush=True)
+        raise SystemExit(1) from None

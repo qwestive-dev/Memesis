@@ -1,4 +1,4 @@
-"""Private human-reviewed reply pipeline. No automatic publication loop."""
+"""Guarded reply pipeline with distinct human and automatic decisions."""
 import argparse
 import hashlib
 import json
@@ -59,7 +59,7 @@ class Review:
             raise ValueError("Target is no longer eligible")
         return row
 
-    def draft(self, post_id, paraphrase, ctx, creator, judge, now=None):
+    def draft(self, post_id, paraphrase, ctx, creator, judge, now=None, *, automatic=False):
         now = time.time() if now is None else now
         # The operator must supply their own short, non-identifying description; never hydrate
         # a target's text into the model or use X data as a training corpus.
@@ -80,7 +80,7 @@ class Review:
             if selected:
                 score = max(r["score"] for r in report["evaluations"] if r.get("draft") == report["selected"])
                 self.db.execute("INSERT INTO reply_review(post_id,digest,model_generation,created,status,score) VALUES(?,?,?,?,?,?)",
-                                (post_id, draft_hash(selected), int(ctx["source"]["generation"]), now, "review", score))
+                                (post_id, draft_hash(selected), int(ctx["source"]["generation"]), now, "auto-review" if automatic else "review", score))
             self.db.commit()
         except BaseException:
             self.db.rollback()
@@ -105,25 +105,43 @@ class Review:
             self.db.rollback()
             raise
 
+    def approve_automatic(self, post_id, now=None):
+        """Record a model decision, never a claim of human approval."""
+        now = time.time() if now is None else now
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            row = self.eligible(post_id, ("drafted",), now)
+            cursor = self.db.execute(
+                "UPDATE reply_review SET status='auto-approved',approved=? "
+                "WHERE post_id=? AND status='auto-review' AND attempted IS NULL AND score>=? AND digest=?",
+                (now, post_id, 85, draft_hash(screened(row[3]))))
+            if cursor.rowcount != 1:
+                raise ValueError("Automatic quality threshold not met")
+            self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
+
     def reject(self, post_id):
         self.db.execute("BEGIN IMMEDIATE")
         try:
-            self.db.execute("UPDATE reply_review SET status='rejected' WHERE post_id=? AND status IN ('review','approved')", (post_id,))
+            self.db.execute("UPDATE reply_review SET status='rejected' WHERE post_id=? AND status IN ('review','approved','auto-review','auto-approved')", (post_id,))
             self.db.execute("UPDATE interactions SET state='rejected', selected=NULL WHERE id=? AND state IN ('queued','drafted','reserved')", (post_id,))
             self.db.commit()
         except BaseException:
             self.db.rollback()
             raise
 
-    def publish(self, post_id, transport, *, policy_confirmed=False, enabled=False, now=None):
+    def publish(self, post_id, transport, *, policy_confirmed=False, enabled=False, now=None, automatic=False):
         if not policy_confirmed or not enabled:
             raise ValueError("Publication disabled")
+        expected = "auto-approved" if automatic else "approved"
         stamp = time.time() if now is None else now
         row = self.eligible(post_id, ("drafted",), stamp)
         text = screened(row[3])
         author = row[0]
         initial = self.db.execute("SELECT status,approved,digest FROM reply_review WHERE post_id=?", (post_id,)).fetchone()
-        if (not initial or initial[0] != "approved" or initial[1] is None or
+        if (not initial or initial[0] != expected or initial[1] is None or
                 not 0 <= stamp - initial[1] <= APPROVAL_AGE or initial[2] != draft_hash(text)):
             raise ValueError("Missing or expired approval")
         # Recheck actual target, account identity, and recent opt-outs before reservation.
@@ -135,12 +153,16 @@ class Review:
             if row[0] != author or row[3] != text:
                 raise ValueError("Draft changed since preflight")
             state = self.db.execute("SELECT status,approved,digest FROM reply_review WHERE post_id=?", (post_id,)).fetchone()
-            if (not state or state[0] != "approved" or state[1] is None or
+            if (not state or state[0] != expected or state[1] is None or
                     not 0 <= stamp - state[1] <= APPROVAL_AGE or state[2] != draft_hash(text)):
                 raise ValueError("Missing or expired approval")
             day, window = self.db.execute(
                 "SELECT count(*),coalesce(sum(case when attempted>? then 1 else 0 end),0) FROM reply_review WHERE attempted>?",
                 (stamp - WINDOW, stamp - DAY)).fetchone()
+            if automatic and (day >= 20 or window >= 2 or self.db.execute(
+                    "SELECT 1 FROM reply_review r JOIN interactions i ON r.post_id=i.id "
+                    "WHERE i.author_id=? AND r.attempted>?", (author, stamp - 3600)).fetchone()):
+                raise ValueError("Automatic publication cap reached")
             if day >= MAX_DAILY or window >= MAX_WINDOW:
                 raise ValueError("Publication cap reached")
             if self.db.execute("SELECT 1 FROM reply_review WHERE digest=? AND attempted IS NOT NULL", (state[2],)).fetchone():
@@ -269,3 +291,4 @@ if __name__ == "__main__":
         main()
     except (ValueError, RuntimeError, OSError, KeyError, TypeError, AttributeError):
         raise SystemExit("Reply operation stopped safely. Inspect private status; never retry an uncertain send.") from None
+
