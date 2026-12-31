@@ -144,4 +144,26 @@ class TestInteraction(unittest.TestCase):
         self.assertNotIn(phrase.encode(),self.path.read_bytes())
 
 
+
+    def test_hosted_schema(self):
+        backend=interaction.InteractionBackend("https://api.groq.com/openai/v1/chat/completions","openai/gpt-oss-20b")
+        body=backend.request_body(interaction.GENERATOR,{"interaction":"synthetic"},.7)
+        self.assertTrue(body["response_format"]["json_schema"]["strict"])
+        self.assertEqual(body["response_format"]["json_schema"]["schema"]["properties"]["candidates"]["required"],["0","1","2"])
+        body=backend.request_body(interaction.JUDGE,{"proposed_replies":["a","b","c"]},0)
+        self.assertEqual(body["response_format"]["json_schema"]["schema"]["properties"]["evaluations"]["required"],["0","1","2"])
+
+    def test_diagnostic_masks_secrets(self):
+        self.assertEqual(interaction.safe_error(RuntimeError("Model endpoint returned HTTP 429 (secret)")),"Model provider HTTP 429")
+        self.assertEqual(interaction.safe_error(ValueError("fake-secret")),"ValueError")
+
+    def test_hosted_keyed_normalization(self):
+        from unittest.mock import patch
+        backend=interaction.InteractionBackend("https://api.groq.com/openai/v1/chat/completions","openai/gpt-oss-20b")
+        with patch.object(interaction.ModelBackend,"_call",return_value={"candidates":{"0":"a","1":"b","2":"c"}}):
+            self.assertEqual(backend._call("",{},0),{"candidates":["a","b","c"]})
+        with patch.object(interaction.ModelBackend,"_call",return_value={"evaluations":{str(i):{"score":80,"approved":True} for i in range(3)}}):
+            self.assertEqual(backend._call("",{"proposed_replies":["a","b","c"]},0)["evaluations"][2]["index"],2)
+
+
 if __name__=="__main__":unittest.main()

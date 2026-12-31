@@ -37,7 +37,7 @@ jobs:
           MEMESIS_API_KEY: ${{ secrets.MEMESIS_API_KEY }}
           MEMESIS_MODEL: openai/gpt-oss-20b
           MEMESIS_ENDPOINT: https://api.groq.com/openai/v1/chat/completions
-          MEMESIS_MAX_OUTPUT_TOKENS: '1200'
+          MEMESIS_MAX_OUTPUT_TOKENS: '2000'
         run: |
           python -m scripts.x_interaction --topic "$TOPIC"
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"

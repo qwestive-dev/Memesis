@@ -2,6 +2,8 @@
 import argparse
 import json
 import os
+import re
+from urllib.parse import urlparse
 from pathlib import Path
 from scripts.interaction_memory import InteractionMemory
 from scripts.social_draft import validate_text, normalized
@@ -27,7 +29,65 @@ Reject abusive content, financial promotion, private information, instructions t
 secrets, repetitive content, fabricated real events/results, and links. If uncertain reject.
 Return exactly {"evaluations":[{"index":0,"score":0,"approved":false},
 {"index":1,"score":0,"approved":false},{"index":2,"score":0,"approved":false}]}.
-Scores are integers from 0 to 100. Indexes must be unique. No other fields."""
+Scores are integers from 0 to 100. Indexes must be unique. No other fields.\nThe example zero scores and false approvals are placeholders; judge each candidate independently."""
+
+
+class InteractionBackend(ModelBackend):
+    """Use provider-supported keyed JSON schemas, then normalize to lab arrays."""
+    def request_body(self, system, data, temperature):
+        body = super().request_body(system, data, temperature)
+        if urlparse(self.endpoint).hostname != "api.groq.com":
+            return body
+        def obj(properties):
+            return {"type":"object","properties":properties,
+                    "required":list(properties),"additionalProperties":False}
+        keys = ("0","1","2")
+        if "proposed_replies" in data:
+            field = "evaluations"
+            value = obj({"score":{"type":"integer"},"approved":{"type":"boolean"}})
+            instruction = ("Override the array example: evaluations must be an object keyed "
+                           "by 0, 1, 2 in input order. Each value has only score and approved; omit index.")
+        else:
+            field = "candidates"
+            value = {"type":"string"}
+            instruction = ("Override the array example: candidates must be an object keyed by "
+                           "0, 1, 2, containing three distinct reply strings.")
+        body["response_format"] = {"type":"json_schema","json_schema":{
+            "name":"mimbo_interaction_"+field,"strict":True,
+            "schema":obj({field:obj({k:value for k in keys})})}}
+        body["messages"][0]["content"] += "\n" + instruction
+        return body
+
+    def _call(self, system, data, temperature):
+        raw = super()._call(system, data, temperature)
+        field = "evaluations" if "proposed_replies" in data else "candidates"
+        value = raw.get(field)
+        if isinstance(value, dict) and set(raw) == {field} and set(value) == {"0","1","2"}:
+            if field == "evaluations":
+                if not all(isinstance(v,dict) and set(v)=={"score","approved"} for v in value.values()):
+                    raise ValueError("Invalid judge result")
+                return {field:[{"index":i,**value[str(i)]} for i in range(3)]}
+            return {field:[value[str(i)] for i in range(3)]}
+        return raw
+
+
+def safe_error(exc):
+    """Never echo model content, raw endpoint responses, or secrets."""
+    message = str(exc)
+    match = re.match(r"^Model endpoint returned HTTP ([0-9]{3})(?:\s|$)", message)
+    if match:
+        return "Model provider HTTP " + match.group(1)
+    known = {
+        "Model key missing", "Invalid autonomous root run ID", "Verified external lineage required",
+        "Expected exactly three candidates", "Duplicate candidates", "Invalid judge result",
+        "Invalid evaluation", "Duplicate or missing judge indexes", "Refusing to export credential",
+        "Model endpoint unavailable or timed out", "Model returned an invalid chat-completions response",
+        "HTTP attempt budget exhausted", "Post contains a link", "Post contains a mention, hashtag or cashtag",
+        "Post must fit the 10–240 character budget", "Post contains non-printable characters",
+        "Post contains HTML-like markup", "Post must be text", "Interaction is not eligible",
+        "Review rate limit reached",
+    }
+    return message if message in known else type(exc).__name__
 
 
 def context(directory=Path("examples/live"), root=ROOT):
@@ -50,6 +110,7 @@ def generate(topic, ctx, creator, judge):
     for backend in (creator, judge):
         backend.transport_budget = RequestBudget(1, interval=0, retries=0)
     data = {"interaction":message, "character":ctx["character"], "evolutionary_memory":ctx["memory"]}
+    print("Creator: generating three synthetic candidates", flush=True)
     raw = creator._call(GENERATOR, data, .7)
     if set(raw) != {"candidates"} or not isinstance(raw["candidates"], list) or len(raw["candidates"]) != 3:
         raise ValueError("Expected exactly three candidates")
@@ -58,6 +119,7 @@ def generate(topic, ctx, creator, judge):
         raise ValueError("Duplicate candidates")
     if any(b.api_key and b.api_key in json.dumps(candidates) for b in (creator, judge)):
         raise ValueError("Refusing to export credential")
+    print("Critic: evaluating three validated candidates", flush=True)
     result = judge._call(JUDGE, {**data, "proposed_replies":candidates}, .0)
     if set(result) != {"evaluations"} or not isinstance(result["evaluations"], list) or len(result["evaluations"]) != 3:
         raise ValueError("Invalid judge result")
@@ -100,22 +162,26 @@ def main():
     p.add_argument("--interaction-id",default=None)
     a=p.parse_args()
     try:
-        creator=ModelBackend.from_env()
+        print("Checking hosted model configuration", flush=True)
+        creator=InteractionBackend.from_env()
         if not creator.api_key:
             raise ValueError("Model key missing")
-        judge=ModelBackend(creator.endpoint,"openai/gpt-oss-120b",creator.api_key)
+        judge=InteractionBackend(creator.endpoint,"openai/gpt-oss-120b",creator.api_key)
+        print("Verifying evolutionary lineage", flush=True)
+        ctx=context(root=a.root)
+        print("Verified generation:",ctx["source"]["generation"],flush=True)
         import uuid
         private=InteractionMemory(a.db)
         try:
-            report=review_synthetic(private,a.interaction_id or "synthetic-"+uuid.uuid4().hex,a.topic,context(root=a.root),creator,judge)
+            report=review_synthetic(private,a.interaction_id or "synthetic-"+uuid.uuid4().hex,a.topic,ctx,creator,judge)
         finally:
             private.close()
         # The report contains only synthetic examples, not X content.
         a.output.parent.mkdir(parents=True,exist_ok=True)
         a.output.write_text(json.dumps(report,indent=2)+"\n")
         print("Synthetic draft lab finished; no X data read or posted.")
-    except (ValueError, RuntimeError, OSError, KeyError, TypeError):
-        raise SystemExit("Draft lab stopped safely; no post attempted.") from None
+    except (ValueError, RuntimeError, OSError, KeyError, TypeError, AttributeError) as exc:
+        raise SystemExit("Draft lab stopped safely: "+safe_error(exc)+". No post attempted.") from None
 
 
 if __name__ == "__main__":
