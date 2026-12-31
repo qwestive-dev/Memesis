@@ -353,7 +353,11 @@ def main():
                 print("MIMBO_CYCLE_SKIPPED reason=" + worker_reason(exc), flush=True)
             except RuntimeError as exc:
                 if str(exc).startswith(("X read HTTP 429;", "X read HTTP 5")):
-                    print("X_TEMPORARY_ERROR_PAUSE", flush=True)
+                    print("MIMBO_API_COOLDOWN provider=x-read seconds=900", flush=True)
+                    time.sleep(900)
+                    continue
+                if re.match(r"^Model endpoint returned HTTP (?:429|5[0-9]{2})(?:\s|$)", str(exc)):
+                    print("MIMBO_API_COOLDOWN provider=groq seconds=900", flush=True)
                     time.sleep(900)
                     continue
                 raise
@@ -391,9 +395,9 @@ def worker_reason(exc):
     }
     if reason in known:
         return known[reason]
-    match = re.match(r"^(?:X read HTTP|X write HTTP|Model endpoint returned HTTP) ([0-9]{3})(?:;|\s|$)", reason)
+    match = re.match(r"^(X read HTTP|X write HTTP|Model endpoint returned HTTP) ([0-9]{3})(?:;|\s|$)", reason)
     if match:
-        return "upstream-http-" + match.group(1)
+        return {"X read HTTP": "x-read", "X write HTTP": "x-write", "Model endpoint returned HTTP": "groq"}[match.group(1)] + "-http-" + match.group(2)
     return type(exc).__name__
 
 if __name__ == "__main__":
