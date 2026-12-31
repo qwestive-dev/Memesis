@@ -1,0 +1,60 @@
+name: Mimbo reflection lab
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [tests-only, hosted-pilot]
+        default: tests-only
+      topic:
+        type: choice
+        options: [computing, animals, food, sleep, work, social, emotion]
+        default: computing
+permissions:
+  contents: read
+concurrency:
+  group: mimbo-reflection-lab
+  cancel-in-progress: false
+jobs:
+  reflection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test reflection logic (no API calls)
+        run: python -m unittest discover -s tests -p test_reflection.py -v
+      - name: Hosted reflection pilot (four model calls maximum)
+        if: inputs.mode == 'hosted-pilot'
+        env:
+          TOPIC: ${{ inputs.topic }}
+          MEMESIS_API_KEY: ${{ secrets.MEMESIS_API_KEY }}
+          MEMESIS_MODEL: openai/gpt-oss-20b
+          MEMESIS_ENDPOINT: https://api.groq.com/openai/v1/chat/completions
+          MEMESIS_MAX_OUTPUT_TOKENS: '1200'
+        run: |
+          python -m scripts.reflection_lab --topic "$TOPIC"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open("runs/reflection-lab/report.json"))
+          print("## Mimbo reflection pilot")
+          print("| Variant | Blind judge score /10 | Approved |")
+          print("|---|---:|---|")
+          for name, row in r["blind_scores"].items():
+              print(f"| {name} | {row['score']} | {row['approved']} |")
+          print(f"Revision delta: {r['revision_delta']:+.3f}; accepted: {r['revision_accepted']}")
+          print(f"HTTP attempts: {r['http_attempts']}")
+          for role, usage in r["usage"].items():
+              print(f"- {role}: {usage['prompt_tokens']} input / {usage['completion_tokens']} output tokens")
+          print("Subjective model scores, not evidence of general intelligence. No X publication.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'hosted-pilot'
+        with:
+          name: reflection-report
+          path: runs/reflection-lab/report.json
+          if-no-files-found: error
