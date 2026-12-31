@@ -1,0 +1,60 @@
+name: Mimbo interaction lab
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [tests-only, hosted-pilot]
+        default: tests-only
+      topic:
+        type: choice
+        options: [humor, memory, computing]
+        default: humor
+permissions:
+  contents: read
+concurrency:
+  group: mimbo-interaction-lab
+  cancel-in-progress: false
+jobs:
+  lab:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline tests (no API calls)
+        run: python -m unittest discover -s tests -p test_x_interaction.py -v
+      - name: Synthetic hosted pilot (two model calls maximum)
+        if: inputs.mode == 'hosted-pilot'
+        env:
+          TOPIC: ${{ inputs.topic }}
+          ROOT: ${{ vars.MEMESIS_AUTONOMOUS_ROOT || '52667472897-1' }}
+          MEMESIS_API_KEY: ${{ secrets.MEMESIS_API_KEY }}
+          MEMESIS_MODEL: openai/gpt-oss-20b
+          MEMESIS_ENDPOINT: https://api.groq.com/openai/v1/chat/completions
+          MEMESIS_MAX_OUTPUT_TOKENS: '1200'
+        run: |
+          python -m scripts.x_interaction --topic "$TOPIC"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r=json.load(open("runs/interaction-lab/report.json"))
+          print("## Synthetic interaction pilot")
+          print("Generation:", r["source"]["generation"])
+          print("Selected draft:", bool(r["selected"]))
+          for x in r["evaluations"]:
+              print(f"- Candidate {x['index']+1}: {x['score']}/100, approved: {x['approved']}")
+          for role,u in r["usage"].items():
+              print(f"- {role}: {u['prompt_tokens']} input / {u['completion_tokens']} output tokens")
+          print("No X data accessed, no X reply posted. Model scores are subjective.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'hosted-pilot'
+        with:
+          name: synthetic-interaction-report
+          path: runs/interaction-lab/report.json
+          if-no-files-found: error

@@ -1,0 +1,144 @@
+"""Explicitly enabled, read-only X mentions collector; no LLM calls or publishing."""
+import argparse
+import json
+import os
+import re
+import time
+from datetime import datetime, timezone
+from urllib.parse import urlencode
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+from scripts.interaction_memory import InteractionMemory
+
+POLL_SECONDS = 120
+BASE = "https://api.x.com/2"
+USERNAME = "mimboai"
+PAGE_SIZE = 20
+MAX_PAGES = 3
+
+
+def identifier(value):
+    return isinstance(value, str) and bool(re.fullmatch(r"[1-9][0-9]{0,18}", value))
+
+
+def classify(row, bot_id):
+    post_id, author = row.get("id"), row.get("author_id")
+    if not identifier(post_id) or not identifier(author):
+        raise ValueError("Malformed post identity")
+    if author == bot_id:
+        return post_id, author, "ignore"
+    text = row.get("text")
+    if not isinstance(text, str):
+        raise ValueError("Malformed post body")
+    mentions = row.get("entities", {}).get("mentions", [])
+    addressed = row.get("in_reply_to_user_id") == bot_id or any(
+        isinstance(m, dict) and m.get("username", "").casefold() == USERNAME for m in mentions)
+    if not addressed:
+        return post_id, author, "ignore"
+    cleaned = re.sub(r"@mimboai\b", "", text, flags=re.I).strip().casefold()
+    if re.fullmatch(r"(?:please\s+)?(?:stop|unsubscribe|opt[ -]out|do not reply|don't reply)(?:[.!\s]*)", cleaned):
+        return post_id, author, "opt-out"
+    # Candidate queue only, never authorization to publish. Require clear direct solicitation.
+    if "?" not in cleaned and not re.match(r"^(?:please\s+)?(?:reply|answer|tell me|explain|say)\b", cleaned):
+        return post_id, author, "ignore"
+    return post_id, author, "queue"
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+class XReadClient:
+    def __init__(self, token):
+        if not token:
+            raise ValueError("Missing separate user-context read token")
+        self.token = token
+
+    def get(self, path, params=None):
+        url = BASE + path + ("?" + urlencode(params) if params else "")
+        try:
+            with build_opener(NoRedirect()).open(Request(url, headers={
+                "Authorization": "Bearer " + self.token, "Accept": "application/json"
+            }), timeout=30) as res:
+                body = res.read(1_000_001)
+            if len(body) > 1_000_000:
+                raise ValueError("Response too large")
+            value = json.loads(body)
+            if not isinstance(value, dict) or value.get("errors"):
+                raise ValueError("API returned an incomplete response")
+            return value
+        except Exception:
+            raise RuntimeError("X read failed; no raw response logged") from None
+
+    def identity(self):
+        data = self.get("/users/me").get("data", {})
+        if data.get("username", "").casefold() != USERNAME or not identifier(data.get("id")):
+            raise ValueError("Token is not for @mimboai")
+        return data["id"]
+
+
+def poll(client, memory, bot_id, daily_limit=500):
+    if not identifier(bot_id):
+        raise ValueError("Invalid bot ID")
+    cursor = memory.get("since_id")
+    start = memory.get("start_time")
+    if not cursor and not start:
+        start = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        memory.set("start_time", start)
+    params = {"max_results": PAGE_SIZE,
+              "post.fields": "entities,created_at",
+              "expansions": "author_id,in_reply_to_user_id",
+              **({"since_id": cursor} if cursor else {"start_time": start})}
+    records, next_token = [], None
+    for _ in range(MAX_PAGES):
+        receipt = memory.reserve_read(PAGE_SIZE, daily_limit)
+        response = client.get(f"/users/{bot_id}/mentions", params)
+        if response.get("errors"):
+            raise ValueError("Incomplete X response")
+        data = response.get("data", [])
+        if not isinstance(data, list) or len(data) > PAGE_SIZE or not isinstance(response.get("meta"), dict):
+            raise ValueError("Malformed X response")
+        memory.reconcile_read(receipt, len(data))
+        records.extend(classify(row, bot_id) for row in data)
+        next_token = response["meta"].get("next_token")
+        if not next_token:
+            break
+        if not isinstance(next_token, str) or len(next_token) > 2048:
+            raise ValueError("Invalid page token")
+        params["pagination_token"] = next_token
+    if next_token:
+        raise ValueError("Backlog exceeds bounded page limit; cursor not advanced")
+    # Sort oldest first; apply opt-outs before any queued records in the same batch.
+    records.sort(key=lambda x: (x[2] != "opt-out", int(x[0])))
+    latest = max((r[0] for r in records), key=int, default=cursor)
+    memory.ingest(records, latest)
+    return {"read":len(records), "queue":len(memory.queue()), "opt_out":sum(r[2]=="opt-out" for r in records)}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--db", default="runs/interaction/private.sqlite3")
+    p.add_argument("--watch", action="store_true")
+    p.add_argument("--daily-read-limit", type=int, default=500)
+    a = p.parse_args()
+    if os.getenv("MIMBO_MENTIONS_READ_ENABLED") != "true":
+        raise SystemExit("Read collection disabled. No API call.")
+    if not 20 <= a.daily_read_limit <= 5000:
+        raise SystemExit("Set a bounded daily read limit from 20 to 5000.")
+    memory = InteractionMemory(a.db)
+    try:
+        client = XReadClient(os.getenv("MIMBO_MENTIONS_ACCESS_TOKEN"))
+        bot = client.identity()
+        while True:
+            print(json.dumps(poll(client, memory, bot, a.daily_read_limit)), flush=True)
+            if not a.watch:
+                break
+            time.sleep(POLL_SECONDS)
+    except (ValueError, RuntimeError, OSError, TypeError, KeyError):
+        raise SystemExit("Read collector stopped safely; inspect configuration privately.") from None
+    finally:
+        memory.close()
+
+
+if __name__ == "__main__":
+    main()
