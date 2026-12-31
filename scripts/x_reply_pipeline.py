@@ -19,7 +19,8 @@ APPROVAL_AGE = 900
 TARGET_AGE = 86400
 MODEL_MIN_SCORE = 75
 AUTO_REPLY_WINDOW = 300
-AUTO_REPLY_LIMIT = 2
+AUTO_REPLY_LIMIT = 4
+AUTO_AUTHOR_COOLDOWN = 45
 AUTO_MAX_AGE = 300
 
 class ReplyExpired(ValueError):
@@ -182,9 +183,9 @@ class Review:
                 "SELECT count(*) FROM reply_review WHERE attempted>?", (stamp - AUTO_REPLY_WINDOW,)).fetchone()[0]
             if automatic and (auto_window >= AUTO_REPLY_LIMIT or self.db.execute(
                     "SELECT 1 FROM reply_review r JOIN interactions i ON r.post_id=i.id "
-                    "WHERE i.author_id=? AND r.attempted>?", (author, stamp - AUTO_REPLY_WINDOW)).fetchone()):
+                    "WHERE i.author_id=? AND r.attempted>?", (author, stamp - AUTO_AUTHOR_COOLDOWN)).fetchone()):
                 raise ValueError("Automatic publication cap reached")
-            if (not automatic and day >= MAX_DAILY) or window >= MAX_WINDOW:
+            if not automatic and (day >= MAX_DAILY or window >= MAX_WINDOW):
                 raise ValueError("Publication cap reached")
             if self.db.execute("SELECT 1 FROM reply_review WHERE digest=? AND attempted IS NOT NULL", (state[2],)).fetchone():
                 raise ValueError("Duplicate outgoing reply")

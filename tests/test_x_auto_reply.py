@@ -8,7 +8,7 @@ from scripts import x_auto_reply as auto
 from scripts.interaction_memory import InteractionMemory
 from scripts.social_context import describe, SocialMemory
 import json
-from scripts.x_reply_pipeline import Review, XReplyTransport, ReplyExpired, draft_hash
+from scripts.x_reply_pipeline import Review, XReplyTransport, ReplyExpired, draft_hash, AUTO_REPLY_LIMIT
 from test_x_reply_pipeline import NOW, CTX, models, Transport, DRAFT
 
 def post(i="101", author="2", text="@mimboai why do people like jokes?"):
@@ -40,16 +40,16 @@ class AutoTests(unittest.TestCase):
     def tearDown(self):
         self.memory.close()
         self.tmp.cleanup()
-    def run_cycle(self, read=None, *, live=False, score=90, transport=None, critic_approved=True):
-        c,j=models(score)
+    def run_cycle(self, read=None, *, live=False, score=90, transport=None, critic_approved=True, now=NOW, draft=DRAFT):
+        c,j=models(score, draft)
         j.answer['evaluations'][2]['score'] = min(score, 55)
         if not critic_approved:
             for evaluation in j.answer['evaluations']:
                 evaluation['approved'] = False
-        with patch.object(auto,"XReplyTransport",return_value=transport), patch("time.time",return_value=NOW):
+        with patch.object(auto,"XReplyTransport",return_value=transport), patch("time.time",return_value=now):
             return auto.cycle(read or Reader(), self.memory,"1",500,CTX,c,j,
                               live=live, vault=Vault() if live else None,
-                              enabled=live, policy_confirmed=live, now=NOW)
+                              enabled=live, policy_confirmed=live, now=now)
     def test_disabled_uses_read_worker(self):
         with patch.dict("os.environ",{"MIMBO_INTERACTIONS_MODE":"disabled"},clear=True), patch.object(auto.read_worker,"main") as m:
             auto.main(); m.assert_called_once()
@@ -247,9 +247,79 @@ class AutoTests(unittest.TestCase):
                 (str(1000+i), str(3000+i), "rejected", NOW-3600, NOW-3600))
         self.assertEqual(self.run_cycle()["decision"], "draft-cap")
 
+    def test_follow_up_same_author_without_mention(self):
+        first = Transport()
+        self.assertEqual(self.run_cycle(live=True, transport=first)["decision"], "published")
+        # Reply directly to the confirmed outgoing post, not a new explicit @mention.
+        row = post("102", "2", "why though?")
+        row["in_reply_to_user_id"] = "1"
+        row["entities"] = {}
+        row["referenced_posts"] = [{"type":"replied_to","id":"900"}]
+        class SecondTransport(Transport):
+            def send(self, post_id, text):
+                super().send(post_id, text)
+                return "901"
+        second = SecondTransport()
+        self.assertEqual(self.run_cycle(Reader(row), live=True, transport=second, now=NOW+30,
+                         draft="Because comedy refuses to read the instruction manual.")["decision"], "author-cooldown")
+        self.assertEqual(self.memory.queue(), [("102",)])
+        from scripts.x_interaction import generate_contextual
+        with patch("scripts.x_reply_pipeline.generate_contextual", wraps=generate_contextual) as gen:
+            self.assertEqual(self.run_cycle(Reader(row), live=True, transport=second, now=NOW+61,
+                             draft="Because comedy refuses to read the instruction manual.")["decision"], "published")
+        context = gen.call_args.args[1]["social_memory"]
+        self.assertEqual(context["preceding_own_reply"], DRAFT)
+        self.assertEqual(context["follow_up_act"], "asks_for_explanation")
+        self.assertNotIn("why though?", json.dumps(context))
+        self.assertEqual(second.calls[-1][0:2], ("send","102"))
+        third_row = post("103", "2", "nah, seriously")
+        third_row["in_reply_to_user_id"] = "1"
+        third_row["entities"] = {}
+        third_row["referenced_posts"] = [{"type":"replied_to","id":"901"}]
+        third = Transport()
+        with patch("scripts.x_reply_pipeline.generate_contextual", wraps=generate_contextual) as gen:
+            self.assertEqual(self.run_cycle(Reader(third_row), live=True, transport=third, now=NOW+122,
+                             draft="Fair point. The manual was clearly written by a committee.")["decision"], "published")
+        context = gen.call_args.args[1]["social_memory"]
+        self.assertEqual(context["preceding_own_reply"], "Because comedy refuses to read the instruction manual.")
+        self.assertEqual(context["follow_up_act"], "pushes_back")
+        self.assertEqual(third.calls[-1][0:2], ("send","103"))
+
+    def test_cooldown_does_not_block_other_author(self):
+        self.assertEqual(self.run_cycle(live=True, transport=Transport())["decision"], "published")
+        self.memory.ingest([("102","2","queue")],"102",NOW+1)
+        row = post("103","3","@mimboai hello")
+        t = Transport()
+        self.assertEqual(self.run_cycle(Reader(row),live=True,transport=t,now=NOW+30,
+                         draft="Greetings, fellow carbon based error message.")["decision"], "published")
+        self.assertEqual(self.memory.queue(), [("102",)])
+        self.assertEqual(t.calls[-1][0:2], ("send","103"))
+
+    def test_parent_context_requires_confirmed_own_reply(self):
+        Review(self.memory)
+        row=post("102","2","why?")
+        row["in_reply_to_user_id"]="1"
+        row["referenced_posts"]=[{"type":"replied_to","id":"900"}]
+        self.assertIsNone(auto.confirmed_parent(self.memory,row,"1"))
+        self.assertEqual(self.run_cycle(live=True, transport=Transport())["decision"],"published")
+        self.assertEqual(auto.confirmed_parent(self.memory,row,"1"),DRAFT)
+        row["referenced_posts"]=[{"type":"quoted","id":"900"}]
+        self.assertIsNone(auto.confirmed_parent(self.memory,row,"1"))
+
+    def test_live_edgy_voice_only(self):
+        c,j=models()
+        from scripts.x_interaction import generate_contextual
+        c._call=Mock(return_value=c.answer)
+        j._call=Mock(return_value=j.answer)
+        generate_contextual("Respond casually.",CTX,c,j,safety_only=True)
+        self.assertIn("sarcasm", c._call.call_args.args[0])
+        self.assertIn("personal harassment is not", j._call.call_args.args[0])
+        generate_contextual("Respond casually.",CTX,c,j,safety_only=False)
+        self.assertNotIn("Live voice:",c._call.call_args.args[0])
+
     def test_reply_window_cap(self):
         Review(self.memory)
-        for i in range(2):
+        for i in range(AUTO_REPLY_LIMIT):
             self.memory.db.execute("INSERT INTO reply_review(post_id,digest,model_generation,created,status,score,attempted) VALUES(?,?,?,?,?,?,?)",
                                    (str(200+i),str(i),1,NOW-30,"sent",0,NOW-30))
         t=Transport()

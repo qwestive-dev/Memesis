@@ -8,6 +8,8 @@ MAX_DAILY = 100
 MAX_WINDOW = 5
 WINDOW = 600
 DAY = 86400
+AUTO_DRAFT_WINDOW = 300
+AUTO_DRAFT_LIMIT = 6
 
 
 class InteractionMemory:
@@ -77,7 +79,13 @@ class InteractionMemory:
             daily, short = self.db.execute(
                 "SELECT count(*), coalesce(sum(case when reserved>? then 1 else 0 end),0) "
                 "FROM interactions WHERE reserved>?", (now-WINDOW, now-DAY)).fetchone()
-            if (not automatic and daily >= MAX_DAILY) or short >= MAX_WINDOW:
+            if automatic:
+                recent = self.db.execute("SELECT count(*) FROM interactions WHERE reserved>?",
+                                         (now-AUTO_DRAFT_WINDOW,)).fetchone()[0]
+                capped = recent >= AUTO_DRAFT_LIMIT
+            else:
+                capped = daily >= MAX_DAILY or short >= MAX_WINDOW
+            if capped:
                 raise ValueError("Review rate limit reached")
             self.db.execute("UPDATE interactions SET state='reserved', reserved=? WHERE id=?", (now, post_id))
             self.db.commit()

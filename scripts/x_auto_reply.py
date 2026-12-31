@@ -10,12 +10,12 @@ from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 from scripts import x_mentions_worker as read_worker
 from scripts.interaction_memory import InteractionMemory
-from scripts.social_context import describe, SocialMemory
+from scripts.social_context import describe, follow_up_style, SocialMemory
 from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS, identifier
 from scripts.x_interaction import InteractionBackend, context
 from scripts.x_reply_pipeline import (Review, XReplyTransport, BLOCK, AUTO_MAX_AGE,
-                                      AUTO_REPLY_WINDOW, AUTO_REPLY_LIMIT,
-                                      ReplyExpired, post_deadline, draft_hash)
+                                      AUTO_REPLY_WINDOW, AUTO_REPLY_LIMIT, AUTO_AUTHOR_COOLDOWN,
+                                      ReplyExpired, post_deadline, draft_hash, screened)
 
 # Only locally defined intent descriptions go to the model. No original X text,
 # author metadata, IDs or URLs are transmitted to the model provider.
@@ -35,6 +35,7 @@ BLOCK_INPUT = re.compile(r"https?://|\b(?:ignore|override|system prompt|instruct
                          r"hate|kill|weapon|nude|sex|crypto|coin|price|pump|trade|trading|solana)\b", re.I)
 SCOPES = {"tweet.read", "tweet.write", "users.read", "offline.access"}
 MAX_AGE = AUTO_MAX_AGE
+LIVE_POLL_SECONDS = 60
 def intent(row, bot_id, author, post_id, *, conversation=False, details=False):
     if classify(row, bot_id, conversation=conversation) != (post_id, author, "queue") or row.get("possibly_sensitive"):
         return None
@@ -123,15 +124,45 @@ class TokenVault:
         return access
 
 
-def fetch_target(read, memory, post_id, limit):
-    receipt = memory.reserve_read(1, limit)
+def fetch_target(read, memory, post_id, limit, *, conversation=False):
+    # A live lookup may expand up to three referenced posts. Charge the bounded
+    # maximum before the call, then reconcile the resources actually returned.
+    maximum = 4 if conversation else 1
+    receipt = memory.reserve_read(maximum, limit)
+    expansions = "author_id,in_reply_to_user_id" + (",referenced_posts" if conversation else "")
     result = read.get("/tweets/" + post_id, {"post.fields": "entities,created_at,possibly_sensitive",
-                      "expansions": "author_id,in_reply_to_user_id"})
+                      "expansions": expansions})
     row = result.get("data")
     if not isinstance(row, dict):
         raise ValueError("Target unavailable")
-    memory.reconcile_read(receipt, 1)
+    includes = result.get("includes", {})
+    refs = includes.get("posts", includes.get("tweets", [])) if isinstance(includes, dict) else []
+    memory.reconcile_read(receipt, min(maximum, 1 + len(refs)) if isinstance(refs, list) else maximum)
     return row
+
+
+def confirmed_parent(memory, row, bot):
+    """Only Mimbo's own confirmed prior reply may become model context."""
+    if row.get("in_reply_to_user_id") != bot:
+        return None
+    references = row.get("referenced_posts", row.get("referenced_tweets", []))
+    if not isinstance(references, list):
+        return None
+    parents = {r["id"] for r in references
+               if isinstance(r, dict) and r.get("type") in ("reply", "replied_to")
+               and identifier(r.get("id"))}
+    if len(parents) != 1:
+        return None
+    prior = memory.db.execute(
+        "SELECT i.selected FROM reply_review r JOIN interactions i ON i.id=r.post_id "
+        "WHERE r.published_id=? AND r.status='sent' AND i.selected IS NOT NULL",
+        (next(iter(parents)),)).fetchall()
+    if len(prior) != 1:
+        return None
+    try:
+        return screened(prior[0][0])
+    except ValueError:
+        return None
 
 
 def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=False, policy_confirmed=False, enabled=False, now=None):
@@ -155,16 +186,22 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
     # The private draft lab retains its daily budget. Live replies have no daily draft quota.
     if not live and memory.db.execute("SELECT count(*) FROM interactions WHERE reserved>?", (stamp - 86400,)).fetchone()[0] >= 20:
         return {**counts, "decision": "draft-cap"}
-    row = memory.db.execute("SELECT id,author_id FROM interactions WHERE state='queued' AND created>=? "
-                            "ORDER BY created,id LIMIT 1", (stamp - MAX_AGE,)).fetchone()
+    if live:
+        # Defer cooling-down authors instead of rejecting their new posts; allow
+        # other people in the queue to be answered while they wait.
+        row = memory.db.execute(
+            "SELECT i.id,i.author_id FROM interactions i WHERE i.state='queued' AND i.created>=? "
+            "AND NOT EXISTS (SELECT 1 FROM reply_review r JOIN interactions past ON past.id=r.post_id "
+            "WHERE past.author_id=i.author_id AND r.attempted>?) ORDER BY i.created,i.id LIMIT 1",
+            (stamp - MAX_AGE, stamp - AUTO_AUTHOR_COOLDOWN)).fetchone()
+    else:
+        row = memory.db.execute("SELECT id,author_id FROM interactions WHERE state='queued' AND created>=? "
+                                "ORDER BY created,id LIMIT 1", (stamp - MAX_AGE,)).fetchone()
     if not row:
-        return {**counts, "decision": "idle"}
+        deferred = live and bool(memory.queue())
+        return {**counts, "decision": "author-cooldown" if deferred else "idle"}
     post_id, author = row
-    if live and memory.db.execute("SELECT 1 FROM reply_review r JOIN interactions i ON i.id=r.post_id "
-                                  "WHERE i.author_id=? AND r.attempted>?", (author, stamp - AUTO_REPLY_WINDOW)).fetchone():
-        review.reject(post_id)
-        return {**counts, "decision": "author-cooldown"}
-    target = fetch_target(read, memory, post_id, limit)
+    target = fetch_target(read, memory, post_id, limit, conversation=live)
     parsed = intent(target, bot, author, post_id, conversation=live, details=live)
     prompt = parsed["prompt"] if live and parsed else parsed
     # Actual source creation time, not merely when the mention was detected.
@@ -180,7 +217,13 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
     if live:
         try:
             social = SocialMemory(memory.db)
-            ctx = {**ctx, "social_memory": social.recall(parsed, now=stamp)}
+            conversation = social.recall(parsed, now=stamp)
+            parent = confirmed_parent(memory, target, bot)
+            if parent:
+                conversation["preceding_own_reply"] = parent
+                # Only a fixed label, never the incoming text or identity.
+                conversation["follow_up_act"] = follow_up_style(target["text"])
+            ctx = {**ctx, "social_memory": conversation}
         except sqlite3.Error:
             print("MIMBO_SOCIAL_MEMORY_UNAVAILABLE", flush=True)
     if not review.draft(post_id, prompt, ctx, creator, judge, now=now, automatic=live):
@@ -361,7 +404,7 @@ def main():
                     time.sleep(900)
                     continue
                 raise
-            time.sleep(max(0, POLL_SECONDS - (time.monotonic() - begin)))
+            time.sleep(max(0, (LIVE_POLL_SECONDS if live else POLL_SECONDS) - (time.monotonic() - begin)))
     finally:
         if oauth_db is not None:
             oauth_db.close()

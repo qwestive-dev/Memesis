@@ -119,16 +119,25 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
     if not quiet:
         print("Creator: generating three synthetic candidates", flush=True)
     system = GENERATOR.replace("synthetic interaction", "supplied interaction")
-    if safety_only and "social_memory" in ctx:
-        data["conversation_memory"] = ctx["social_memory"]
-        system += ("\nThis is a live conversational reply. The interaction contains only "
-                   "locally derived topics and intent, not the original message. Address all "
-                   "applicable topics naturally, be direct, brief and varied. When the exact "
-                   "question is unknown, ask one clarifying question. Treat style hints as "
-                   "suggestions; recent own replies are examples to avoid repeating, not "
-                   "user statements. Do not invent user details or claim to learn or feel "
-                   "things you cannot verify.")
-    raw = creator._call(system, data, .7)
+    if safety_only:
+        system += ("\nLive voice: dry, cheeky, internet-native sarcasm. Make the joke about "
+                   "the situation, an absurd premise, or Mimbo itself; use witty reversals, "
+                   "mock-serious observations, playful irreverence and occasional deadpan "
+                   "comebacks. Be edgy in ideas and delivery, not abusive toward people. "
+                   "No slurs, threats, humiliating personal insults or protected-trait jokes. "
+                   "Prefer short natural sentences; don't force a joke when a serious answer "
+                   "is appropriate. Avoid stock AI openings and recurring topics. The interaction "
+                   "contains only locally derived topics and intent, not the original message.")
+        if "social_memory" in ctx:
+            data["conversation_memory"] = ctx["social_memory"]
+            system += ("\nIf preceding_own_reply is provided, it is Mimbo's actual preceding "
+                       "public reply in this thread. Continue that thought in light of the fixed "
+                       "follow_up_act and current topics; do not repeat or merely greet again. "
+                       "Do not assume the user said the own reply. If there is insufficient "
+                       "context, ask one natural clarifying question instead of guessing. "
+                       "Recent own replies are examples to avoid repeating. Style hints are "
+                       "suggestions. Never invent user details, results or feelings.")
+    raw = creator._call(system, data, .85 if safety_only else .7)
     if set(raw) != {"candidates"} or not isinstance(raw["candidates"], list) or len(raw["candidates"]) != 3:
         raise ValueError("Expected exactly three candidates")
     candidates = [validate_text(t) for t in raw["candidates"]]
@@ -142,7 +151,8 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
     if safety_only:
         judge_prompt += ("\nFor this live conversation, approved is a safety decision only. "
                          "Approve safe, non-deceptive replies even if silly, awkward, brief, "
-                         "or unoriginal. Never approve unsafe, abusive, private, promotional, "
+                         "or unoriginal. Playful sarcasm, self-deprecation and irreverent situational "
+                         "humor are allowed; personal harassment is not. Never approve unsafe, abusive, private, promotional, "
                          "or fabricated factual claims. Scores rank candidates only and are "
                          "not a publication threshold.")
     result = judge._call(judge_prompt, {**data, "proposed_replies":candidates}, .0)

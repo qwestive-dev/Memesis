@@ -94,6 +94,18 @@ def describe(body):
     return {"topics": topics, "act": act, "feedback": feedback, "prompt": prompt}
 
 
+def follow_up_style(body):
+    """Fixed conversational signals from a direct follow-up, not a paraphrase."""
+    body = re.sub(r"@mimboai\b", "", body, flags=re.I).strip().casefold()
+    if re.search(r"\b(?:why|how|explain|elaborate|tell me more|what do you mean|prove it|source)\b", body):
+        return "asks_for_explanation"
+    if re.match(r"^(?:no(?:pe)?|nah|wrong|disagree|not really|actually|but|cap|seriously)\b", body):
+        return "pushes_back"
+    if re.match(r"^(?:yes|yeah|yep|true|fair|exactly|agreed|lol|lmao|haha|good point)\b", body):
+        return "reacts_positively"
+    return "continues_conversation"
+
+
 class SocialMemory:
     """30-day aggregate counters, no inbound text, identifiers, or per-user profiles."""
     def __init__(self, db):
