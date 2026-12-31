@@ -82,7 +82,7 @@
   },
   {
     "at": "2026-12-31T01:27:45.276134+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "Why did Mimbo install a treadmill? It heard the world runs on data, so it tried to exercise its processing power-now it's still waiting for the results to load.",
     "source": {
       "trial_digest": "1a9b2012afd8174b088d69259093cc4ac6ca104f07c7a5fca775edaec68aabc7",
@@ -104,6 +104,7 @@
       "prompt_tokens": 223,
       "completion_tokens": 31
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138446993122873711"
   }
 ]
