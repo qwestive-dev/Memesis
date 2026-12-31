@@ -379,7 +379,7 @@
   },
   {
     "at": "2026-12-31T10:33:09.598583+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "Why does Mimbo keep checking if the cat video is a meme? It thinks a perfect code for a cat-nap might still be a glitch in the matrix.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -401,6 +401,7 @@
       "prompt_tokens": 222,
       "completion_tokens": 27
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138584250941145458"
   }
 ]
