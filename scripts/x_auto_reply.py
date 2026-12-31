@@ -10,11 +10,11 @@ from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 from scripts import x_mentions_worker as read_worker
 from scripts.interaction_memory import InteractionMemory
-from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS
+from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS, identifier
 from scripts.x_interaction import InteractionBackend, context
 from scripts.x_reply_pipeline import (Review, XReplyTransport, BLOCK, AUTO_MAX_AGE,
                                       AUTO_REPLY_WINDOW, AUTO_REPLY_LIMIT, AUTO_REPLY_DAILY,
-                                      ReplyExpired, post_deadline)
+                                      ReplyExpired, post_deadline, draft_hash)
 
 # Only locally defined intent descriptions go to the model. No original X text,
 # author metadata, IDs or URLs are transmitted to the model provider.
@@ -226,6 +226,71 @@ def verify_reply_identity(vault, expected_id):
         raise ValueError("Reply identity mismatch")
 
 
+def reconcile_previous_reply(memory, user, bot, limit, *, now=None):
+    """One-time recovery of the pre-existing uncertain receipt, never resend its target."""
+    from datetime import datetime, timezone
+    stamp = time.time() if now is None else now
+    marker = "reply_recovery_once_20261231"
+    row = memory.db.execute(
+        "SELECT post_id,digest,attempted FROM reply_review WHERE status IN ('sending','uncertain')"
+    ).fetchall()
+    if not row or memory.get(marker):
+        return None
+    if len(row) != 1 or row[0][2] is None or stamp - row[0][2] <= MAX_AGE:
+        raise RuntimeError("Uncertain prior publication; worker stopped")
+    target, digest, attempted = row[0]
+    if not identifier(target) or user.identity() != bot or not identifier(bot):
+        raise RuntimeError("Identity mismatch")
+    # A complete bounded read of the bot's own official timeline, not an extra write.
+    params = {"max_results":20, "start_time":datetime.fromtimestamp(attempted-60, timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
+              "post.fields":"created_at", "expansions":"referenced_posts"}
+    matches = set()
+    for _ in range(3):
+        read_receipt = memory.reserve_read(20,limit)
+        page = user.get("/users/"+bot+"/tweets",params)
+        data, meta = page.get("data",[]), page.get("meta")
+        if not isinstance(data,list) or len(data)>20 or not isinstance(meta,dict):
+            raise RuntimeError("Recovery timeline incomplete")
+        memory.reconcile_read(read_receipt,len(data))
+        for item in data:
+            if not isinstance(item,dict) or not identifier(item.get("id")):
+                raise RuntimeError("Recovery timeline incomplete")
+            refs=item.get("referenced_posts",item.get("referenced_tweets",[]))
+            if not isinstance(refs,list):
+                raise RuntimeError("Recovery timeline incomplete")
+            if any(isinstance(ref,dict) and ref.get("type") in ("reply","replied_to") and ref.get("id")==target for ref in refs):
+                if isinstance(item.get("text"),str) and draft_hash(item["text"])==digest:
+                    matches.add(item["id"])
+        cursor=meta.get("next_token")
+        if not cursor:
+            break
+        if not isinstance(cursor,str) or len(cursor)>2048:
+            raise RuntimeError("Recovery timeline incomplete")
+        params["pagination_token"]=cursor
+    else:
+        raise RuntimeError("Recovery timeline incomplete")
+    if len(matches)>1:
+        raise RuntimeError("Recovery timeline ambiguous")
+    published=next(iter(matches),None)
+    status="sent" if published else "abandoned-unconfirmed"
+    memory.db.execute("BEGIN IMMEDIATE")
+    try:
+        updated=memory.db.execute(
+            "UPDATE reply_review SET status=?,published_id=? WHERE post_id=? AND status IN ('sending','uncertain') AND attempted=?",
+            (status,published,target,attempted))
+        if updated.rowcount!=1 or memory.get(marker):
+            raise RuntimeError("Recovery receipt changed")
+        # Permanently prevent retry of the previous target; keep attempted time and digest.
+        memory.db.execute("UPDATE interactions SET state=?,selected=NULL WHERE id=?",
+                          ("sent" if published else "rejected",target))
+        memory.set(marker,"used")
+        memory.db.commit()
+    except BaseException:
+        memory.db.rollback()
+        raise
+    return status
+
+
 def main():
     mode = os.getenv("MIMBO_INTERACTIONS_MODE", "disabled")
     if mode not in ("auto-draft", "auto-reply"):
@@ -276,6 +341,11 @@ def main():
                         raise
         print("MIMBO_AUTO_WORKER mode=" + mode, flush=True)
         print("MIMBO_REPLY_RECEIPT_COUNTS " + json.dumps(Review(memory).summary()), flush=True)
+        if live and memory.db.execute("SELECT 1 FROM reply_review WHERE status IN ('sending','uncertain')").fetchone():
+            if not memory.get("reply_recovery_once_20261231"):
+                recovered = reconcile_previous_reply(memory, XReadClient(vault.access()), bot, limit)
+                if recovered:
+                    print("MIMBO_PRIOR_REPLY_RECONCILED status=" + recovered + "; old target will never be retried", flush=True)
         while True:
             begin = time.monotonic()
             try:
@@ -306,6 +376,9 @@ def worker_reason(exc):
     reason = str(exc)
     known = {
         "Uncertain prior publication; worker stopped": "prior-publication-uncertain",
+        "Recovery timeline incomplete": "recovery-timeline-incomplete",
+        "Recovery timeline ambiguous": "recovery-timeline-ambiguous",
+        "Recovery receipt changed": "recovery-receipt-changed",
         "Publication outcome uncertain; do not retry": "publication-uncertain",
         "OAuth refresh failed; fresh authorization may be required": "oauth-refresh-failed",
         "OAuth refresh uncertain; reauthorize with a new refresh token": "oauth-refresh-uncertain",
@@ -325,7 +398,7 @@ def worker_reason(exc):
     }
     if reason in known:
         return known[reason]
-    match = re.match(r"^(?:X read HTTP|Model endpoint returned HTTP) ([0-9]{3})(?:;|\s|$)", reason)
+    match = re.match(r"^(?:X read HTTP|X write HTTP|Model endpoint returned HTTP) ([0-9]{3})(?:;|\s|$)", reason)
     if match:
         return "upstream-http-" + match.group(1)
     return type(exc).__name__

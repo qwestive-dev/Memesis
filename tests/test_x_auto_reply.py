@@ -3,10 +3,10 @@ import unittest
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from scripts import x_auto_reply as auto
 from scripts.interaction_memory import InteractionMemory
-from scripts.x_reply_pipeline import Review, XReplyTransport, ReplyExpired
+from scripts.x_reply_pipeline import Review, XReplyTransport, ReplyExpired, draft_hash
 from test_x_reply_pipeline import NOW, CTX, models, Transport, DRAFT
 
 def post(i="101", author="2", text="@mimboai why do people like jokes?"):
@@ -158,6 +158,44 @@ class AutoTests(unittest.TestCase):
         t=Transport()
         self.assertEqual(self.run_cycle(score=74,transport=t)["decision"],"rejected")
         self.assertEqual(t.calls,[])
+    def seed_uncertain(self):
+        Review(self.memory)
+        self.memory.ingest([("101","2","queue")],"101",NOW-400)
+        self.memory.db.execute("UPDATE interactions SET state='drafted',selected=? WHERE id='101'",(DRAFT,))
+        self.memory.db.execute(
+            "INSERT INTO reply_review(post_id,digest,model_generation,created,status,score,attempted) VALUES(?,?,?,?,?,?,?)",
+            ("101",draft_hash(DRAFT),1,NOW-400,"uncertain",0,NOW-301))
+    def test_one_time_recovery_exact_receipt(self):
+        self.seed_uncertain()
+        user=Mock()
+        user.identity.return_value="1"
+        user.get.return_value={"data":[{"id":"900","text":DRAFT,"referenced_posts":[{"type":"replied_to","id":"101"}]}],"meta":{"result_count":1}}
+        self.assertEqual(auto.reconcile_previous_reply(self.memory,user,"1",500,now=NOW),"sent")
+        self.assertEqual(Review(self.memory).summary(),{"sent":1})
+        self.assertEqual(self.memory.db.execute("SELECT published_id FROM reply_review").fetchone()[0],"900")
+        self.assertIsNone(auto.reconcile_previous_reply(self.memory,user,"1",500,now=NOW))
+        user.get.assert_called_once()
+    def test_unconfirmed_old_target_retired_without_retry(self):
+        self.seed_uncertain()
+        user=Mock()
+        user.identity.return_value="1"
+        user.get.return_value={"data":[],"meta":{"result_count":0}}
+        self.assertEqual(auto.reconcile_previous_reply(self.memory,user,"1",500,now=NOW),"abandoned-unconfirmed")
+        self.assertEqual(Review(self.memory).summary(),{"abandoned-unconfirmed":1})
+        self.assertEqual(self.memory.queue(),[])
+        self.assertEqual(self.memory.db.execute("SELECT attempted,published_id FROM reply_review").fetchone(),(NOW-301,None))
+        self.memory.db.execute("UPDATE reply_review SET status='uncertain'")
+        self.assertIsNone(auto.reconcile_previous_reply(self.memory,user,"1",500,now=NOW))
+        user.get.assert_called_once()
+    def test_incomplete_timeline_keeps_uncertain(self):
+        self.seed_uncertain()
+        user=Mock()
+        user.identity.return_value="1"
+        user.get.return_value={"data":[],"meta":{"next_token":"still-more"}}
+        with self.assertRaises(RuntimeError):
+            auto.reconcile_previous_reply(self.memory,user,"1",500,now=NOW)
+        self.assertEqual(Review(self.memory).summary(),{"uncertain":1})
+        self.assertIsNone(self.memory.get("reply_recovery_once_20261231"))
     def test_ambiguous_send_stops(self):
         t=Transport(fail=True)
         with self.assertRaises(RuntimeError):self.run_cycle(live=True,transport=t)

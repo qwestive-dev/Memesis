@@ -56,6 +56,9 @@ credits and Groq usage independently.
   five minutes. The existing broader ten-minute anti-abuse cap remains.
 - A fresh opt-out poll and target lookup precede the write. Repeated text and
   repeat target IDs are blocked; an uncertain send stops further automatic publication.
+  The December 31 migration performs a single bounded, read-only timeline reconciliation
+  of a pre-existing expired uncertain receipt; a non-confirmed target is permanently retired
+  without claiming success or retrying it. Later ambiguous writes still stop publication.
 - Auto-draft receipts remain private and are not automatically sent after switching modes.
 - The logs contain counts and decisions, not inbound text, tokens or outgoing drafts.
   `MIMBO_AUTO_CYCLE` with decision `draft-ready` confirms model generation;

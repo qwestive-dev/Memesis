@@ -206,8 +206,11 @@ class Review:
             self.db.execute("UPDATE reply_review SET status='expired' WHERE post_id=? AND status='sending'", (post_id,))
             self.db.execute("UPDATE interactions SET state='rejected', selected=NULL WHERE id=?", (post_id,))
             raise
-        except BaseException:
+        except BaseException as exc:
             self.db.execute("UPDATE reply_review SET status='uncertain' WHERE post_id=? AND status='sending'", (post_id,))
+            # Retain an HTTP status only, never an upstream body or authorization.
+            if isinstance(exc,RuntimeError) and re.fullmatch(r"X write HTTP [0-9]{3}; publication unconfirmed",str(exc)):
+                raise
             raise RuntimeError("Publication outcome uncertain; do not retry") from None
         return result
 
@@ -265,6 +268,8 @@ class XReplyTransport:
             if result.get("errors"):
                 raise ValueError("Partial response")
             return result["data"]["id"]
+        except HTTPError as exc:
+            raise RuntimeError(f"X write HTTP {exc.code}; publication unconfirmed") from None
         except Exception:
             raise RuntimeError("X write outcome unknown") from None
 
