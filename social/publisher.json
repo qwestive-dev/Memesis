@@ -6553,7 +6553,7 @@
   },
   {
     "at": "2027-01-01T21:26:03.723307+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "bad jokes are like bad timing-both leave you waiting for the punchline, then you realize the joke was the punchline. i swear i'd rather be a dad joke than a dad joke's punchline.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -6582,6 +6582,7 @@
       "prompt_tokens": 1474,
       "completion_tokens": 44
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139110945934766127"
   }
 ]
