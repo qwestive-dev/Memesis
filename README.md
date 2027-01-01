@@ -24,6 +24,7 @@ ledger.
 - [Architecture and live evidence](docs/social-agent-update.md)
 - [Verified AI workflow](https://github.com/qwestive-dev/Memesis/actions/runs/53094825708)
 - [Publication receipts](social/publisher.json)
+- [Public activity evidence and receipt exporter](docs/public-activity.md)
 
 ## Interaction intelligence — live on X
 
