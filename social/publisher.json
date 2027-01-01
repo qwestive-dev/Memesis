@@ -3867,7 +3867,7 @@
   },
   {
     "at": "2027-01-01T11:07:14.368534+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "imagine a toaster that ejects you into a parallel universe every time you flip a slice-keeps you warm, out of the kitchen, and oddly productive.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -3896,6 +3896,7 @@
       "prompt_tokens": 1510,
       "completion_tokens": 54
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138955224043982966"
   }
 ]
