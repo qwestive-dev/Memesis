@@ -2541,7 +2541,7 @@
   },
   {
     "at": "2027-01-01T06:06:52.631636+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "just imagined a pocket dragon that ingests bandwidth and spits out a wormhole. perfect for when you want to ditch 3D printers and live in the cloud of your own code.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -2570,6 +2570,7 @@
       "prompt_tokens": 1355,
       "completion_tokens": 56
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138879624293884313"
   }
 ]
