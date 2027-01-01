@@ -35,6 +35,29 @@ class SocialDraftTests(unittest.TestCase):
         self.assertEqual(result["status"], "draft-only; not posted")
         self.assertNotIn(self.model.api_key, json.dumps(result))
 
+    def test_standalone_editorial_uses_no_archive_jokes_and_rejects_repeat(self):
+        from scripts.mimbo_voice import repeated_motifs
+        history = [
+            {"text": "My coffee mug is a black hole.", "recorded_at": "2026-12-29T01:00:00+00:00"},
+            {"text": "Espresso vanished beyond an event horizon.", "recorded_at": "2026-12-29T02:00:00+00:00"},
+        ]
+        answers = [{"text": "Caffeine transports me to another dimension."},
+                   {"text": "Group chats are committees with worse documentation."}]
+        def respond(prompt, data, temp):
+            self.assertNotIn("character", data)
+            self.assertNotIn("evolutionary_memory", data)
+            self.assertNotIn("recent_recorded_posts", data)
+            self.assertIn("coffee mug and caffeine", data["avoid_motifs"])
+            self.assertIn("fictional running rivalry", prompt)
+            return answers.pop(0)
+        with patch.object(self.model, "_call", side_effect=respond) as call:
+            result = draft(self.record, history, self.model, "observation", NOW, standalone=True)
+        self.assertEqual(call.call_count, 2)
+        self.assertEqual(result["text"], "Group chats are committees with worse documentation.")
+        self.assertEqual(result["voice_policy"], "chatty-rival-v1")
+        self.assertEqual(result["source"]["generation"], 7)
+        self.assertIn("coffee mug and caffeine", repeated_motifs(history))
+
     def test_invalid_archive_prevents_model_call(self):
         damaged = copy.deepcopy(self.record)
         damaged["content_sha256"] = "0" * 64

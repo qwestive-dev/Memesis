@@ -15,6 +15,7 @@ from memesis.model import ModelBackend, RequestBudget
 from memesis.state import save
 from scripts.autonomous import plan, ROOT
 from scripts.verify_live_trial import verify
+from scripts.mimbo_voice import STANDALONE_PROMPT, editorial_slot, repeated_motifs, reject_repeated_motif
 
 KINDS = ("observation", "diary", "meme")
 LIMIT = 2
@@ -106,7 +107,7 @@ def record_post(path, text, now=None):
     save(path, [*history, {"text": text, "recorded_at": now.isoformat()}])
 
 
-def draft(record, history, backend, kind, now=None, *, memory_context=None):
+def draft(record, history, backend, kind, now=None, *, memory_context=None, standalone=False):
     count = verify(record)
     if record["execution"] != "external HTTPS endpoint":
         raise ValueError("Social drafts require a verified external model trial")
@@ -118,13 +119,20 @@ def draft(record, history, backend, kind, now=None, *, memory_context=None):
     card = character_card(generations)
     data = {"kind": kind, "character": card, "evolutionary_memory": recall(generations),
             "recent_recorded_posts": [row["text"] for row in history[-12:]]}
+    if standalone:
+        if kind != "observation" or memory_context is not None:
+            raise ValueError("Standalone editorial mode requires an observation")
+        # The historical lineage is validated and recorded, but old archive jokes and
+        # previous post text must not prime the standalone generator.
+        data = {"kind": kind, "editorial": editorial_slot(now),
+                "avoid_motifs": repeated_motifs(history)}
     if memory_context is not None:
         if memory_context.get("source_digest") != record["content_sha256"]:
             raise ValueError("Memory context does not match verified lineage")
         data["structured_memory_v2"] = memory_context
     backend.trace = []
     backend.transport_budget = RequestBudget(2, interval=65, retries=0)
-    base_prompt = PROMPT
+    base_prompt = STANDALONE_PROMPT if standalone else PROMPT
     if memory_context is not None:
         base_prompt += ("\nUse structured_memory_v2 as additional historical feedback. "
                         "If a topic is specified, prefer it when appropriate. "
@@ -139,6 +147,14 @@ def draft(record, history, backend, kind, now=None, *, memory_context=None):
                 raise ValueError("Unexpected draft response fields")
             text = validate_text(answer["text"])
             check_history(text, history, now)
+            if standalone:
+                from scripts.x_publish_test import validate_text as validate_public_text
+                from scripts.x_authorize import AuthorizationError
+                try:
+                    text = validate_public_text(text)
+                except AuthorizationError:
+                    raise ValueError("Draft must use printable ASCII with no links or mentions") from None
+                reject_repeated_motif(text, history)
             break
         except ValueError as exc:
             if attempt:
@@ -161,6 +177,9 @@ def draft(record, history, backend, kind, now=None, *, memory_context=None):
         "http_attempts": backend.transport_budget.attempts,
         "provider_receipt": backend.trace[-1]["response_sha256"] if backend.trace else None,
     }
+    if standalone:
+        result["editorial"] = data["editorial"]
+        result["voice_policy"] = "chatty-rival-v1"
     if memory_context is not None:
         result["memory_version"] = 2
         result["memory_source_digest"] = memory_context["source_digest"]

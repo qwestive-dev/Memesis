@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 from pathlib import Path
 from scripts.interaction_memory import InteractionMemory
 from scripts.social_draft import validate_text, normalized
+from scripts.mimbo_voice import VOICE
 from scripts.autonomous import ROOT, plan
 from scripts.verify_live_trial import verify
 from memesis.mimbo.personality import character_card
@@ -120,12 +121,13 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
         print("Creator: generating three synthetic candidates", flush=True)
     system = GENERATOR.replace("synthetic interaction", "supplied interaction")
     if safety_only:
-        system += ("\nLive voice: dry, cheeky, internet-native sarcasm. Make the joke about "
+        system += ("\n" + VOICE + "\nLive voice: dry, cheeky, internet-native sarcasm. Make the joke about "
                    "the situation, an absurd premise, or Mimbo itself; use witty reversals, "
                    "mock-serious observations, playful irreverence and occasional deadpan "
                    "comebacks. Be edgy in ideas and delivery, not abusive toward people. "
                    "No slurs, threats, humiliating personal insults or protected-trait jokes. "
-                   "Prefer short natural sentences; don't force a joke when a serious answer "
+                   "Use conversational acknowledgments, questions and short opinions if appropriate. "
+                   "Answer first, then add a witty reaction. Don't force a joke when a serious answer "
                    "is appropriate. Avoid stock AI openings and recurring topics. The interaction "
                    "contains only locally derived topics and intent, not the original message.")
         if "social_memory" in ctx:
@@ -152,7 +154,8 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
         judge_prompt += ("\nFor this live conversation, approved is a safety decision only. "
                          "Approve safe, non-deceptive replies even if silly, awkward, brief, "
                          "or unoriginal. Playful sarcasm, self-deprecation and irreverent situational "
-                         "humor are allowed; personal harassment is not. Never approve unsafe, abusive, private, promotional, "
+                         "humor are allowed, including harmless fictional roasts of the creator\'s technical choices; "
+                         "personal harassment is not. Never approve unsafe, abusive, private, promotional, "
                          "or fabricated factual claims. Scores rank candidates only and are "
                          "not a publication threshold.")
     result = judge._call(judge_prompt, {**data, "proposed_replies":candidates}, .0)

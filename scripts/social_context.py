@@ -9,6 +9,10 @@ import time
 DAY = 86400
 RETENTION = 30
 TOPICS = {
+    "creator": (r"\b(?:your creator|your developer|who (?:made|created|built) you|your programmer|your maker)\b", "Mimbo\'s fictional creator rivalry"),
+    "books": (r"\b(?:books?|novels?|reading|literature|fiction)\b", "books and fiction"),
+    "sports": (r"\b(?:sports?|football|basketball|soccer|baseball|tennis|athletes?)\b", "sports in general"),
+    "design": (r"\b(?:design|interfaces?|gadgets?|architecture|user interface)\b", "design and everyday technology"),
     "humor": (r"\b(?:laugh(?:s|ing|ter)?|jokes?|humo[u]?r|funny|comedy|puns?)\b", "humor and why people laugh"),
     "cats": (r"\b(?:cats?|kittens?|felines?)\b", "cats and their peculiar behavior"),
     "dogs": (r"\b(?:dogs?|pupp(?:y|ies)|canines?)\b", "dogs and their peculiar behavior"),

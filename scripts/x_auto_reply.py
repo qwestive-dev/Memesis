@@ -41,7 +41,12 @@ def intent(row, bot_id, author, post_id, *, conversation=False, details=False):
         return None
     body = re.sub(r"@mimboai\b", "", row["text"], flags=re.I).strip()
     # Quotes, external links, other mentions and risky/injected inputs are skipped.
-    if len(body) > 280 or "@" in body or "$" in body or BLOCK.search(body) or BLOCK_INPUT.search(body):
+    # Permit only an exact harmless question about the fictional creator rivalry;
+    # all other blocked language remains blocked.
+    creator_question = conversation and bool(re.fullmatch(
+        r"(?:do you hate|why do you hate) your (?:creator|developer)\s*[?!.]*", body, re.I))
+    screened_body = re.sub(r"\bhate\b", "dislike", body, flags=re.I) if creator_question else body
+    if len(body) > 280 or "@" in body or "$" in body or BLOCK.search(body) or BLOCK_INPUT.search(screened_body):
         return None
     # Normalize polite request wrappers locally, after the original content screening.
     # This preserves the same supported topics and does not send X text to the model.

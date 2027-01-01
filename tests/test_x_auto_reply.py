@@ -118,6 +118,16 @@ class AutoTests(unittest.TestCase):
                      "@mimboai https://example.com"):
             with self.subTest(text=text):
                 self.assertIsNone(auto.intent(post(text=text),"1","2","101",conversation=True))
+    def test_creator_rivalry_safe_local_routing(self):
+        row = post(text="@mimboai do you hate your creator?")
+        result = auto.intent(row, "1", "2", "101", conversation=True, details=True)
+        self.assertEqual(result["topics"], ["creator"])
+        self.assertNotIn("hate", result["prompt"])
+        row = post(text="@mimboai hate my neighbor")
+        self.assertIsNone(auto.intent(row, "1", "2", "101", conversation=True))
+        row = post(text="@mimboai who made you?")
+        self.assertIn("creator", auto.intent(row, "1", "2", "101", conversation=True, details=True)["topics"])
+
     def test_greeting_reaches_publication(self):
         t=Transport()
         row=post(text="@mimboai hi there")
