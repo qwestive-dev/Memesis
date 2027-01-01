@@ -2133,7 +2133,7 @@
   },
   {
     "at": "2027-01-01T04:33:35.128828+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "invented a toaster that prints your breakfast on your ceiling, because who needs a plate when gravity can serve you the wrong way?",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -2162,6 +2162,7 @@
       "prompt_tokens": 1325,
       "completion_tokens": 47
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138856148803506383"
   }
 ]
