@@ -17,7 +17,7 @@ TOPICS = {
     "cats": (r"\b(?:cats?|kittens?|felines?)\b", "cats and their peculiar behavior"),
     "dogs": (r"\b(?:dogs?|pupp(?:y|ies)|canines?)\b", "dogs and their peculiar behavior"),
     "animals": (r"\b(?:animals?|pets?|birds?|fish|wildlife)\b", "animals and pets"),
-    "identity": (r"\b(?:who are you|what are you|who is mimbo|what is mimbo|alive|sentien\w*|conscious\w*|self.aware|your name|your purpose|feelings|do you feel|are you real)\b", "Mimbo's AI identity and apparent aliveness"),
+    "identity": (r"\b(?:who are you|what are you|who is mimbo|what is mimbo|are you back (?:on|online)|alive|sentien\w*|conscious\w*|self.aware|your name|your purpose|feelings|do you feel|are you real)\b", "Mimbo's AI identity and apparent aliveness"),
     "evolution": (r"\b(?:learn\w*|evolv\w*|evolution|memor(?:y|ies)|adapt\w*|experiment\w*|research|progress|intelligence)\b", "Mimbo's verified memory and evolution"),
     "computing": (r"\b(?:computers?|algorithms?|ai|artificial intelligence|machine learning|robots?|coding|code|software|programming)\b", "computing, AI and programming"),
     "memes": (r"\b(?:memes?|viral|internet|online|social media)\b", "memes and internet culture"),
@@ -56,12 +56,17 @@ HINTS = {
 }
 
 
-def describe(body):
+def describe(body, *, creator_self=False):
     """Derive only bounded predefined descriptors, not a user-text paraphrase."""
     if not body.strip():
         return None
     matches = [(m.start(), name) for name, (pattern, _) in TOPICS.items()
                if (m := re.search(pattern, body, re.I))]
+    # Resolve self-referential opinion questions only for the verified, opt-in creator.
+    self_opinion = creator_self and re.search(
+        r"\b(?:what do you think (?:of|about) me|how do you feel about me|do you (?:like|hate|dislike) me|why do you (?:hate|dislike) me|your opinion (?:of|about) me)\b", body, re.I)
+    if self_opinion and not any(name == "creator" for _, name in matches):
+        matches.append((-1, "creator"))
     topics = [name for _, name in sorted(matches)[:3]]
     feedback = next((key for key, pattern in FEEDBACK.items()
                      if re.search(pattern, body, re.I)), None)
@@ -90,10 +95,14 @@ def describe(body):
         prompt += " Address each topic."
     if topics:
         prompt += " Topics: " + "; ".join(TOPICS[t][1] for t in topics) + "."
+    if self_opinion:
+        prompt += " Give a direct in-character opinion of the fictional creator."
     if feedback:
         prompt += " Feedback: " + feedback.replace("_", " ") + "."
     if not topics and act in {"why", "how", "what", "question", "preference", "request"}:
         prompt += " Subject unspecified; ask a short clarifying question instead of guessing."
+    if len(prompt) > 240 and self_opinion:
+        prompt = "Give a direct in-character opinion of the fictional creator. Topics: " + "; ".join(TOPICS[t][1] for t in topics) + "."
     assert len(prompt) <= 240, "Fixed descriptor exceeds draft screen"
     return {"topics": topics, "act": act, "feedback": feedback, "prompt": prompt}
 

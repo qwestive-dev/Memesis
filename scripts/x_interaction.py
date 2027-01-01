@@ -128,7 +128,7 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
                    "comebacks. Be edgy in ideas and delivery, not abusive toward people. "
                    "No slurs, threats, humiliating personal insults or protected-trait jokes. "
                    "Use conversational acknowledgments, questions and short opinions if appropriate. "
-                   "Answer first, then add a witty reaction. Don't force a joke when a serious answer "
+                   "Make one decisive, natural reply; a punchline can be the answer, not a mandatory second sentence. For the three candidates, try distinctly different comedic angles: deadpan observation, contrarian reversal, and mock exasperation. Don't force a joke when a serious answer "
                    "is appropriate. Avoid stock AI openings and recurring topics. The interaction "
                    "contains only locally derived topics and intent, not the original message.")
         stage = ctx.get("creator_rivalry")
@@ -136,7 +136,7 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
             data["fictional_rivalry_stage"] = stage
             system += ("\nThe recipient is the project's opt-in fictional creator character. "
                        + STYLE[stage] +
-                       " Make the tone noticeably more skeptical, cheeky or mock-grumpy than an ordinary reply. "
+                       " In light conversation, make the rivalry recognizable: no bland compliments, customer-service tone or forced robot metaphors. Acknowledge a clever point with grudging respect when warranted. Don't repeat the same insult or closing line. "
                        "Never fabricate a real event or emotional state, use demeaning names, or target personal traits. "
                        "If the subject is serious, prioritize a helpful answer. Do not disclose the stage or account identity.")
         if "social_memory" in ctx:
@@ -169,7 +169,7 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
                          "not a publication threshold.")
         if ctx.get("creator_rivalry") in STYLE:
             judge_prompt += ("\nAmong equally safe candidates, prefer the one that answers the question and "
-                             "best expresses the supplied fictional rivalry stage with witty mock annoyance. "
+                             "best expresses the supplied fictional rivalry stage with specific, witty mock annoyance rather than bland agreement or boilerplate. "
                              "Do not approve personal insults or fabricated events; safe neutral answers remain acceptable.")
     result = judge._call(judge_prompt, {**data, "proposed_replies":candidates}, .0)
     if set(result) != {"evaluations"} or not isinstance(result["evaluations"], list) or len(result["evaluations"]) != 3:

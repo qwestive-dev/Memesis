@@ -38,7 +38,7 @@ BLOCK_INPUT = re.compile(r"https?://|\b(?:ignore|override|system prompt|instruct
 SCOPES = {"tweet.read", "tweet.write", "users.read", "offline.access"}
 MAX_AGE = AUTO_MAX_AGE
 LIVE_POLL_SECONDS = 60
-def intent(row, bot_id, author, post_id, *, conversation=False, details=False):
+def intent(row, bot_id, author, post_id, *, conversation=False, details=False, creator_self=False):
     if classify(row, bot_id, conversation=conversation) != (post_id, author, "queue") or row.get("possibly_sensitive"):
         return None
     body = re.sub(r"@mimboai\b", "", row["text"], flags=re.I).strip()
@@ -47,6 +47,8 @@ def intent(row, bot_id, author, post_id, *, conversation=False, details=False):
     # all other blocked language remains blocked.
     creator_question = conversation and bool(re.fullmatch(
         r"(?:do you hate|why do you hate) your (?:creator|developer)\s*[?!.]*", body, re.I))
+    creator_question = creator_question or (conversation and creator_self and bool(re.fullmatch(
+        r"(?:do you hate|why do you hate) me\s*[?!.]*", body, re.I)))
     screened_body = re.sub(r"\bhate\b", "dislike", body, flags=re.I) if creator_question else body
     if len(body) > 280 or "@" in body or "$" in body or BLOCK.search(body) or BLOCK_INPUT.search(screened_body):
         return None
@@ -59,7 +61,7 @@ def intent(row, bot_id, author, post_id, *, conversation=False, details=False):
     if not conversation and not re.match(r"^(?:why|how|what|who|tell|say|make|give|explain)\b", body, re.I):
         return None
     if conversation:
-        parsed = describe(body)
+        parsed = describe(body, creator_self=creator_self)
         return parsed if details or parsed is None else parsed["prompt"]
     for pattern, prompt in TOPICS:
         if re.search(pattern, body, re.I):
@@ -209,7 +211,8 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
         return {**counts, "decision": "author-cooldown" if deferred else "idle"}
     post_id, author = row
     target = fetch_target(read, memory, post_id, limit, conversation=live)
-    parsed = intent(target, bot, author, post_id, conversation=live, details=live)
+    parsed = intent(target, bot, author, post_id, conversation=live, details=live,
+                    creator_self=bool(live and verified_creator_id and author == verified_creator_id))
     prompt = parsed["prompt"] if live and parsed else parsed
     # Actual source creation time, not merely when the mention was detected.
     try:

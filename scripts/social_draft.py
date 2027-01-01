@@ -179,7 +179,7 @@ def draft(record, history, backend, kind, now=None, *, memory_context=None, stan
     }
     if standalone:
         result["editorial"] = data["editorial"]
-        result["voice_policy"] = "chatty-rival-v1"
+        result["voice_policy"] = "chatty-rival-v2"
     if memory_context is not None:
         result["memory_version"] = 2
         result["memory_source_digest"] = memory_context["source_digest"]

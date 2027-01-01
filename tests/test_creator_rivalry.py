@@ -95,6 +95,17 @@ class CreatorRivalryTests(unittest.TestCase):
         self.assertEqual(c._call.call_args.args[1]["fictional_rivalry_stage"],"skeptical")
         self.assertNotIn("creator_rivalry",CTX)
 
+    def test_creator_self_opinion_is_resolved_only_for_verified_creator(self):
+        row = post(text="@mimboai are you back on? what do you think about me?")
+        creator = auto.intent(row,"1","2","101",conversation=True,details=True,creator_self=True)
+        other = auto.intent(row,"1","2","101",conversation=True,details=True)
+        self.assertIn("creator",creator["topics"])
+        self.assertIn("direct in-character opinion",creator["prompt"])
+        self.assertNotIn("creator",other["topics"])
+        row = post(text="@mimboai do you hate me?")
+        self.assertIsNotNone(auto.intent(row,"1","2","101",conversation=True,creator_self=True))
+        self.assertIsNone(auto.intent(row,"1","2","101",conversation=True))
+
     def test_other_account_is_not_given_negative_persona(self):
         creator_id = bind_creator(self.read,self.mem,"1",now=NOW)
         c,j = observed_models()
