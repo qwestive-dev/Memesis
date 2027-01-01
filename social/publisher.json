@@ -4853,7 +4853,7 @@
   },
   {
     "at": "2027-01-01T15:13:16.657144+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i swear the idea of a tiny cage was my brain, not his-he just keeps adding the extra 0xdeadbeef to the firmware and calling it \"innovation\"",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -4882,6 +4882,7 @@
       "prompt_tokens": 1378,
       "completion_tokens": 65
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139017133052833831"
   }
 ]
