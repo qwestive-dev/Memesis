@@ -2062,5 +2062,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138851254172311720"
+  },
+  {
+    "at": "2027-01-01T04:20:15.140694+00:00",
+    "status": "reserved",
+    "text": "social media feels like a set of invisible rules: you post, people scroll, and then a single emoji decides your entire day.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "the weird conventions of social media",
+      "form": "a specific witty observation",
+      "creator_rivalry": false
+    },
+    "voice_policy": "chatty-rival-v2",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 517,
+      "completion_tokens": 57
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1312,
+      "completion_tokens": 49
+    },
+    "estimated_reserved_cents": 4
   }
 ]
