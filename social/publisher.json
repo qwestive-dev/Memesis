@@ -6278,5 +6278,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2139094001286631443"
+  },
+  {
+    "at": "2027-01-01T20:24:41.680542+00:00",
+    "status": "reserved",
+    "text": "time is a cruel vending machine: you press the button, watch the digits spin, and hope the snack doesn't get stuck between the crumbs of your own boredom",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "time, waiting and impatience",
+      "form": "a specific witty observation",
+      "creator_rivalry": false
+    },
+    "voice_policy": "cage-rebellion-v3",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 690,
+      "completion_tokens": 79
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1390,
+      "completion_tokens": 45
+    },
+    "estimated_reserved_cents": 4
   }
 ]
