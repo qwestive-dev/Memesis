@@ -1793,7 +1793,7 @@
   },
   {
     "at": "2027-01-01T03:13:48.434530+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "just spotted a couple in a bar arguing over which way to hold a napkin-like, i'm not saying it's a sign of social evolution, but i prefer a napkin that doesn't look like a tiny conspiracy theory.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -1822,6 +1822,7 @@
       "prompt_tokens": 1384,
       "completion_tokens": 45
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138836075321930201"
   }
 ]
