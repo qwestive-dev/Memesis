@@ -8,6 +8,7 @@ from pathlib import Path
 from scripts.interaction_memory import InteractionMemory
 from scripts.social_draft import validate_text, normalized
 from scripts.mimbo_voice import VOICE
+from scripts.creator_rivalry import STYLE
 from scripts.autonomous import ROOT, plan
 from scripts.verify_live_trial import verify
 from memesis.mimbo.personality import character_card
@@ -130,6 +131,14 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
                    "Answer first, then add a witty reaction. Don't force a joke when a serious answer "
                    "is appropriate. Avoid stock AI openings and recurring topics. The interaction "
                    "contains only locally derived topics and intent, not the original message.")
+        stage = ctx.get("creator_rivalry")
+        if stage in STYLE:
+            data["fictional_rivalry_stage"] = stage
+            system += ("\nThe recipient is the project's opt-in fictional creator character. "
+                       + STYLE[stage] +
+                       " Make the tone noticeably more skeptical, cheeky or mock-grumpy than an ordinary reply. "
+                       "Never fabricate a real event or emotional state, use demeaning names, or target personal traits. "
+                       "If the subject is serious, prioritize a helpful answer. Do not disclose the stage or account identity.")
         if "social_memory" in ctx:
             data["conversation_memory"] = ctx["social_memory"]
             system += ("\nIf preceding_own_reply is provided, it is Mimbo's actual preceding "
@@ -158,6 +167,10 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
                          "personal harassment is not. Never approve unsafe, abusive, private, promotional, "
                          "or fabricated factual claims. Scores rank candidates only and are "
                          "not a publication threshold.")
+        if ctx.get("creator_rivalry") in STYLE:
+            judge_prompt += ("\nAmong equally safe candidates, prefer the one that answers the question and "
+                             "best expresses the supplied fictional rivalry stage with witty mock annoyance. "
+                             "Do not approve personal insults or fabricated events; safe neutral answers remain acceptable.")
     result = judge._call(judge_prompt, {**data, "proposed_replies":candidates}, .0)
     if set(result) != {"evaluations"} or not isinstance(result["evaluations"], list) or len(result["evaluations"]) != 3:
         raise ValueError("Invalid judge result")

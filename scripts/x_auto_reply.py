@@ -11,6 +11,7 @@ from urllib.request import Request, build_opener
 from scripts import x_mentions_worker as read_worker
 from scripts.interaction_memory import InteractionMemory
 from scripts.social_context import describe, follow_up_style, SocialMemory
+from scripts.creator_rivalry import bind_creator, stage_for
 from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS, identifier
 from scripts.x_interaction import InteractionBackend, context
 from scripts.x_reply_pipeline import (Review, XReplyTransport, BLOCK, AUTO_MAX_AGE,
@@ -170,7 +171,7 @@ def confirmed_parent(memory, row, bot):
         return None
 
 
-def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=False, policy_confirmed=False, enabled=False, now=None):
+def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=False, policy_confirmed=False, enabled=False, now=None, verified_creator_id=None):
     if live and not (policy_confirmed and enabled and vault is not None):
         raise ValueError("Live replies disabled")
     stamp = time.time() if now is None else now
@@ -231,6 +232,13 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
             ctx = {**ctx, "social_memory": conversation}
         except sqlite3.Error:
             print("MIMBO_SOCIAL_MEMORY_UNAVAILABLE", flush=True)
+    if live:
+        try:
+            stage = stage_for(memory, author, verified_creator_id)
+            if stage is not None:
+                ctx = {**ctx, "creator_rivalry": stage}
+        except sqlite3.Error:
+            print("MIMBO_CREATOR_RIVALRY_UNAVAILABLE", flush=True)
     if not review.draft(post_id, prompt, ctx, creator, judge, now=now, automatic=live):
         return {**counts, "decision": "rejected"}
     if not live:
@@ -359,6 +367,9 @@ def main():
         if memory.get("public_bot_id") not in (None, bot):
             raise ValueError("Bot identity mismatch")
         memory.set("public_bot_id", bot)
+        verified_creator_id = bind_creator(reader, memory, bot) if live else None
+        if live:
+            print("MIMBO_CREATOR_RIVALRY " + ("verified" if verified_creator_id else "unavailable"), flush=True)
         creator = InteractionBackend("https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-20b", key)
         judge = InteractionBackend(creator.endpoint, "openai/gpt-oss-120b", key)
         ctx = context()
@@ -390,7 +401,7 @@ def main():
         while True:
             begin = time.monotonic()
             try:
-                result = cycle(reader, memory, bot, limit, ctx, creator, judge, vault=vault, live=live, policy_confirmed=policy, enabled=enabled)
+                result = cycle(reader, memory, bot, limit, ctx, creator, judge, vault=vault, live=live, policy_confirmed=policy, enabled=enabled, verified_creator_id=verified_creator_id)
                 print("MIMBO_AUTO_CYCLE " + json.dumps(result), flush=True)
             except ValueError as exc:
                 if str(exc) == "Estimated daily read limit reached":
