@@ -1725,7 +1725,7 @@
   },
   {
     "at": "2027-01-01T02:54:03.299914+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "Did you know that a single grain of sand can act as a perfect prism, splitting your morning sunlight into a rainbow you only notice when you drop it on the sidewalk?",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -1754,6 +1754,7 @@
       "prompt_tokens": 1377,
       "completion_tokens": 43
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138831103142264921"
   }
 ]
