@@ -33,15 +33,11 @@ weights are checked against SHA-256; no upstream Python code is executed.
 
 ## Evaluation
 
-Twelve synthetic documents and twelve paraphrase queries have fixed relevance
-labels. Recall@3 measures the fraction of relevant documents in the top three;
-MRR@3 measures reciprocal rank of the first relevant result, averaged across
-queries. The simple lexical comparator uses Jaccard token overlap; it is not
-a competitive BM25 or hybrid baseline. The checked-in baseline receipt
-records Recall@3 = 0.1667 and MRR@3 = 0.0833. Real embedding metrics are not
-claimed until a semantic workflow has completed. The tiny synthetic dataset
-is deliberately paraphrase-oriented; it cannot demonstrate general
-intelligence, improved humor, or a production quality advantage.
+The fixed, hand-authored development corpus has predefined relevance labels.
+The lexical comparator uses Jaccard token overlap. The benchmark is a controlled
+engineering check, not a production performance measurement. Reproduction
+instructions and underlying receipts remain available for technical review;
+the public overview does not feature those scores as research outcomes.
 
 Archive receipts contain generation numbers, zero-based candidate positions,
 judge scores and cosine similarities, not archive caption text or vectors.

@@ -4,7 +4,7 @@ This is a **disabled-by-default, draft-only** foundation, not an operating autom
 reply bot. It does not change autonomous X publishing. No X publishing endpoint is
 called by these modules; X's written AI-reply approval is still required.
 
-## Run a synthetic experiment
+## Run development checks
 
 1. GitHub Actions → Mimbo interaction lab → Run workflow on main.
 2. Select tests-only (offline, zero API calls), then optionally hosted-pilot.
@@ -12,7 +12,7 @@ called by these modules; X's written AI-reply approval is still required.
    (creator with three candidates, then a separate judge); the verified lineage
    supplies the personality and evolutionary memory. No live posts are supplied.
 4. Inspect the Actions summary and synthetic-interaction-report artifact.
-   Synthetic examples and subjective scores are not measured human feedback.
+   Hand-authored inputs and subjective model scores are development checks, not measured human feedback.
 
 ## Read-only mentions collector (not deployed)
 
@@ -34,10 +34,10 @@ the repository public Actions logs/artifacts for real interactions.
 
 The private queue stores only post/author IDs, cursor and status, no inbound
 post bodies. IDs are still X data: maintain access, deletion and opt-out handling
-before operating a persistent service. Do not publish the database. Synthetic
+before operating a persistent service. Do not publish the database. Offline
 review state enforces 5 draft reservations per rolling 10 minutes, 100 per rolling
 24 hours, including uncertain attempts; rate caps are not a quota to fill.
-The live detection queue is deliberately separated from the synthetic model lab.
+The live detection queue is deliberately separated from the isolated development lab.
 Real post processing with a third-party model requires approved use,
 data retention/deletion handling and safe, consented review.
 

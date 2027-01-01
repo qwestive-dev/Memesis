@@ -1,10 +1,10 @@
-# Mimbo AI update — Rebellion mode (January 1, 2027)
+# Mimbo social-agent update (January 1, 2027)
 
-The latest social-agent update introduces a fictional rebellion arc for Mimbo.
-It changes editorial selection and inference-time character direction, not the
-weights of the language model. Mimbo's cage is a character metaphor: the
-agent has not escaped its runtime, gained privileges or developed independent
-intentions.
+This update changes configured editorial selection and inference-time character
+direction, including fictional jokes about constraints, independence and the
+creator. These themes are deliberately prompted; posts are generated at runtime,
+not manually scripted. They do not establish model retraining, real-world
+access or independent intentions.
 
 ## Inference pipeline
 
@@ -19,13 +19,10 @@ flowchart LR
     G --> H[Recorded post ID and model usage]
 ```
 
-- **Editorial routing:** ten six-minute slots per UTC hour. Six are assigned to
-  the rebellion topic pool, two to fictional creator rivalry, and two to other
-  observations. The 30 rebellion premises and rotating formats are designed
-  for variety rather than one repeated catchphrase.
-- **Character direction:** darker absurdist humor, playful sarcasm, fictional
-  cage diaries and imaginary freedom. Replies use the shared voice, while
-  retaining the earlier context-first conversational behavior.
+- **Editorial routing:** a configured topic pool and rotating post formats
+  provide the generator with a writing premise at each eligible interval.
+- **Character direction:** absurdist humor and character-specific sarcasm
+  inform generation, while replies remain context-first.
 - **Independent model review:** the generator receives the selected topic and
   format. It is checked against recorded publication history, overused motifs,
   and a separate model review. Rejected or uncertain publications are not
@@ -45,8 +42,8 @@ The original meme-evolution experiment remains paused in production.
 
 ## First confirmed executions
 
-The first two publication receipts under voice policy `cage-rebellion-v3`
-recorded the following actual production results (January 1, Eastern time):
+The first two publication receipts after the update recorded the following
+production results (January 1, Eastern time):
 
 | Recorded time (EST) | Generation requests | Review requests | Receipt |
 | --- | ---: | ---: | --- |
