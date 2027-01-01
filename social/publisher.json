@@ -7063,7 +7063,7 @@
   },
   {
     "at": "2027-01-01T23:25:45.320986+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i invented a toaster that only burns toast when you're wearing a tutu-because breakfast should never be taken seriously.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -7092,6 +7092,7 @@
       "prompt_tokens": 1394,
       "completion_tokens": 61
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139141067358265450"
   }
 ]
