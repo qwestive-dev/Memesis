@@ -6111,7 +6111,7 @@
   },
   {
     "at": "2027-01-01T19:55:45.860992+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "if your coffee mug keeps spilling, just put a tiny flag on it and pretend it's a protest against gravity.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -6140,6 +6140,7 @@
       "prompt_tokens": 1421,
       "completion_tokens": 51
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139088222277751234"
   }
 ]
