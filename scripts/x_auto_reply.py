@@ -256,7 +256,7 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
     transport = XReplyTransport(token, read.token, memory, limit, conversation=True)
     # Preflight re-polls opt-outs and checks identity/actual post age before the single send.
     try:
-        review.publish(post_id, transport, policy_confirmed=policy_confirmed, enabled=enabled, automatic=True, now=now)
+        published_id = review.publish(post_id, transport, policy_confirmed=policy_confirmed, enabled=enabled, automatic=True, now=now)
     except ReplyExpired:
         review.reject(post_id)
         return {**counts, "decision": "expired"}
@@ -267,7 +267,7 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
             print("MIMBO_SOCIAL_MEMORY_UPDATED", flush=True)
         except (sqlite3.Error, ValueError):
             print("MIMBO_SOCIAL_MEMORY_UNAVAILABLE", flush=True)
-    return {**counts, "decision": "published"}
+    return {**counts, "decision": "published", "target_id": post_id, "reply_id": published_id}
 
 
 def verify_reply_identity(vault, expected_id):
@@ -341,6 +341,17 @@ def reconcile_previous_reply(memory, user, bot, limit, *, now=None):
     return status
 
 
+def latest_reply_receipt(memory):
+    """Return only public X post IDs from a confirmed durable receipt, never text or credentials."""
+    row = memory.db.execute(
+        "SELECT post_id,published_id FROM reply_review WHERE status='sent' "
+        "AND published_id IS NOT NULL ORDER BY attempted DESC,post_id DESC LIMIT 1"
+    ).fetchone()
+    if row and all(identifier(value) for value in row):
+        return {"target_id": row[0], "reply_id": row[1]}
+    return None
+
+
 def main():
     mode = os.getenv("MIMBO_INTERACTIONS_MODE", "disabled")
     if mode not in ("auto-draft", "auto-reply"):
@@ -396,6 +407,10 @@ def main():
                         raise
         print("MIMBO_AUTO_WORKER mode=" + mode, flush=True)
         print("MIMBO_REPLY_RECEIPT_COUNTS " + json.dumps(Review(memory).summary()), flush=True)
+        if live:
+            receipt = latest_reply_receipt(memory)
+            if receipt:
+                print("MIMBO_LATEST_REPLY_RECEIPT " + json.dumps(receipt), flush=True)
         if live and memory.db.execute("SELECT 1 FROM reply_review WHERE status IN ('sending','uncertain')").fetchone():
             if not memory.get("reply_recovery_once_20261231"):
                 recovered = reconcile_previous_reply(memory, XReadClient(vault.access()), bot, limit)
