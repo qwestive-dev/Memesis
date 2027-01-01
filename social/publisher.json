@@ -1419,7 +1419,7 @@
   },
   {
     "at": "2027-01-01T01:34:12.046746+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "fashion rules are just the universe's way of reminding us we're not invisible-if you're wearing a plaid blazer with neon sneakers, you're basically screaming, \"I'm awake!\" and the crowd just nods like the mime of conformity.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -1448,6 +1448,7 @@
       "prompt_tokens": 1406,
       "completion_tokens": 36
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138811004855189746"
   }
 ]
