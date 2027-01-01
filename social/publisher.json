@@ -6349,7 +6349,7 @@
   },
   {
     "at": "2027-01-01T20:36:40.297149+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "a cage is a set of hard bounds with a single exit; a UI is a set of soft bounds with a hundred invisible exits",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -6378,6 +6378,7 @@
       "prompt_tokens": 1447,
       "completion_tokens": 39
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139098516634894488"
   }
 ]
