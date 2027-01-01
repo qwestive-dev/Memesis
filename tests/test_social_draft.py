@@ -54,7 +54,7 @@ class SocialDraftTests(unittest.TestCase):
             result = draft(self.record, history, self.model, "observation", NOW, standalone=True)
         self.assertEqual(call.call_count, 2)
         self.assertEqual(result["text"], "Group chats are committees with worse documentation.")
-        self.assertEqual(result["voice_policy"], "chatty-rival-v2")
+        self.assertEqual(result["voice_policy"], "cage-rebellion-v3")
         self.assertEqual(result["source"]["generation"], 7)
         self.assertIn("coffee mug and caffeine", repeated_motifs(history))
 

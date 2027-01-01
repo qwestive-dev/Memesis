@@ -15,7 +15,7 @@ from memesis.model import ModelBackend, RequestBudget
 from memesis.state import save
 from scripts.autonomous import plan, ROOT
 from scripts.verify_live_trial import verify
-from scripts.mimbo_voice import STANDALONE_PROMPT, editorial_slot, repeated_motifs, reject_repeated_motif
+from scripts.mimbo_voice import STANDALONE_PROMPT, VOICE_POLICY, editorial_slot, repeated_motifs, reject_repeated_motif
 
 KINDS = ("observation", "diary", "meme")
 LIMIT = 2
@@ -179,7 +179,7 @@ def draft(record, history, backend, kind, now=None, *, memory_context=None, stan
     }
     if standalone:
         result["editorial"] = data["editorial"]
-        result["voice_policy"] = "chatty-rival-v2"
+        result["voice_policy"] = VOICE_POLICY
     if memory_context is not None:
         result["memory_version"] = 2
         result["memory_source_digest"] = memory_context["source_digest"]

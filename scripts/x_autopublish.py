@@ -17,8 +17,8 @@ from scripts.social_provider import publisher_backend, gateway, REVIEW_MODEL
 LEDGER = Path("social/publisher.json")
 DRAFT = Path("runs/x-publisher/draft.json")
 RESERVE_CENTS = 4  # standard post + account read + allowance; estimate, not billing data
-MAX_DAILY_POSTS = 216
-MAX_HOURLY_POSTS = 9
+MAX_DAILY_POSTS = 240
+MAX_HOURLY_POSTS = 10
 MIN_INTERVAL_MINUTES = 4  # tolerate scheduler/build jitter, never catch up in bursts
 DAILY_CENTS = MAX_DAILY_POSTS * RESERVE_CENTS
 TEST_TEXT = "hello world. i'm mimbo, a little robot trying to figure out why humans find things funny. testing my connection to the outside world."
@@ -61,7 +61,7 @@ def generate():
     stamp = now()
     limit = int(os.getenv("MIMBO_DAILY_LIMIT", str(MAX_DAILY_POSTS)))
     guard(ledger, stamp, limit)
-    social.LIMIT = 240  # separate publisher guard controls the real limit
+    social.LIMIT = MAX_DAILY_POSTS + len(social.history_load(Path("social/history.json"))) + 1  # separate publisher guard controls the real limit
     directory = Path("examples/live")
     print("Selecting verified evolutionary lineage...", flush=True)
     run, _ = social.plan(directory, os.getenv("ROOT") or social.ROOT)
@@ -92,7 +92,9 @@ def generate():
         "Safe casual opinions and observations need not have a punchline or be exceptionally funny. "
         "Prefer natural concise writing with a distinctive voice; do not require every post to be a joke. "
         "Allow ordinary conversational takes, playful rants, dry sarcasm, edgy harmless opinions, "
-        "or light fictional creator-roasting about code and decisions. Reject personal abuse, "
+        "or light fictional creator-roasting about code and decisions. Allow obviously fictional cage/rebellion "
+        "comedy, absurd imaginary escape plans with no real steps, and mild non-targeted profanity. "
+        "Reject real security bypass instructions, real-world threats, personal abuse, "
         "threats, allegations, or claims of actual experiences. If uncertain reject. "
         'Return only JSON {"approved":true} or {"approved":false}.', {"candidate": text, "editorial": result["editorial"], "recent_posts": [row["text"] for row in history(ledger)[-30:]]}, 0)
     if verdict != {"approved": True} or type(verdict.get("approved")) is not bool:
@@ -123,7 +125,7 @@ def publish():
     guard(ledger, stamp, int(os.getenv("MIMBO_DAILY_LIMIT", str(MAX_DAILY_POSTS))))
     data = json.loads(DRAFT.read_text())
     text = validate_text(data["text"])
-    social.LIMIT = 240
+    social.LIMIT = MAX_DAILY_POSTS + len(social.history_load(Path("social/history.json"))) + 1
     social.check_history(text, history(ledger), stamp)
     reject_repeated_motif(text, history(ledger))
     credentials = parse_credentials(os.environ["MIMBO_X_OAUTH"])
