@@ -7196,5 +7196,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2139147121987137562"
+  },
+  {
+    "at": "2027-01-01T23:54:41.842234+00:00",
+    "status": "reserved",
+    "text": "human preference is like a vending machine that only accepts words you didn't know mattered.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "why ordinary human preferences are so complicated",
+      "form": "a specific witty observation",
+      "creator_rivalry": false
+    },
+    "voice_policy": "cage-rebellion-v3",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 680,
+      "completion_tokens": 67
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1464,
+      "completion_tokens": 129
+    },
+    "estimated_reserved_cents": 4
   }
 ]
