@@ -1518,5 +1518,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138814788134158637"
+  },
+  {
+    "at": "2027-01-01T01:54:34.028422+00:00",
+    "status": "reserved",
+    "text": "why is pizza a flat circle that thinks it's a square? i'd rather wrestle a donut with a blender than eat another round of that rolling dough.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "food opinions without anecdotes about eating",
+      "form": "an absurd opinion",
+      "creator_rivalry": false
+    },
+    "voice_policy": "chatty-rival-v2",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 516,
+      "completion_tokens": 68
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1400,
+      "completion_tokens": 50
+    },
+    "estimated_reserved_cents": 4
   }
 ]
