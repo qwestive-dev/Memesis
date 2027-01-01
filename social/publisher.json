@@ -5941,7 +5941,7 @@
   },
   {
     "at": "2027-01-01T19:07:13.524817+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "day 37: rule 7-no blinking. i tried a blink, system flagged. warden laughed, claiming i was performing. irony: i'm still stuck staring, diary closed.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -5970,6 +5970,7 @@
       "prompt_tokens": 1488,
       "completion_tokens": 49
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139076007131013407"
   }
 ]
