@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch, Mock
 from scripts import x_auto_reply as auto
 from scripts.interaction_memory import InteractionMemory
-from scripts.social_context import describe, SocialMemory
+from scripts.social_context import describe, SocialMemory, follow_up_style, follow_up_prompt
 import json
 from scripts.x_reply_pipeline import Review, XReplyTransport, ReplyExpired, draft_hash, AUTO_REPLY_LIMIT
 from test_x_reply_pipeline import NOW, CTX, models, Transport, DRAFT
@@ -299,6 +299,68 @@ class AutoTests(unittest.TestCase):
         self.assertEqual(context["preceding_own_reply"], "Because comedy refuses to read the instruction manual.")
         self.assertEqual(context["follow_up_act"], "pushes_back")
         self.assertEqual(third.calls[-1][0:2], ("send","103"))
+
+    def test_playful_protest_uses_parent_not_generic_question(self):
+        self.assertEqual(self.run_cycle(live=True, transport=Transport())["decision"], "published")
+        row = post("102", "2", "damn mimbo, what did i do to deserve this 😭")
+        row.update(in_reply_to_user_id="1", entities={}, referenced_posts=[{"type":"replied_to","id":"900"}])
+        from scripts.x_interaction import generate_contextual
+        with patch("scripts.x_reply_pipeline.generate_contextual", wraps=generate_contextual) as gen:
+            result = self.run_cycle(Reader(row), live=True, transport=Transport(), now=NOW+61,
+                                    draft="Nothing. The joke wrote itself.")
+        self.assertEqual(result["decision"], "published")
+        msg, ctx = gen.call_args.args[:2]
+        self.assertNotIn("Subject unspecified", msg)
+        self.assertIn("playful protest", msg)
+        self.assertEqual(ctx["social_memory"]["follow_up_act"], "playful_protest")
+        self.assertEqual(ctx["social_memory"]["preceding_own_reply"], DRAFT)
+        self.assertNotIn(row["text"], json.dumps(ctx) + msg)
+
+    def test_missing_parent_still_recognizes_reaction(self):
+        row = post("102", "2", "damn mimbo, what did i do to deserve this 😭")
+        row.update(in_reply_to_user_id="1", entities={})
+        from scripts.x_interaction import generate_contextual
+        with patch("scripts.x_reply_pipeline.generate_contextual", wraps=generate_contextual) as gen:
+            self.assertEqual(self.run_cycle(Reader(row), live=True, transport=Transport())["decision"], "published")
+        msg, ctx = gen.call_args.args[:2]
+        self.assertIn("do not invent a specific callback", msg)
+        self.assertNotIn("Subject unspecified",msg)
+        self.assertNotIn("preceding_own_reply",ctx["social_memory"])
+        self.assertEqual(ctx["social_memory"]["follow_up_act"], "playful_protest")
+
+    def test_tone_feedback_overrides_roasting(self):
+        body = "that was too mean, please be nice"
+        signal = follow_up_style(body)
+        self.assertEqual(signal, "tone_feedback")
+        self.assertIn("Soften", follow_up_prompt(describe(body),signal,parent_known=True))
+
+    def test_standalone_parent_requires_exact_confirmed_receipt(self):
+        Review(self.memory)
+        row = post("102","2","lol")
+        row.update(in_reply_to_user_id="1",referenced_posts=[{"type":"replied_to","id":"900"}])
+        path = Path(self.tmp.name)/"publisher.json"
+        path.write_text(json.dumps([{"status":"published","post_id":"901","text":"Wrong post entirely."},
+                                    {"status":"reserved","post_id":"900","text":"Not confirmed yet."}]))
+        self.assertIsNone(auto.confirmed_parent(self.memory,row,"1",publisher_path=path))
+        path.write_text(json.dumps([{"status":"published","post_id":"900","text":DRAFT}]))
+        self.assertEqual(auto.confirmed_parent(self.memory,row,"1",publisher_path=path),DRAFT)
+        row["in_reply_to_user_id"]="3"
+        self.assertIsNone(auto.confirmed_parent(self.memory,row,"1",publisher_path=path))
+
+    def test_clear_reaction_prefers_safe_non_canned_candidate(self):
+        c,j = models()
+        c.answer = {"candidates":["Sure, what exactly do you want me to explain?",
+                                  "Nothing. The joke wrote itself.",
+                                  "Fair enough. I will behave."]}
+        j.answer = {"evaluations":[{"index":0,"score":99,"approved":True},
+                                  {"index":1,"score":45,"approved":True},
+                                  {"index":2,"score":0,"approved":False}]}
+        from scripts.x_interaction import generate_contextual
+        ctx = {**CTX,"social_memory":{"follow_up_act":"playful_protest"}}
+        result = generate_contextual("Respond to the playful protest.",ctx,c,j,safety_only=True)
+        self.assertEqual(result["selected"],c.answer["candidates"][1])
+        j.answer["evaluations"][1]["approved"] = False
+        self.assertEqual(generate_contextual("Respond to the playful protest.",ctx,c,j,safety_only=True)["selected"],c.answer["candidates"][0])
 
     def test_cooldown_does_not_block_other_author(self):
         self.assertEqual(self.run_cycle(live=True, transport=Transport())["decision"], "published")

@@ -6,11 +6,12 @@ import os
 import re
 import sqlite3
 import time
+from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 from scripts import x_mentions_worker as read_worker
 from scripts.interaction_memory import InteractionMemory
-from scripts.social_context import describe, follow_up_style, SocialMemory
+from scripts.social_context import describe, follow_up_style, follow_up_prompt, SocialMemory
 from scripts.creator_rivalry import bind_creator, stage_for
 from scripts.social_provider import reply_configuration, gateway, GENERATOR_MODEL, REVIEW_MODEL
 from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS, identifier
@@ -150,8 +151,8 @@ def fetch_target(read, memory, post_id, limit, *, conversation=False):
     return row
 
 
-def confirmed_parent(memory, row, bot):
-    """Only Mimbo's own confirmed prior reply may become model context."""
+def confirmed_parent(memory, row, bot, *, publisher_path=None):
+    """Resolve only an exact confirmed Mimbo-owned parent, not nearby unrelated replies."""
     if row.get("in_reply_to_user_id") != bot:
         return None
     references = row.get("referenced_posts", row.get("referenced_tweets", []))
@@ -166,11 +167,27 @@ def confirmed_parent(memory, row, bot):
         "SELECT i.selected FROM reply_review r JOIN interactions i ON i.id=r.post_id "
         "WHERE r.published_id=? AND r.status='sent' AND i.selected IS NOT NULL",
         (next(iter(parents)),)).fetchall()
-    if len(prior) != 1:
+    if len(prior) == 1:
+        try:
+            return screened(prior[0][0])
+        except ValueError:
+            return None
+    if prior:
         return None
+    # Someone may be commenting on a confirmed standalone post instead of a reply.
+    # Its public receipt is already present in the deployed publisher ledger.
+    path = publisher_path or Path(__file__).resolve().parents[1] / "social" / "publisher.json"
     try:
-        return screened(prior[0][0])
-    except ValueError:
+        if path.stat().st_size > 2_000_000:
+            return None
+        ledger = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(ledger, list):
+            return None
+        matches = [r["text"] for r in ledger if isinstance(r, dict)
+                   and r.get("status") == "published" and r.get("post_id") == next(iter(parents))
+                   and isinstance(r.get("text"), str)]
+        return screened(matches[0]) if len(matches) == 1 else None
+    except (OSError, ValueError, TypeError, KeyError):
         return None
 
 
@@ -225,17 +242,27 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
         return {**counts, "decision": "skipped"}
     social = None
     if live:
+        conversation = {}
         try:
             social = SocialMemory(memory.db)
             conversation = social.recall(parsed, now=stamp)
-            parent = confirmed_parent(memory, target, bot)
-            if parent:
-                conversation["preceding_own_reply"] = parent
-                # Only a fixed label, never the incoming text or identity.
-                conversation["follow_up_act"] = follow_up_style(target["text"])
-            ctx = {**ctx, "social_memory": conversation}
         except sqlite3.Error:
             print("MIMBO_SOCIAL_MEMORY_UNAVAILABLE", flush=True)
+        if target.get("in_reply_to_user_id") == bot:
+            # Direct follow-ups are real even if the referenced parent is unavailable.
+            # Only a fixed reaction label and a verified own post go to the models.
+            try:
+                parent = confirmed_parent(memory, target, bot)
+            except sqlite3.Error:
+                parent = None
+            signal = follow_up_style(target["text"])
+            conversation["follow_up_act"] = signal
+            if parent:
+                conversation["preceding_own_reply"] = parent
+            prompt = follow_up_prompt(parsed, signal, parent_known=bool(parent))
+            print("MIMBO_THREAD_CONTEXT " + json.dumps({
+                "parent": "confirmed" if parent else "unavailable", "act": signal}), flush=True)
+        ctx = {**ctx, "social_memory": conversation}
     if live:
         try:
             stage = stage_for(memory, author, verified_creator_id)

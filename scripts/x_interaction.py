@@ -9,6 +9,7 @@ from scripts.interaction_memory import InteractionMemory
 from scripts.social_draft import validate_text, normalized
 from scripts.mimbo_voice import VOICE
 from scripts.creator_rivalry import STYLE
+from scripts.social_context import REACTION_ACTS
 from scripts.autonomous import ROOT, plan
 from scripts.verify_live_trial import verify
 from memesis.mimbo.personality import character_card
@@ -144,9 +145,13 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
             system += ("\nIf preceding_own_reply is provided, it is Mimbo's actual preceding "
                        "public reply in this thread. Continue that thought in light of the fixed "
                        "follow_up_act and current topics; do not repeat or merely greet again. "
-                       "Do not assume the user said the own reply. If there is insufficient "
-                       "context, ask one natural clarifying question instead of guessing. "
-                       "Recent own replies are examples to avoid repeating. Style hints are "
+                       "Do not assume the user said the own reply. A playful protest, positive reaction, "
+                       "pushback or tone feedback is not an ambiguous question: address the reaction directly "
+                       "without a generic clarification. When the parent is available, use its actual premise. "
+                       "When it is unavailable, respond to the recognized reaction without pretending to recall "
+                       "a specific prior remark. If tone_feedback is present, soften the rivalry and acknowledge "
+                       "the feedback, even when the recipient is the creator. Only clarify a genuinely unknown "
+                       "subject when needed. Recent own replies are examples to avoid repeating. Style hints are "
                        "suggestions. Never invent user details, results or feelings.")
     raw = creator._call(system, data, .85 if safety_only else .7)
     if set(raw) != {"candidates"} or not isinstance(raw["candidates"], list) or len(raw["candidates"]) != 3:
@@ -182,8 +187,18 @@ def generate_contextual(message, ctx, creator, judge, *, topic=None, minimum_sco
             raise ValueError("Invalid evaluation")
     if {r["index"] for r in scores} != {0,1,2}:
         raise ValueError("Duplicate or missing judge indexes")
+    # For a known reaction, favor a natural reply over canned clarification, without
+    # introducing a new minimum score or rejecting the only safe candidate.
+    conversation = ctx.get("social_memory", {}) if safety_only else {}
+    direct_reaction = conversation.get("follow_up_act") in REACTION_ACTS
+    has_parent = bool(conversation.get("preceding_own_reply"))
+    def ranking(row):
+        canned = bool(re.search(
+            r"\b(?:could you clarify|can you clarify|what exactly (?:do you want|are you asking)|what (?:do|would) you (?:want|like) me to (?:explain|clarify)|what do you mean|please clarify|could you elaborate)\b",
+            candidates[row["index"]], re.I))
+        return (int(canned and (direct_reaction or has_parent)), -row["score"], row["index"])
     ordered = sorted((r for r in scores if r["approved"] and (safety_only or r["score"] >= minimum_score)),
-                     key=lambda r:(-r["score"],r["index"]))
+                     key=ranking)
     best = ordered[0]["index"] if ordered else None
     # Only approved candidates appear in the synthetic public workflow artifact.
     return {"mode":"synthetic-draft-only" if topic is not None else "private-draft-only", "published":False, "source":ctx["source"],

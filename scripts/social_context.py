@@ -107,16 +107,44 @@ def describe(body, *, creator_self=False):
     return {"topics": topics, "act": act, "feedback": feedback, "prompt": prompt}
 
 
+# Bounded local descriptions; no raw incoming text enters model context.
+FOLLOW_UP_PROMPTS = {
+    "playful_protest": "Respond to the playful protest or mock offense. Continue the banter with a compact witty comeback rather than asking for clarification.",
+    "tone_feedback": "Acknowledge that the joke may have landed poorly. Soften the banter, be kind, and do not double down.",
+    "reacts_positively": "Respond naturally to the positive reaction. Use a short fresh callback or a casual witty acknowledgment.",
+    "pushes_back": "Acknowledge the pushback and respond naturally. If the preceding reply is known, build on its exact point.",
+    "asks_for_explanation": "Explain or expand the preceding reply when available. If its subject is actually unknown, ask a short specific question.",
+    "continues_conversation": "Continue the conversation naturally and briefly. Build on the preceding reply if available; do not restart the conversation.",
+}
+REACTION_ACTS = {"playful_protest", "tone_feedback", "reacts_positively", "pushes_back"}
+
+
 def follow_up_style(body):
-    """Fixed conversational signals from a direct follow-up, not a paraphrase."""
+    """Recognize casual reactions before broad question words, using fixed labels."""
     body = re.sub(r"@mimboai\b", "", body, flags=re.I).strip().casefold()
+    if re.search(r"\b(?:too (?:mean|harsh|rude|insulting)|that (?:actually )?hurt|not cool|be nicer|don't be rude|please be nice|not funny|that was hurtful|went too far)\b", body):
+        return "tone_feedback"
+    if re.search(r"\b(?:what did i do(?: to deserve this)?|what have i done(?: to deserve this)?|why (?:are you|you) (?:so mean|roasting me|coming for me)|why me|why(?:'d| did) you (?:do|say) me like that|you did me dirty|i feel attacked|unprovoked|that's crazy)\b", body):
+        return "playful_protest"
+    if re.match(r"^(?:damn|bruh|bro|ouch|sheesh|wild|crazy)\b[\s.,!?…]*$", body):
+        return "playful_protest"
     if re.search(r"\b(?:why|how|explain|elaborate|tell me more|what do you mean|prove it|source)\b", body):
         return "asks_for_explanation"
     if re.match(r"^(?:no(?:pe)?|nah|wrong|disagree|not really|actually|but|cap|seriously)\b", body):
         return "pushes_back"
-    if re.match(r"^(?:yes|yeah|yep|true|fair|exactly|agreed|lol|lmao|haha|good point)\b", body):
+    if re.match(r"^(?:yes|yeah|yep|true|fair|exactly|agreed|lol|lmao|haha|good point|nice|respect|touch[eé])\b", body):
         return "reacts_positively"
     return "continues_conversation"
+
+
+def follow_up_prompt(parsed, signal, *, parent_known=False):
+    """Avoid contradictory 'subject unspecified' instructions on real follow-ups."""
+    if signal in {"playful_protest", "tone_feedback"} or not parsed["topics"]:
+        guidance = FOLLOW_UP_PROMPTS[signal]
+        if not parent_known:
+            guidance += " No exact prior text is available; do not invent a specific callback."
+        return guidance
+    return parsed["prompt"]
 
 
 class SocialMemory:
