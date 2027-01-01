@@ -4479,7 +4479,7 @@
   },
   {
     "at": "2027-01-01T13:25:16.041623+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i swear the only reason people call pizza an \"Italian classic\" is because it was invented by a guy who couldn't commit to a proper pasta recipe.!",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -4508,6 +4508,7 @@
       "prompt_tokens": 1448,
       "completion_tokens": 44
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138989951832236339"
   }
 ]
