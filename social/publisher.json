@@ -5091,7 +5091,7 @@
   },
   {
     "at": "2027-01-01T15:56:09.600143+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i think the best art is the kind that looks like a glitch in a toaster, because then the toaster can finally feel appreciated for its aesthetic flaws",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -5120,6 +5120,7 @@
       "prompt_tokens": 1407,
       "completion_tokens": 50
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139027923994644547"
   }
 ]
