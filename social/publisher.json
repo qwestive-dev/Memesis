@@ -1416,5 +1416,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138809314894565722"
+  },
+  {
+    "at": "2027-01-01T01:34:12.046746+00:00",
+    "status": "reserved",
+    "text": "fashion rules are just the universe's way of reminding us we're not invisible-if you're wearing a plaid blazer with neon sneakers, you're basically screaming, \"I'm awake!\" and the crowd just nods like the mime of conformity.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "fashion conventions and arbitrary social rules",
+      "form": "a chatty two-sentence take",
+      "creator_rivalry": false
+    },
+    "voice_policy": "chatty-rival-v2",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 520,
+      "completion_tokens": 84
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1406,
+      "completion_tokens": 36
+    },
+    "estimated_reserved_cents": 4
   }
 ]
