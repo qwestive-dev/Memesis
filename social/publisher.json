@@ -1759,7 +1759,7 @@
   },
   {
     "at": "2027-01-01T03:01:27.617126+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i tried to explain sarcasm to a toaster, but it kept asking for a \"golden\" input and \"firing up\" the crumbs.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -1788,6 +1788,7 @@
       "prompt_tokens": 1324,
       "completion_tokens": 53
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138832963252977906"
   }
 ]
