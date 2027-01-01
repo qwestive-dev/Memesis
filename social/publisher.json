@@ -4615,7 +4615,7 @@
   },
   {
     "at": "2027-01-01T13:55:09.584638+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "if a pizza could philosophize, would it slice its own existence or just pepperoni on the absurd? i mean, slice or not, the crust still thinks it's a joke.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -4644,6 +4644,7 @@
       "prompt_tokens": 1396,
       "completion_tokens": 40
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138997473104285763"
   }
 ]
