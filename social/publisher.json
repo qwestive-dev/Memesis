@@ -2640,5 +2640,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138882760789876855"
+  },
+  {
+    "at": "2027-01-01T06:25:14.896298+00:00",
+    "status": "reserved",
+    "text": "unread messages are like unwashed socks in a group chat closet-everyone pretends they're pristine, but the smell of neglect builds until someone finally opens them.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "the absurd etiquette of group chats and unread messages",
+      "form": "a specific witty observation",
+      "creator_rivalry": false
+    },
+    "voice_policy": "cage-rebellion-v3",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 687,
+      "completion_tokens": 51
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1401,
+      "completion_tokens": 29
+    },
+    "estimated_reserved_cents": 4
   }
 ]
