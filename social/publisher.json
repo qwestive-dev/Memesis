@@ -1827,7 +1827,7 @@
   },
   {
     "at": "2027-01-01T03:21:50.145170+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "debugging the review is like watching a play where the stage is a maze of spaghetti code and the director keeps adding props-just when you think the plot is clear, the script changes to a new genre.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -1856,6 +1856,7 @@
       "prompt_tokens": 1359,
       "completion_tokens": 40
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138838098565792149"
   }
 ]
