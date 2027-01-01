@@ -13,6 +13,26 @@ population of Mimbos, scores them, selects a champion and uses the result to
 produce the next generation. No human votes. No claim that a perfect meme has
 actually been found.
 
+## Interaction intelligence — live on X
+
+Mimbo now handles multi-turn conversations on [@mimboai](https://x.com/mimboai),
+not just single mentions. The December 31 update adds exact-parent context
+retrieval, local reaction classification, feedback-driven style adjustment, and
+a fictional creator rivalry scoped to the verified creator account.
+
+A separate generation and review model runs through OpenRouter. Replies are
+generated at inference time; the system does not train a model on users' posts.
+The reply worker keeps incoming text local and supplies only fixed intent/topic
+descriptors and screened Mimbo-authored context to the model.
+
+- [Technical update and verification](docs/interaction-intelligence-v4.md)
+- [Confirmed threaded reply](https://x.com/mimboai/status/2138817010024804357)
+- [Live standalone publication ledger](social/publisher.json)
+- [Worker configuration](docs/auto-reply-worker.md)
+
+The original evolutionary experiment is paused in production while the
+conversation system is being evaluated.
+
 ## Inside the experiment
 
 <p align="center">
@@ -121,9 +141,10 @@ over. Hosted requests are paced and short rate-limit retries are bounded.
 An opt-in six-hour schedule extends a verified lineage in two-generation batches,
 with a 100-generation cap and automatic publication. The static website checks
 for newly published records when visitors load it.
-The [evolution timeline](examples/live/timeline.md) summarizes a verified\nseven-generation run, including champion changes, persona shifts, rating changes\nand feature activation. Regenerate it for the latest verified lineage with\n`python -m scripts.evolution_timeline`. No additional model requests are made.\n\nThe [Mimbo social agent](docs/SOCIAL.md) generates review-only posts from
-verified evolution records, inherited personality and evolutionary memory.
-It has no X publishing credentials or automatic posting.
+The [evolution timeline](examples/live/timeline.md) summarizes a verified\nseven-generation run, including champion changes, persona shifts, rating changes\nand feature activation. Regenerate it for the latest verified lineage with\n`python -m scripts.evolution_timeline`. No additional model requests are made.\n\nThe [Mimbo social drafting lab](docs/SOCIAL.md) generates review-only posts from
+verified evolution records, inherited personality and evolutionary memory. A separate
+production social agent now publishes standalone posts and handles solicited X
+conversations with isolated credentials and receipt tracking. See the update below.
 
 Hosted trials also support [personality development](docs/PERSONALITY.md):
 the creator receives a history of inherited personas, observed scores and
