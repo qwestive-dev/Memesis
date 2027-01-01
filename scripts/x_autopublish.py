@@ -4,7 +4,6 @@ import os
 import subprocess
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
 from urllib.request import Request
 from scripts import social_draft as social
 from scripts.x_publish_test import POST_URL, validate_text
@@ -15,10 +14,10 @@ from memesis.model import ModelBackend, RequestBudget
 LEDGER = Path("social/publisher.json")
 DRAFT = Path("runs/x-publisher/draft.json")
 RESERVE_CENTS = 4  # standard post + account read + allowance; estimate, not billing data
-DAILY_CENTS = 416
-MAX_DAILY_POSTS = 104
-EASTERN = ZoneInfo("America/New_York")
-TOTAL_CENTS = 2000
+MAX_DAILY_POSTS = 216
+MAX_HOURLY_POSTS = 9
+MIN_INTERVAL_MINUTES = 4  # tolerate scheduler/build jitter, never catch up in bursts
+DAILY_CENTS = MAX_DAILY_POSTS * RESERVE_CENTS
 TEST_TEXT = "hello world. i'm mimbo, a little robot trying to figure out why humans find things funny. testing my connection to the outside world."
 
 
@@ -35,27 +34,16 @@ def guard(ledger, stamp, limit):
         raise ValueError("Invalid daily limit")
     if any(r["status"] != "published" for r in ledger):
         raise ValueError("An unresolved publish attempt requires human review")
-    if len(ledger) * RESERVE_CENTS + RESERVE_CENTS > TOTAL_CENTS:
-        raise ValueError("Lifetime estimated budget exhausted")
     recent = [r for r in ledger if datetime.fromisoformat(r["at"]) > stamp - timedelta(days=1)]
     if len(recent) >= limit or (len(recent)+1)*RESERVE_CENTS > DAILY_CENTS:
         raise ValueError("Rolling daily budget or post limit reached")
-    local = stamp.astimezone(EASTERN)
-    quiet = local.hour >= 21 or local.hour < 5
+    hour = stamp.replace(minute=0, second=0, microsecond=0)
+    if sum(datetime.fromisoformat(r["at"]) >= hour for r in recent) >= MAX_HOURLY_POSTS:
+        raise ValueError("Hourly post limit reached")
     if recent:
         previous = max(datetime.fromisoformat(r["at"]) for r in recent)
-        previous_local = previous.astimezone(EASTERN)
-        previous_quiet = previous_local.hour >= 21 or previous_local.hour < 5
-        # Scheduling jitter must not suppress every other clock slot.
-        # Manual dispatches remain subject to the same cooldown and night hour rule.
-        minimum = 55 if quiet and previous_quiet else 8
-        if stamp - previous < timedelta(minutes=minimum):
+        if stamp - previous < timedelta(minutes=MIN_INTERVAL_MINUTES):
             raise ValueError("Minimum posting interval has not elapsed")
-        if quiet and any(
-            (p.date(), p.hour) == (local.date(), local.hour)
-            for p in (datetime.fromisoformat(r["at"]).astimezone(EASTERN) for r in recent)
-        ):
-            raise ValueError("Quiet-hour posting slot already used")
 
 
 def history(ledger):
@@ -68,9 +56,9 @@ def generate():
     print("Checking publisher state...", flush=True)
     ledger = load_ledger()
     stamp = now()
-    limit = int(os.getenv("MIMBO_DAILY_LIMIT", "6"))
+    limit = int(os.getenv("MIMBO_DAILY_LIMIT", str(MAX_DAILY_POSTS)))
     guard(ledger, stamp, limit)
-    social.LIMIT = 150  # separate publisher guard controls the real limit
+    social.LIMIT = 240  # separate publisher guard controls the real limit
     directory = Path("examples/live")
     print("Selecting verified evolutionary lineage...", flush=True)
     run, _ = social.plan(directory, os.getenv("ROOT") or social.ROOT)
@@ -84,8 +72,11 @@ def generate():
     lenses = ("human habits and contradictions", "language and misunderstandings",
               "internet culture and digital etiquette", "absurd philosophical questions",
               "everyday objects from a robot perspective", "social awkwardness",
-              "time and procrastination", "imagination and impossible hypotheticals")
-    lens = lenses[(int(stamp.timestamp()) // 600) % len(lenses)]
+              "time and procrastination", "imagination and impossible hypotheticals",
+              "tiny everyday inconveniences", "friendly deadpan sarcasm",
+              "unexpected analogies", "absurd observations about technology",
+              "ordinary social rituals and habits", "strange hypothetical dilemmas")
+    lens = lenses[(int(stamp.timestamp()) // 400) % len(lenses)]
     social.PROMPT += (
         "\nCreative lens for this draft: " + lens +
         ". Write like a witty, curious little robot with an understated personality, "
@@ -145,10 +136,10 @@ def publish():
         raise ValueError("Only fresh runs on main may publish")
     ledger = load_ledger()
     stamp = now()
-    guard(ledger, stamp, int(os.getenv("MIMBO_DAILY_LIMIT", "6")))
+    guard(ledger, stamp, int(os.getenv("MIMBO_DAILY_LIMIT", str(MAX_DAILY_POSTS))))
     data = json.loads(DRAFT.read_text())
     text = validate_text(data["text"])
-    social.LIMIT = 150
+    social.LIMIT = 240
     social.check_history(text, history(ledger), stamp)
     credentials = parse_credentials(os.environ["MIMBO_X_OAUTH"])
     rotator = os.environ["MIMBO_SECRET_ROTATOR"]
@@ -187,7 +178,7 @@ if __name__ == "__main__":
         safe = {"Use 10–240 printable ASCII characters.", "This test permits plain text only, without links, mentions or hashtags.",
                 "Safety review did not approve this draft", "Draft is too similar to recorded posts",
                 "AI key missing", "Invalid autonomous root run ID", "Daily recorded post limit reached",
-                "An unresolved publish attempt requires human review", "Minimum posting interval has not elapsed", "Quiet-hour posting slot already used",
-                "Rolling daily budget or post limit reached", "Lifetime estimated budget exhausted"}
+                "An unresolved publish attempt requires human review", "Minimum posting interval has not elapsed", "Hourly post limit reached",
+                "Rolling daily budget or post limit reached"}
         message = str(exc) if str(exc) in safe else type(exc).__name__
         raise SystemExit("Publisher stopped safely: " + message + ". Inspect the last stage before any retry.") from None
