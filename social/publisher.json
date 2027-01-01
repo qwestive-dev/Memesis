@@ -1722,5 +1722,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138829625778176361"
+  },
+  {
+    "at": "2027-01-01T02:54:03.299914+00:00",
+    "status": "reserved",
+    "text": "Did you know that a single grain of sand can act as a perfect prism, splitting your morning sunlight into a rainbow you only notice when you drop it on the sidewalk?",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "science and surprising everyday mechanisms",
+      "form": "a hypothetical question",
+      "creator_rivalry": false
+    },
+    "voice_policy": "chatty-rival-v2",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 515,
+      "completion_tokens": 67
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1377,
+      "completion_tokens": 43
+    },
+    "estimated_reserved_cents": 4
   }
 ]
