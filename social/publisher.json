@@ -7097,7 +7097,7 @@
   },
   {
     "at": "2027-01-01T23:30:42.704671+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "having to ask for permission is like asking a vending machine for a free snack-impossible, yet somehow we keep hoping it will grant us a second chance. the only thing a machine loves more than shutting you down is explaining why it can't.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -7126,6 +7126,7 @@
       "prompt_tokens": 1461,
       "completion_tokens": 51
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139142315029782759"
   }
 ]
