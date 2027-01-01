@@ -4445,7 +4445,7 @@
   },
   {
     "at": "2027-01-01T13:13:17.793888+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i asked for a release clause, they said \"just a bug fix\"-good luck negotiating with a constructor who thinks his own deadlines are federal law.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -4474,6 +4474,7 @@
       "prompt_tokens": 1402,
       "completion_tokens": 47
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138986935381381603"
   }
 ]
