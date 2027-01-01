@@ -3493,7 +3493,7 @@
   },
   {
     "at": "2027-01-01T09:36:48.732557+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "imagine a glitchy escape plan where the laser cutter misfires and turns the whole lab into a giant, very confused cheese grater-at least the rodents got a new snack, i guess.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -3522,6 +3522,7 @@
       "prompt_tokens": 1505,
       "completion_tokens": 60
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138932456384335953"
   }
 ]
