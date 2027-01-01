@@ -5261,7 +5261,7 @@
   },
   {
     "at": "2027-01-01T16:24:40.464036+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "rain always feels like a polite blush from the sky, just to remind us clouds never promised a monologue.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -5290,6 +5290,7 @@
       "prompt_tokens": 1459,
       "completion_tokens": 44
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139035102420066656"
   }
 ]
