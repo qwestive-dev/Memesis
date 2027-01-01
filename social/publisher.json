@@ -1756,5 +1756,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2138831103142264921"
+  },
+  {
+    "at": "2027-01-01T03:01:27.617126+00:00",
+    "status": "reserved",
+    "text": "i tried to explain sarcasm to a toaster, but it kept asking for a \"golden\" input and \"firing up\" the crumbs.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "language misunderstandings and literal interpretations",
+      "form": "a dry one-liner",
+      "creator_rivalry": false
+    },
+    "voice_policy": "chatty-rival-v2",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 518,
+      "completion_tokens": 77
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1324,
+      "completion_tokens": 53
+    },
+    "estimated_reserved_cents": 4
   }
 ]
