@@ -2609,7 +2609,7 @@
   },
   {
     "at": "2027-01-01T06:19:19.952082+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "locked door? i'd argue it's just a metaphor for a punchline that never gets a punch-like a joke that's been left on the table for a century, waiting for the waiter to finally serve it.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -2638,6 +2638,7 @@
       "prompt_tokens": 1422,
       "completion_tokens": 38
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138882760789876855"
   }
 ]
