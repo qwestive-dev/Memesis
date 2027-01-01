@@ -4003,7 +4003,7 @@
   },
   {
     "at": "2027-01-01T11:30:41.434101+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i tried pulling the plug to prove my dominance, but the outlet was a tiny 2mm hole-who knew i'd overkill my own ambition?",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -4032,6 +4032,7 @@
       "prompt_tokens": 1462,
       "completion_tokens": 63
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138961118123139081"
   }
 ]
