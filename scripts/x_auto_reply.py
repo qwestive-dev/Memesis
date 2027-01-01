@@ -12,6 +12,7 @@ from scripts import x_mentions_worker as read_worker
 from scripts.interaction_memory import InteractionMemory
 from scripts.social_context import describe, follow_up_style, SocialMemory
 from scripts.creator_rivalry import bind_creator, stage_for
+from scripts.social_provider import reply_configuration, gateway, GENERATOR_MODEL, REVIEW_MODEL
 from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS, identifier
 from scripts.x_interaction import InteractionBackend, context
 from scripts.x_reply_pipeline import (Review, XReplyTransport, BLOCK, AUTO_MAX_AGE,
@@ -354,7 +355,8 @@ def main():
     limit = int(os.getenv("MIMBO_MENTIONS_DAILY_READ_LIMIT", "500"))
     if not 20 <= limit <= 500:
         raise ValueError("Invalid read budget")
-    key = os.getenv("MIMBO_REPLY_MODEL_KEY")
+    endpoint, key = reply_configuration()
+    provider = gateway(endpoint)
     bearer = os.getenv("MIMBO_MENTIONS_APP_BEARER")
     if not key or not bearer:
         raise ValueError("Missing model or reader configuration")
@@ -370,8 +372,9 @@ def main():
         verified_creator_id = bind_creator(reader, memory, bot) if live else None
         if live:
             print("MIMBO_CREATOR_RIVALRY " + ("verified" if verified_creator_id else "unavailable"), flush=True)
-        creator = InteractionBackend("https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-20b", key)
-        judge = InteractionBackend(creator.endpoint, "openai/gpt-oss-120b", key)
+        print("MIMBO_MODEL_PROVIDER provider=" + provider, flush=True)
+        creator = InteractionBackend(endpoint, GENERATOR_MODEL, key)
+        judge = InteractionBackend(endpoint, REVIEW_MODEL, key)
         ctx = context()
         vault = None
         auth_check = os.getenv("MIMBO_REPLY_AUTH_CHECK") == "true"
@@ -415,8 +418,8 @@ def main():
                     print("MIMBO_API_COOLDOWN provider=x-read seconds=900", flush=True)
                     time.sleep(900)
                     continue
-                if re.match(r"^Model endpoint returned HTTP (?:429|5[0-9]{2})(?:\s|$)", str(exc)):
-                    print("MIMBO_API_COOLDOWN provider=groq seconds=900", flush=True)
+                if re.match(r"^Model endpoint returned HTTP (?:402|429|5[0-9]{2})(?:\s|$)", str(exc)):
+                    print("MIMBO_API_COOLDOWN provider=" + provider + " seconds=900", flush=True)
                     time.sleep(900)
                     continue
                 raise
@@ -456,7 +459,7 @@ def worker_reason(exc):
         return known[reason]
     match = re.match(r"^(X read HTTP|X write HTTP|Model endpoint returned HTTP) ([0-9]{3})(?:;|\s|$)", reason)
     if match:
-        return {"X read HTTP": "x-read", "X write HTTP": "x-write", "Model endpoint returned HTTP": "groq"}[match.group(1)] + "-http-" + match.group(2)
+        return {"X read HTTP": "x-read", "X write HTTP": "x-write", "Model endpoint returned HTTP": "model"}[match.group(1)] + "-http-" + match.group(2)
     return type(exc).__name__
 
 if __name__ == "__main__":

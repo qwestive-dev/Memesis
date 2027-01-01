@@ -12,6 +12,7 @@ from urllib.error import HTTPError
 from scripts.interaction_memory import InteractionMemory, MAX_DAILY, MAX_WINDOW, DAY, WINDOW
 from scripts.x_mentions import XReadClient, NoRedirect, identifier, classify, poll
 from scripts.x_interaction import InteractionBackend, context, generate_contextual
+from scripts.social_provider import reply_configuration, GENERATOR_MODEL, REVIEW_MODEL
 from scripts.social_draft import normalized, validate_text
 
 DB = Path("/data/interactions.sqlite3")
@@ -302,11 +303,11 @@ def main():
             if input("Confirm you authored a non-identifying paraphrase, not copied X text (type YES): ") != "YES":
                 return
             prompt = input("Your paraphrase: ")
-            key = os.getenv("MIMBO_REPLY_MODEL_KEY")
+            endpoint, key = reply_configuration()
             if not key:
                 raise ValueError("Missing private model credential")
-            creator = InteractionBackend("https://api.groq.com/openai/v1/chat/completions","openai/gpt-oss-20b",key)
-            judge = InteractionBackend(creator.endpoint,"openai/gpt-oss-120b",key)
+            creator = InteractionBackend(endpoint, GENERATOR_MODEL, key)
+            judge = InteractionBackend(endpoint, REVIEW_MODEL, key)
             print("Draft saved for private review:", reviewer.draft(args.id,prompt,context(),creator,judge))
         elif args.action == "approve":
             reviewer.approve(args.id,input("Retype exact reviewed draft to approve: "))

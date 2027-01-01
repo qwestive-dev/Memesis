@@ -38,7 +38,7 @@ class InteractionBackend(ModelBackend):
     """Use provider-supported keyed JSON schemas, then normalize to lab arrays."""
     def request_body(self, system, data, temperature):
         body = super().request_body(system, data, temperature)
-        if urlparse(self.endpoint).hostname != "api.groq.com":
+        if urlparse(self.endpoint).hostname not in ("api.groq.com", "openrouter.ai"):
             return body
         def obj(properties):
             return {"type":"object","properties":properties,

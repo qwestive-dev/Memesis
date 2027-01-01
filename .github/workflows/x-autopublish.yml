@@ -29,6 +29,7 @@ jobs:
           python-version: '3.12'
       - name: Generate and screen one candidate
         env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           MEMESIS_API_KEY: ${{ secrets.MEMESIS_API_KEY }}
           MEMESIS_MODEL: openai/gpt-oss-20b
           MEMESIS_ENDPOINT: https://api.groq.com/openai/v1/chat/completions

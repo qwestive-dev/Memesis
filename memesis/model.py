@@ -13,7 +13,12 @@ from urllib.error import HTTPError, URLError
 from .backend import validate_candidates
 from .prompts import GENERATOR, JUDGE, payload
 from .types import Evaluation
-from .mimbo_schema import structured_output
+from .mimbo_schema import structured_output, object_schema
+
+
+def social_schema(name, field, kind):
+    return {"type": "json_schema", "json_schema": {"name": name,
+            "strict": True, "schema": object_schema({field: {"type": kind}})}}
 
 class NoRedirect(HTTPRedirectHandler):
     """Do not forward authorization tokens to redirect destinations."""
@@ -140,6 +145,21 @@ class ModelBackend:
                 if structured is not None:
                     body["response_format"], instructions = structured
                     body["messages"][0]["content"] += "\n" + instructions
+        elif urlparse(self.endpoint).hostname == "openrouter.ai":
+            # OpenRouter's unified chat API; require upstream support rather
+            # than silently accepting a provider that ignores response schemas.
+            body["provider"] = {"require_parameters": True}
+            body["response_format"] = {"type": "json_object"}
+            if self.model in ("openai/gpt-oss-20b", "openai/gpt-oss-120b"):
+                body["reasoning"] = {"effort": "low", "exclude": True}
+                structured = structured_output(data)
+                if structured is not None:
+                    body["response_format"], instructions = structured
+                    body["messages"][0]["content"] += "\n" + instructions
+                elif "editorial" in data and "kind" in data:
+                    body["response_format"] = social_schema("mimbo_post", "text", "string")
+                elif "editorial" in data and "candidate" in data:
+                    body["response_format"] = social_schema("mimbo_review", "approved", "boolean")
         return body
 
     def _open(self, request):
