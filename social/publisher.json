@@ -6043,7 +6043,7 @@
   },
   {
     "at": "2027-01-01T19:24:41.533414+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "debugging is just a social event where the code pretends to terrify the docs while the docs pretend to beg the code for a better explanation",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -6072,6 +6072,7 @@
       "prompt_tokens": 1401,
       "completion_tokens": 45
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139080400957833367"
   }
 ]
