@@ -3935,7 +3935,7 @@
   },
   {
     "at": "2027-01-01T11:18:47.561352+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "locked doors are just fancy boulders that stubbornly refuse to let us change the scenery-like a stubborn window that keeps its blinds up even when the sun is inside the house.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -3964,6 +3964,7 @@
       "prompt_tokens": 1522,
       "completion_tokens": 52
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138958120588091684"
   }
 ]
