@@ -15,6 +15,31 @@ BASE = "https://api.x.com/2"
 USERNAME = "mimboai"
 PAGE_SIZE = 20
 MAX_PAGES = 3
+# Explicit field selection matters for replies that have no visible @mention.
+MENTION_FIELDS = "author_id,entities,created_at,in_reply_to_user_id"
+TARGET_FIELDS = MENTION_FIELDS + ",possibly_sensitive,referenced_posts"
+HANDLE = re.compile(r"@mimboai\b", re.I)
+
+
+def conversation_body(row, bot_id):
+    """Strip the bot's address and automatic leading recipient tags on direct replies."""
+    body = HANDLE.sub("", row["text"])
+    if row.get("in_reply_to_user_id") == bot_id:
+        body = re.sub(r"^\s*(?:@[A-Za-z0-9_]{1,15}\b[\s,]*)+", "", body)
+    return body.strip(" \t\r\n,:;–—")
+
+
+def explicitly_addressed(text):
+    """Accept natural direct summons, not incidental third-person references."""
+    if re.match(r"^\s*(?:(?:hey|hi|hello|yo|sup|gm|gn|good morning|good evening|good night)[\s,!:]+)?@mimboai\b", text, re.I):
+        return True
+    # A conversational request ending with a vocative, even without a question mark.
+    if re.search(r"@mimboai\s*[?!.,…]*\s*$", text, re.I):
+        return bool(re.search(r"\?|\b(?:you|your|please|reply|answer|say|tell me|explain|thoughts|respond|hello|hey|hi|yo|sup|gm|gn)\b", text, re.I))
+    # Mid-sentence vocatives and direct requests (e.g. "please @mimboai answer me").
+    return bool(re.search(
+        r"(?:[,!:]\s*@mimboai\b[\s,!:]+(?:you|your|are|can|could|would|do|what|why|how|tell|please|say|answer|reply|respond)\b"
+        r"|\b(?:please|can|could|would)\s+@mimboai\b\s+(?:answer|reply|respond|explain|tell|say|help|give|make)\b)", text, re.I))
 
 
 def identifier(value):
@@ -35,17 +60,12 @@ def classify(row, bot_id, *, conversation=False):
         isinstance(m, dict) and m.get("username", "").casefold() == USERNAME for m in mentions)
     if not addressed:
         return post_id, author, "ignore"
-    cleaned = re.sub(r"@mimboai\b", "", text, flags=re.I).strip().casefold()
+    cleaned = conversation_body(row, bot_id).casefold()
     if re.fullmatch(r"(?:please\s+)?(?:stop(?:\s+replying(?:\s+to\s+me)?)?|unsubscribe|opt[ -]out|do not reply(?:\s+to\s+me)?|don't reply(?:\s+to\s+me)?)(?:[.!\s]*)", cleaned):
         return post_id, author, "opt-out"
-    # Broader conversational mode still requires the user to address Mimbo, not just mention it.
+    # Direct replies are opted-in even if X omits the account's tag from the text.
     if conversation:
-        direct = row.get("in_reply_to_user_id") == bot_id or bool(re.match(
-            r"^\s*(?:(?:hey|hi|hello|yo)\s+)?@mimboai\b", text, re.I))
-        if direct and cleaned:
-            return post_id, author, "queue"
-        # A question followed by an explicit address is also a direct request.
-        if cleaned and "?" in cleaned and re.search(r"@mimboai\s*[?!.,]*\s*$", text, re.I):
+        if row.get("in_reply_to_user_id") == bot_id or explicitly_addressed(text):
             return post_id, author, "queue"
         return post_id, author, "ignore"
     # Candidate queue only, never authorization to publish. Require clear direct solicitation.
@@ -99,7 +119,7 @@ def poll(client, memory, bot_id, daily_limit=500, *, conversation=False):
         start = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         memory.set("start_time", start)
     params = {"max_results": PAGE_SIZE,
-              "post.fields": "entities,created_at",
+              "post.fields": MENTION_FIELDS,
               "expansions": "author_id,in_reply_to_user_id",
               **({"since_id": cursor} if cursor else {"start_time": start})}
     records, next_token = [], None
@@ -125,7 +145,11 @@ def poll(client, memory, bot_id, daily_limit=500, *, conversation=False):
     records.sort(key=lambda x: (x[2] != "opt-out", int(x[0])))
     latest = max((r[0] for r in records), key=int, default=cursor)
     memory.ingest(records, latest)
-    return {"read":len(records), "queue":len(memory.queue()), "opt_out":sum(r[2]=="opt-out" for r in records)}
+    counts = {"read":len(records), "queue":len(memory.queue()), "opt_out":sum(r[2]=="opt-out" for r in records)}
+    if conversation:
+        counts.update(eligible=sum(r[2]=="queue" for r in records),
+                      ignored=sum(r[2]=="ignore" for r in records))
+    return counts
 
 
 def main():

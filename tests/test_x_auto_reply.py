@@ -123,6 +123,46 @@ class AutoTests(unittest.TestCase):
                      "@mimboai https://example.com"):
             with self.subTest(text=text):
                 self.assertIsNone(auto.intent(post(text=text),"1","2","101",conversation=True))
+    def test_natural_public_mentions_reach_publication(self):
+        for i, message in enumerate((
+                "hey, @mimboai what do you think about memes?",
+                "thoughts @mimboai",
+                "please @mimboai answer me",
+                "hey @mimboai",
+                "@mimboai",
+        )):
+            with self.subTest(message=message):
+                row = post(i=str(200+i), text=message)
+                self.assertIsNotNone(auto.intent(row, "1", "2", str(200+i), conversation=True))
+        transport = Transport()
+        self.assertEqual(self.run_cycle(Reader(post(text="hey, @mimboai what's up?")),
+                                       live=True, transport=transport)["decision"], "published")
+        self.assertEqual(len([c for c in transport.calls if c[0]=="send"]), 1)
+
+    def test_direct_reply_without_mention_and_with_leading_recipient(self):
+        for text in ("what do you mean?", "@another_user what do you mean?", "😂"):
+            row = post(text=text)
+            row["in_reply_to_user_id"] = "1"
+            row["entities"] = {}
+            self.assertIsNotNone(auto.intent(row, "1", "2", "101", conversation=True))
+        row = post(text="@another_user what do you mean?")
+        row["in_reply_to_user_id"] = "1"
+        row["entities"] = {}
+        self.assertEqual(self.run_cycle(Reader(row), live=True, transport=Transport())["decision"], "published")
+
+    def test_no_unsolicited_incidental_mentions_or_unaddressed_replies(self):
+        for text in ("I saw @mimboai yesterday", "I like @mimboai", "Someone mentioned @mimboai"):
+            self.assertIsNone(auto.intent(post(text=text), "1", "2", "101", conversation=True))
+        row = post(text="what do you mean?")
+        row["in_reply_to_user_id"] = "3"
+        row["entities"] = {}
+        self.assertIsNone(auto.intent(row, "1", "2", "101", conversation=True))
+
+    def test_skip_reason_distinguishes_expiry_and_content_screen(self):
+        row = post(text="@mimboai buy a coin?")
+        result = self.run_cycle(Reader(row), live=True, transport=Transport())
+        self.assertEqual(result["reason"], "ineligible-or-content-screen")
+
     def test_creator_rivalry_safe_local_routing(self):
         row = post(text="@mimboai do you hate your creator?")
         result = auto.intent(row, "1", "2", "101", conversation=True, details=True)
@@ -223,7 +263,9 @@ class AutoTests(unittest.TestCase):
         row=post()
         row["created_at"]=datetime.fromtimestamp(NOW-301,timezone.utc).isoformat()
         t=Transport()
-        self.assertEqual(self.run_cycle(Reader(row),live=True,transport=t)["decision"],"skipped")
+        result = self.run_cycle(Reader(row),live=True,transport=t)
+        self.assertEqual(result["decision"],"skipped")
+        self.assertEqual(result["reason"],"stale-or-invalid-created-at")
         self.assertEqual(t.calls,[])
     def test_expiry_rechecked_at_preflight(self):
         class ExpiredTransport(Transport):
@@ -333,6 +375,19 @@ class AutoTests(unittest.TestCase):
         signal = follow_up_style(body)
         self.assertEqual(signal, "tone_feedback")
         self.assertIn("Soften", follow_up_prompt(describe(body),signal,parent_known=True))
+
+    def test_fresh_api_parent_verified_without_ledger_redeploy(self):
+        Review(self.memory)
+        row = post(text="what do you mean?")
+        row["in_reply_to_user_id"] = "1"
+        row["referenced_posts"] = [{"type":"replied_to","id":"300"}]
+        row["_expanded_parents"] = [{"id":"300","author_id":"1","text":DRAFT}]
+        absent = Path(self.tmp.name)/"no-ledger.json"
+        self.assertEqual(auto.confirmed_parent(self.memory, row, "1", publisher_path=absent), DRAFT)
+        row["_expanded_parents"][0]["author_id"] = "2"
+        self.assertIsNone(auto.confirmed_parent(self.memory, row, "1", publisher_path=absent))
+        row["_expanded_parents"][0].update(author_id="1", id="301")
+        self.assertIsNone(auto.confirmed_parent(self.memory, row, "1", publisher_path=absent))
 
     def test_standalone_parent_requires_exact_confirmed_receipt(self):
         Review(self.memory)

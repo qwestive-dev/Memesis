@@ -14,7 +14,7 @@ from scripts.interaction_memory import InteractionMemory
 from scripts.social_context import describe, follow_up_style, follow_up_prompt, SocialMemory
 from scripts.creator_rivalry import bind_creator, stage_for
 from scripts.social_provider import reply_configuration, gateway, GENERATOR_MODEL, REVIEW_MODEL
-from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS, identifier
+from scripts.x_mentions import XReadClient, NoRedirect, classify, poll, POLL_SECONDS, identifier, conversation_body, TARGET_FIELDS
 from scripts.x_interaction import InteractionBackend, context
 from scripts.x_reply_pipeline import (Review, XReplyTransport, BLOCK, AUTO_MAX_AGE,
                                       AUTO_REPLY_WINDOW, AUTO_REPLY_LIMIT, AUTO_AUTHOR_COOLDOWN,
@@ -42,7 +42,7 @@ LIVE_POLL_SECONDS = 60
 def intent(row, bot_id, author, post_id, *, conversation=False, details=False, creator_self=False):
     if classify(row, bot_id, conversation=conversation) != (post_id, author, "queue") or row.get("possibly_sensitive"):
         return None
-    body = re.sub(r"@mimboai\b", "", row["text"], flags=re.I).strip()
+    body = conversation_body(row, bot_id) if conversation else re.sub(r"@mimboai\b", "", row["text"], flags=re.I).strip()
     # Quotes, external links, other mentions and risky/injected inputs are skipped.
     # Permit only an exact harmless question about the fictional creator rivalry;
     # all other blocked language remains blocked.
@@ -62,7 +62,7 @@ def intent(row, bot_id, author, post_id, *, conversation=False, details=False, c
     if not conversation and not re.match(r"^(?:why|how|what|who|tell|say|make|give|explain)\b", body, re.I):
         return None
     if conversation:
-        parsed = describe(body, creator_self=creator_self)
+        parsed = describe(body or "hello", creator_self=creator_self)
         return parsed if details or parsed is None else parsed["prompt"]
     for pattern, prompt in TOPICS:
         if re.search(pattern, body, re.I):
@@ -140,7 +140,7 @@ def fetch_target(read, memory, post_id, limit, *, conversation=False):
     maximum = 4 if conversation else 1
     receipt = memory.reserve_read(maximum, limit)
     expansions = "author_id,in_reply_to_user_id" + (",referenced_posts" if conversation else "")
-    result = read.get("/tweets/" + post_id, {"post.fields": "entities,created_at,possibly_sensitive",
+    result = read.get("/tweets/" + post_id, {"post.fields": TARGET_FIELDS if conversation else "entities,created_at,possibly_sensitive",
                       "expansions": expansions})
     row = result.get("data")
     if not isinstance(row, dict):
@@ -148,6 +148,10 @@ def fetch_target(read, memory, post_id, limit, *, conversation=False):
     includes = result.get("includes", {})
     refs = includes.get("posts", includes.get("tweets", [])) if isinstance(includes, dict) else []
     memory.reconcile_read(receipt, min(maximum, 1 + len(refs)) if isinstance(refs, list) else maximum)
+    # Keep the bounded API expansion only transiently. confirmed_parent checks
+    # exact reference ID and Mimbo ownership before any text reaches the model.
+    if conversation and isinstance(refs, list):
+        row = {**row, "_expanded_parents": refs[:3]}
     return row
 
 
@@ -174,6 +178,19 @@ def confirmed_parent(memory, row, bot, *, publisher_path=None):
             return None
     if prior:
         return None
+    # Official API expansion can verify newly published parents without waiting
+    # for a standalone ledger commit to redeploy this continuously running worker.
+    expanded = row.get("_expanded_parents", [])
+    if isinstance(expanded, list):
+        matches = [item for item in expanded if isinstance(item, dict)
+                   and item.get("id") == next(iter(parents))
+                   and item.get("author_id") == bot
+                   and isinstance(item.get("text"), str)]
+        if len(matches) == 1:
+            try:
+                return screened(matches[0]["text"])
+            except ValueError:
+                return None
     # Someone may be commenting on a confirmed standalone post instead of a reply.
     # Its public receipt is already present in the deployed publisher ledger.
     path = publisher_path or Path(__file__).resolve().parents[1] / "social" / "publisher.json"
@@ -239,7 +256,7 @@ def cycle(read, memory, bot, limit, ctx, creator, judge, *, vault=None, live=Fal
         fresh = False
     if not prompt or not fresh:
         review.reject(post_id)
-        return {**counts, "decision": "skipped"}
+        return {**counts, "decision": "skipped", "reason": "stale-or-invalid-created-at" if not fresh else "ineligible-or-content-screen"}
     social = None
     if live:
         conversation = {}
@@ -435,7 +452,7 @@ def main():
                     print("MIMBO_REPLY_AUTH_FAILED; no post sent", flush=True)
                     if live:
                         raise
-        print("MIMBO_AUTO_WORKER mode=" + mode, flush=True)
+        print("MIMBO_AUTO_WORKER mode=" + mode + " public_mentions_and_replies_only=true dm_enabled=false", flush=True)
         print("MIMBO_REPLY_RECEIPT_COUNTS " + json.dumps(Review(memory).summary()), flush=True)
         if live:
             receipt = latest_reply_receipt(memory)

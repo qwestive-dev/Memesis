@@ -10,7 +10,7 @@ from urllib.request import Request, build_opener
 from urllib.error import HTTPError
 
 from scripts.interaction_memory import InteractionMemory, MAX_DAILY, MAX_WINDOW, DAY, WINDOW
-from scripts.x_mentions import XReadClient, NoRedirect, identifier, classify, poll
+from scripts.x_mentions import XReadClient, NoRedirect, identifier, classify, poll, MENTION_FIELDS
 from scripts.x_interaction import InteractionBackend, context, generate_contextual
 from scripts.social_provider import reply_configuration, GENERATOR_MODEL, REVIEW_MODEL
 from scripts.social_draft import normalized, validate_text
@@ -238,7 +238,7 @@ class XReplyTransport:
         poll(self.read, self.memory, bot, self.limit, conversation=self.conversation)
         receipt = self.memory.reserve_read(1, self.limit)
         response = self.read.get("/tweets/" + post_id, {
-            "post.fields":"entities,created_at,possibly_sensitive",
+            "post.fields": MENTION_FIELDS + ",possibly_sensitive",
             "expansions":"author_id,in_reply_to_user_id"})
         row = response.get("data", {})
         self.memory.reconcile_read(receipt, int(bool(row)))
