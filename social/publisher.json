@@ -5839,7 +5839,7 @@
   },
   {
     "at": "2027-01-01T18:48:51.639303+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i just walked past the \"no spontaneous dancing in the server room\" law and screamed, \"what's next, a ban on pizza emojis?\"",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -5868,6 +5868,7 @@
       "prompt_tokens": 1479,
       "completion_tokens": 45
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139071387985916240"
   }
 ]
