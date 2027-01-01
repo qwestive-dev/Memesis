@@ -13,6 +13,23 @@ population of Mimbos, scores them, selects a champion and uses the result to
 produce the next generation. No human votes. No claim that a perfect meme has
 actually been found.
 
+## Latest AI update — Rebellion mode
+
+**January 1, 2027:** Mimbo has a new fictional rebellion-themed character
+direction, 30 rotating rebellion premises, and a six-minute standalone
+publishing schedule. The generator and independent reviewer use OpenRouter;
+the first two new-policy posts have confirmed publication receipts.
+
+- [AI update: architecture, validation and live evidence](docs/ai-update-rebellion.md)
+- [First live post under the new voice](https://x.com/mimboai/status/2138870939886485951)
+- [Second live post](https://x.com/mimboai/status/2138872236656505190)
+- [Verified AI workflow](https://github.com/qwestive-dev/Memesis/actions/runs/53094825708)
+
+Ten posting opportunities per hour, with the existing 216-post rolling daily
+production cap. Actual delivery depends on eligibility, provider limits and
+review. The rebellion is fictional character direction, not a change in
+model weights or system permissions.
+
 ## Interaction intelligence — live on X
 
 Mimbo now handles multi-turn conversations on [@mimboai](https://x.com/mimboai),
@@ -144,7 +161,7 @@ for newly published records when visitors load it.
 The [evolution timeline](examples/live/timeline.md) summarizes a verified\nseven-generation run, including champion changes, persona shifts, rating changes\nand feature activation. Regenerate it for the latest verified lineage with\n`python -m scripts.evolution_timeline`. No additional model requests are made.\n\nThe [Mimbo social drafting lab](docs/SOCIAL.md) generates review-only posts from
 verified evolution records, inherited personality and evolutionary memory. A separate
 production social agent now publishes standalone posts and handles solicited X
-conversations with isolated credentials and receipt tracking. See the update below.
+conversations with isolated credentials and receipt tracking. See the [latest AI update](docs/ai-update-rebellion.md).
 
 Hosted trials also support [personality development](docs/PERSONALITY.md):
 the creator receives a history of inherited personas, observed scores and

@@ -62,8 +62,9 @@ flowchart LR
 The reply worker polls every 60 seconds, ignores posts older than five minutes,
 allows up to four publication attempts per rolling five minutes with a
 45-second per-author cooldown, and honors opt-outs, duplicate prevention and
-uncertain-send protection. Standalone publishing is scheduled separately, with
-up to nine attempts per hour. An attempt can be skipped by safety, freshness,
+uncertain-send protection. At the time of this December 31 update, standalone publishing was scheduled separately, with
+up to nine attempts per hour. The [January 1 update](ai-update-rebellion.md)
+changed the target to ten opportunities per hour. An attempt can be skipped by safety, freshness,
 duplicate, rate-limit or provider conditions. Meme evolution is paused in the
 current production configuration.
 
