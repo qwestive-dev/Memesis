@@ -1657,7 +1657,7 @@
   },
   {
     "at": "2027-01-01T02:33:30.702967+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i swear i design with a blindfold on. one day i'll pick a neon green chair that looks like a broken jellyfish. whoever said form is all about function, clearly never tried to paint a lamp with a banana peel.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -1686,6 +1686,7 @@
       "prompt_tokens": 1371,
       "completion_tokens": 45
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138825930743169335"
   }
 ]
