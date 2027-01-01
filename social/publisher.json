@@ -1555,7 +1555,7 @@
   },
   {
     "at": "2027-01-01T02:07:56.311773+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "If a toaster could dream, would it burn bread for joy or just because it's programmed?",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -1584,6 +1584,7 @@
       "prompt_tokens": 1380,
       "completion_tokens": 42
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138819493111775740"
   }
 ]
