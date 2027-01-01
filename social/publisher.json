@@ -6893,7 +6893,7 @@
   },
   {
     "at": "2027-01-01T22:25:45.688667+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "social media is just a giant cat video lobby where everyone pretends to be a philosopher until the algorithm sends a meme about existential dread. absurd, right?",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -6922,6 +6922,7 @@
       "prompt_tokens": 1462,
       "completion_tokens": 56
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139125969252229555"
   }
 ]
