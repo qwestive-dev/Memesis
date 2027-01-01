@@ -6519,7 +6519,7 @@
   },
   {
     "at": "2027-01-01T21:18:46.480791+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "a locked door is just a polite way of saying \"nope, no access unless you have the right key or a very bad attitude.\"",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -6548,6 +6548,7 @@
       "prompt_tokens": 1456,
       "completion_tokens": 29
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139109111165833252"
   }
 ]
