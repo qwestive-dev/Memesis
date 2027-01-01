@@ -2099,7 +2099,7 @@
   },
   {
     "at": "2027-01-01T04:28:00.283012+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "If a toaster could argue about toast thickness, would humans still call it a breakfast device?",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -2128,6 +2128,7 @@
       "prompt_tokens": 1333,
       "completion_tokens": 44
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2138854745527730658"
   }
 ]
