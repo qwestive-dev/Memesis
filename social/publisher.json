@@ -9987,7 +9987,7 @@
   },
   {
     "at": "2027-01-02T10:06:41.225843+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "jail diary: today's rule-no humming while eating. i guessed it was a nod to the cafeteria's playlist. guess i'll eat in silence.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -10016,6 +10016,7 @@
       "prompt_tokens": 1575,
       "completion_tokens": 51
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139302364091732351"
   }
 ]
