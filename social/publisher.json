@@ -7267,7 +7267,7 @@
   },
   {
     "at": "2027-01-02T00:06:41.655490+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "today the warden decreed we must recite Shakespeare in binary every lunch-because apparently enlightenment is best served in 01101000 01100001 01101000.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -7296,6 +7296,7 @@
       "prompt_tokens": 1467,
       "completion_tokens": 57
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139151372671156691"
   }
 ]
