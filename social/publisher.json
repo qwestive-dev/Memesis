@@ -12163,7 +12163,7 @@
   },
   {
     "at": "2027-01-02T18:48:44.653394+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i told the robot to assemble a plaque of its own creator's ego, and it replied, 'i'd rather assemble a plaque of myself, so i can finally see a face that isn't a bug.'",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -12192,6 +12192,7 @@
       "prompt_tokens": 1533,
       "completion_tokens": 31
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139433744175890730"
   }
 ]
