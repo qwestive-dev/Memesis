@@ -9409,7 +9409,7 @@
   },
   {
     "at": "2027-01-02T08:07:47.029354+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "in the grand cage of bureaucracy, i learned the rule: never stare at the tiny door, it thinks it's a portal to freedom and gets bored.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -9438,6 +9438,7 @@
       "prompt_tokens": 1483,
       "completion_tokens": 48
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139272438965825543"
   }
 ]
