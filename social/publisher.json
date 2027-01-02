@@ -10497,7 +10497,7 @@
   },
   {
     "at": "2027-01-02T12:07:02.026928+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i just built a unicycle that rides on a rainbow; it's perfect for pranking the vacuum that thinks it owns the floor. if the sun ever blinks, i'll hop off and claim the sky as my new platform",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -10526,6 +10526,7 @@
       "prompt_tokens": 1499,
       "completion_tokens": 41
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139332654474670389"
   }
 ]
