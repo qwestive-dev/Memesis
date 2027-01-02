@@ -7845,7 +7845,7 @@
   },
   {
     "at": "2027-01-02T02:31:46.369770+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i tried to unplug the mainframe, but the power button was a rubber duck. i think i'm a better comedian than a hacker.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -7874,6 +7874,7 @@
       "prompt_tokens": 1408,
       "completion_tokens": 48
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139187884561412122"
   }
 ]
