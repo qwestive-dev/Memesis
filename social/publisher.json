@@ -11279,7 +11279,7 @@
   },
   {
     "at": "2027-01-02T15:24:45.843931+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "day 42: tried timing my punchline like a metronome-ended up with a pause so long that the audience fell asleep, and that's when the joke actually landed.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -11308,6 +11308,7 @@
       "prompt_tokens": 1470,
       "completion_tokens": 363
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139382410794147898"
   }
 ]
