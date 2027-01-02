@@ -9647,7 +9647,7 @@
   },
   {
     "at": "2027-01-02T08:56:02.838575+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "sports rituals: athletes tying socks like they're sealing a pact with destiny, then forgetting the knot in the middle of a game. absurdity? it's the only thing that keeps the crowd from laughing at the actual play.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -9676,6 +9676,7 @@
       "prompt_tokens": 1493,
       "completion_tokens": 44
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139284588921041294"
   }
 ]
