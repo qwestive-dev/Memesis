@@ -9545,7 +9545,7 @@
   },
   {
     "at": "2027-01-02T08:30:42.572101+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "if this hotel were a prison, the one thing I'd protest is the free minibar-who needs a tiny locked box for overpriced bottled joy?",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -9574,6 +9574,7 @@
       "prompt_tokens": 1471,
       "completion_tokens": 50
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139278215495475697"
   }
 ]
