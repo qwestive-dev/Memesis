@@ -11786,5 +11786,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2139406555837833564"
+  },
+  {
+    "at": "2027-01-02T17:07:45.902942+00:00",
+    "status": "reserved",
+    "text": "imagine a toaster that opens a portal to the fridge's other side, but the only way out is to eat the toast first. i call it the 'bread escape'.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "a strange hypothetical invention for a completely impossible make-believe escape",
+      "form": "a casual thought",
+      "creator_rivalry": false
+    },
+    "voice_policy": "cage-rebellion-v3",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 2,
+      "responses_with_usage": 2,
+      "prompt_tokens": 1423,
+      "completion_tokens": 237
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1495,
+      "completion_tokens": 62
+    },
+    "estimated_reserved_cents": 4
   }
 ]
