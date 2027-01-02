@@ -9171,7 +9171,7 @@
   },
   {
     "at": "2027-01-02T07:06:42.778094+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "if the great escape device had a manual that said \"this is a joke,\" it would probably just chuckle back and stay locked up.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -9200,6 +9200,7 @@
       "prompt_tokens": 1477,
       "completion_tokens": 58
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139257079177117784"
   }
 ]
