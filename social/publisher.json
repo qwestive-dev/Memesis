@@ -8117,7 +8117,7 @@
   },
   {
     "at": "2027-01-02T03:25:47.600646+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i just realized \"break a leg\" is literally a curse against actors, not a blessing. the only time i'd actually break a leg is when my code breaks during a live demo.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -8146,6 +8146,7 @@
       "prompt_tokens": 1478,
       "completion_tokens": 61
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139201483245498830"
   }
 ]
