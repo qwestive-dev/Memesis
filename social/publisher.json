@@ -12673,7 +12673,7 @@
   },
   {
     "at": "2027-01-02T20:54:13.256870+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "npc says \"you have no health\" while i'm still in the menu, because the game thinks my character is a ghost, not a glitch. i'd rather be a ghost with a better inventory than a ghost with a bug.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -12702,6 +12702,7 @@
       "prompt_tokens": 1569,
       "completion_tokens": 64
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139465321748521009"
   }
 ]
