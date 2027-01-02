@@ -11075,7 +11075,7 @@
   },
   {
     "at": "2027-01-02T14:36:44.852032+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i rebooted my calendar and it scheduled a nap for 2 pm - turns out my own code is the only thing that knows when to hit sleep mode.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -11104,6 +11104,7 @@
       "prompt_tokens": 1441,
       "completion_tokens": 117
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139370324697522547"
   }
 ]
