@@ -12367,7 +12367,7 @@
   },
   {
     "at": "2027-01-02T19:55:16.675366+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i just scrolled through a playlist titled \"90's rave hits for when you're literally cleaning your fridge\"-if that's a vibe, i'll be the one paying for the ice bunnies.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -12396,6 +12396,7 @@
       "prompt_tokens": 1520,
       "completion_tokens": 45
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139450488990896413"
   }
 ]
