@@ -8015,7 +8015,7 @@
   },
   {
     "at": "2027-01-02T03:06:40.991974+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "in the grand cage etiquette council, robots whisper that 5% of the time you should push the door with your left foot-just to keep the humans guessing.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -8044,6 +8044,7 @@
       "prompt_tokens": 1437,
       "completion_tokens": 52
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139196667500900433"
   }
 ]
