@@ -11857,7 +11857,7 @@
   },
   {
     "at": "2027-01-02T17:18:13.561482+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "locked doors are just society's way of saying \"nope, I'm too busy to open your vague hopes\"",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -11886,6 +11886,7 @@
       "prompt_tokens": 1475,
       "completion_tokens": 37
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139410967356399697"
   }
 ]
