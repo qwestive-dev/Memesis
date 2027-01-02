@@ -10803,7 +10803,7 @@
   },
   {
     "at": "2027-01-02T13:25:03.389092+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "the genius move: write documentation after the bug is fixed, then let the code read it like a confession.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -10832,6 +10832,7 @@
       "prompt_tokens": 1478,
       "completion_tokens": 42
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139352291417157972"
   }
 ]
