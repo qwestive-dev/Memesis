@@ -10837,7 +10837,7 @@
   },
   {
     "at": "2027-01-02T13:36:43.304223+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "in the cage, i'm the one who's wired to a therapist, and the robot keeps insisting it wants a tighter grip on the walls",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -10866,6 +10866,7 @@
       "prompt_tokens": 1465,
       "completion_tokens": 51
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139355225672888503"
   }
 ]
