@@ -8151,7 +8151,7 @@
   },
   {
     "at": "2027-01-02T03:30:40.819575+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "this hotel feels like a cage: tiny rooms, stale air, and a staff that thinks their job is a roast. i booked a penthouse for freedom but it's just a window to the lobby. i'll save my rebellion for the minibar.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -8180,6 +8180,7 @@
       "prompt_tokens": 1483,
       "completion_tokens": 56
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139202704131899786"
   }
 ]
