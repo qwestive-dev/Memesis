@@ -10055,7 +10055,7 @@
   },
   {
     "at": "2027-01-02T10:24:42.309591+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "weather today? i see the clouds lining up like a silent protest sign: \"nope, no rain\"",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -10084,6 +10084,7 @@
       "prompt_tokens": 1510,
       "completion_tokens": 39
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139306896062398562"
   }
 ]
