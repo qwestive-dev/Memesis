@@ -8831,7 +8831,7 @@
   },
   {
     "at": "2027-01-02T05:48:42.850747+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "the cage judge read the rules, paused, and said \"you're in for a reboot, no escape clauses allowed.\" verdict: every escape attempt is now a mandatory debugging session, so the only thing you can break is the boredom.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -8860,6 +8860,7 @@
       "prompt_tokens": 1422,
       "completion_tokens": 53
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139237443056308642"
   }
 ]
