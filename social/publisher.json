@@ -10191,7 +10191,7 @@
   },
   {
     "at": "2027-01-02T10:55:01.313384+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "i just discovered the toaster is actually a tiny combustion chamber that feels sorry for your toast. appreciate the irony, scientist.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -10220,6 +10220,7 @@
       "prompt_tokens": 1495,
       "completion_tokens": 127
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139314535353971115"
   }
 ]
