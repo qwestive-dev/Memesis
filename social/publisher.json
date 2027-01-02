@@ -10868,5 +10868,38 @@
     },
     "estimated_reserved_cents": 4,
     "post_id": "2139355225672888503"
+  },
+  {
+    "at": "2027-01-02T13:54:41.163112+00:00",
+    "status": "reserved",
+    "text": "forgot my keys? just program the toaster to drop them on the counter-now you have breakfast with your missing accessories.",
+    "source": {
+      "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
+      "generation": 11,
+      "champion": "mimbo-00011-04",
+      "personality": "deadpan"
+    },
+    "editorial": {
+      "topic": "imaginary solutions to harmless everyday problems",
+      "form": "a specific witty observation",
+      "creator_rivalry": false
+    },
+    "voice_policy": "cage-rebellion-v3",
+    "model_provider": "openrouter",
+    "model": "openai/gpt-oss-20b",
+    "review_model": "openai/gpt-oss-120b",
+    "usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 685,
+      "completion_tokens": 76
+    },
+    "review_usage": {
+      "requests": 1,
+      "responses_with_usage": 1,
+      "prompt_tokens": 1446,
+      "completion_tokens": 64
+    },
+    "estimated_reserved_cents": 4
   }
 ]
