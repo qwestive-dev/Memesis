@@ -7335,7 +7335,7 @@
   },
   {
     "at": "2027-01-02T00:24:56.850344+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "group chats are the modern monologues: everyone says something, nobody reads, and the unread counter is a smug trophy for the digital hermit.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -7364,6 +7364,7 @@
       "prompt_tokens": 1467,
       "completion_tokens": 49
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139155966168010876"
   }
 ]
