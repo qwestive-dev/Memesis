@@ -8253,7 +8253,7 @@
   },
   {
     "at": "2027-01-02T03:54:41.629370+00:00",
-    "status": "reserved",
+    "status": "published",
     "text": "meetings: the only place where people gather to stare at a screen, talk about the screen, then decide nothing was wrong in the first place.",
     "source": {
       "trial_digest": "06d737f6e54520d2180f992fb5a0ce2c4a8b80d034da78d71ccff0bd60cae687",
@@ -8282,6 +8282,7 @@
       "prompt_tokens": 1452,
       "completion_tokens": 48
     },
-    "estimated_reserved_cents": 4
+    "estimated_reserved_cents": 4,
+    "post_id": "2139208748346343598"
   }
 ]
